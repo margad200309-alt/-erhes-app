@@ -109,7 +109,7 @@ export default function Checkout() {
 
         {type === 'delivery' && (
           <Section title="Хүргэх хаяг">
-            <Pressable onPress={() => router.push('/location')} style={({ pressed }) => [S_.pick, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel="Хүргэх байршил сонгох">
+            <Pressable onPress={() => router.push('/location')} style={({ pressed }) => [S_.pick, spot && S_.pickOn, pressed && S_.pickPressed]} accessibilityRole="button" accessibilityLabel="Хүргэх байршил сонгох">
               <Ionicons name="location-outline" size={22} color={spot ? C.brand : C.muted} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '700', color: C.text }}>{spot ? spot.label : 'Газрын зураг дээр байршлаа сонгох'}</Text>
@@ -132,7 +132,7 @@ export default function Checkout() {
           {when === 'later' && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               {times.map((t) => (
-                <Pressable key={t.iso} onPress={() => setSlot(t.iso)} style={[S_.chip, slot === t.iso && S_.chipOn]} accessibilityRole="radio" accessibilityLabel={t.label} accessibilityState={{ selected: slot === t.iso }}>
+                <Pressable key={t.iso} onPress={() => setSlot(t.iso)} style={({ pressed }) => [S_.chip, slot === t.iso && S_.chipOn, pressed && slot !== t.iso && S_.chipPressed]} accessibilityRole="radio" accessibilityLabel={t.label} accessibilityState={{ selected: slot === t.iso }}>
                   <Text style={[S_.chipTx, slot === t.iso && { color: '#fff' }]}>{t.label}</Text>
                 </Pressable>
               ))}
@@ -150,7 +150,7 @@ export default function Checkout() {
           {payment === 'transfer' && (
             <Text style={S_.hint}>Захиалга өгсний дараа дансны дугаар болон захиалгын дугаар гарна. Гүйлгээний утгад захиалгын дугаараа бичнэ.</Text>
           )}
-          <Text style={{ fontWeight: '700', color: C.text, marginTop: 4 }}>НӨАТ баримт (И-баримт)</Text>
+          <Text style={S_.subHead}>НӨАТ баримт (И-баримт)</Text>
           <Segment value={vat} onChange={setVat} options={[{ id: 'person', label: 'Хувь хүн' }, { id: 'org', label: 'Байгууллага' }]} />
           {vat === 'org' && (
             <>
@@ -168,7 +168,7 @@ export default function Checkout() {
             </View>
           ))}
           <View style={S_.hr} />
-          <View style={S_.row}><Text style={S_.muted}>Хоолны дүн</Text><Text style={{ color: C.text }}>{money(subtotal)}</Text></View>
+          <View style={S_.row}><Text style={S_.muted}>Хоолны дүн</Text><Text style={S_.num}>{money(subtotal)}</Text></View>
           <View style={S_.row}>
             <Text style={S_.muted}>Хүргэлт</Text>
             <Text style={{ color: C.text }}>{type === 'pickup' ? 'Үнэгүй' : spot && !zoneErr ? money(fee) : '—'}</Text>
@@ -176,7 +176,12 @@ export default function Checkout() {
         </Section>
       </ScrollView>
 
-      {err && <Text style={S_.err}>{err}</Text>}
+      {err && (
+        <View style={S_.err}>
+          <Ionicons name="alert-circle" size={18} color={C.danger} />
+          <Text style={S_.errTx}>{err}</Text>
+        </View>
+      )}
       <View style={[S_.foot, { paddingBottom: insets.bottom + 12 }]}>
         <Btn title="Захиалах" right={money(total)} onPress={send} loading={sending} style={{ flex: 1 }} />
       </View>
@@ -187,7 +192,7 @@ export default function Checkout() {
 function Field({ label, multiline, ...p }) {
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontWeight: '600', color: C.muted, fontSize: 13 }}>{label}</Text>
+      <Text style={S_.label}>{label}</Text>
       <TextInput
         {...p}
         multiline={multiline}
@@ -199,15 +204,23 @@ function Field({ label, multiline, ...p }) {
 }
 
 const S_ = StyleSheet.create({
-  hint: { color: C.muted, lineHeight: 20 },
-  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, padding: 14, borderRadius: R.md },
-  input: { borderRadius: R.sm, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.text, backgroundColor: C.soft },
+  hint: { color: C.muted, fontSize: 14, lineHeight: 20 },
+  subHead: { fontWeight: '700', color: C.text, fontSize: 15, marginTop: 6 },
+  label: { fontWeight: '600', color: C.muted, fontSize: 13 },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, paddingVertical: 14, paddingHorizontal: 12, minHeight: 64, borderRadius: R.md, borderWidth: 1, borderColor: C.line },
+  pickOn: { backgroundColor: C.brandSoft, borderColor: C.brandSoft },
+  pickPressed: { opacity: 0.85 },
+  input: { borderRadius: R.sm, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.text, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line },
   chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
   chipOn: { backgroundColor: C.brand },
+  chipPressed: { backgroundColor: C.line },
   chipTx: { fontWeight: '600', color: C.text },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   hr: { height: 1, backgroundColor: C.line },
   muted: { color: C.muted },
-  err: { backgroundColor: C.dangerSoft, color: C.danger, paddingHorizontal: 20, paddingVertical: 12, fontWeight: '600', lineHeight: 20 },
-  foot: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12, backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  num: { color: C.text, fontVariant: ['tabular-nums'] },
+  err: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.dangerSoft, paddingHorizontal: 20, paddingVertical: 12 },
+  errTx: { flex: 1, color: C.danger, fontWeight: '600', lineHeight: 20 },
+  foot: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12, backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
+    shadowColor: C.brandDark, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
 });
