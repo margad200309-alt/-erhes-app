@@ -46,6 +46,6 @@ export default function Search() {
 }
 
 const S = StyleSheet.create({
-  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, marginHorizontal: 16, marginVertical: 12, borderRadius: R.md, paddingHorizontal: 14, height: 48 },
-  input: { flex: 1, fontSize: 16, color: C.text },
+  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, marginHorizontal: 16, marginTop: 12, marginBottom: 4, borderRadius: R.md, paddingHorizontal: 14, height: 48, borderWidth: 1, borderColor: C.line },
+  input: { flex: 1, fontSize: 16, color: C.text, height: '100%' },
 });
