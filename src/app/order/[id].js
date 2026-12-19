@@ -42,7 +42,7 @@ export default function Track() {
       contentContainerStyle={{ padding: 16, gap: 12 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
     >
-      <Card style={{ alignItems: 'center', gap: 6 }}>
+      <Card style={S_.hero}>
         <Text style={S_.no}>Захиалга №{o.id}</Text>
         {cancelled ? (
           <Text style={[S_.big, { color: C.danger }]}>Цуцлагдсан</Text>
@@ -53,7 +53,7 @@ export default function Track() {
         ) : (
           <Text style={S_.big}>{e && e.min > 0 ? `~${e.min} минутын дараа` : 'Удахгүй'}</Text>
         )}
-        {o.scheduled_for && <Text style={{ color: C.muted }}>Товлосон цаг: {whenText(o.scheduled_for)}</Text>}
+        {o.scheduled_for && <Text style={S_.muted}>Товлосон цаг: {whenText(o.scheduled_for)}</Text>}
       </Card>
 
       {o.payment === 'transfer' && !cancelled && <TransferCard order={o} bank={S.BANK} phone={S.PHONE} />}
@@ -63,16 +63,16 @@ export default function Track() {
           {steps.map(([k, label], i) => {
             const done = i <= cur, last = i === steps.length - 1;
             return (
-              <View key={k} style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={{ alignItems: 'center' }}>
+              <View key={k} style={S_.step}>
+                <View style={S_.rail}>
                   <View style={[S_.dot, done && S_.dotOn]}>{done && <Ionicons name="checkmark" size={14} color="#fff" />}</View>
                   {!last && <View style={[S_.bar, i < cur && { backgroundColor: C.brand }]} />}
                 </View>
-                <View style={{ paddingBottom: last ? 0 : 18 }}>
-                  <Text style={{ fontWeight: done ? '800' : '500', color: done ? C.text : C.muted }}>{label}</Text>
-                  {o.status_times?.[k] && <Text style={{ color: C.muted, fontSize: 12 }}>{whenText(o.status_times[k])}</Text>}
+                <View style={[S_.stepBody, last && { paddingBottom: 0 }]}>
+                  <Text style={[S_.stepTx, done && S_.stepTxOn]}>{label}</Text>
+                  {o.status_times?.[k] && <Text style={S_.small}>{whenText(o.status_times[k])}</Text>}
                   {k === 'delivering' && o.courier_name && i === cur && (
-                    <Text style={{ color: C.muted, fontSize: 13 }}>Хүргэгч: {o.courier_name}{o.courier_phone ? ` · ${o.courier_phone}` : ''}</Text>
+                    <Text style={S_.courier}>Хүргэгч: {o.courier_name}{o.courier_phone ? ` · ${o.courier_phone}` : ''}</Text>
                   )}
                 </View>
               </View>
@@ -82,13 +82,13 @@ export default function Track() {
       )}
 
       <Card>
-        <Text style={{ fontWeight: '800', fontSize: 16, color: C.text }}>{o.type === 'delivery' ? 'Хүргэлт' : 'Очиж авах'}</Text>
-        {o.address && <Text style={{ color: C.muted }}>{o.address}</Text>}
+        <Text style={S_.h3}>{o.type === 'delivery' ? 'Хүргэлт' : 'Очиж авах'}</Text>
+        {o.address && <Text style={S_.muted}>{o.address}</Text>}
         {o.items.map((i) => (
-          <View key={i.id} style={S_.row}><Text style={{ flex: 1, color: C.text }}>{i.qty} × {i.name}</Text><Text style={{ color: C.text }}>{money(i.price * i.qty)}</Text></View>
+          <View key={i.id} style={S_.row}><Text style={S_.item}>{i.qty} × {i.name}</Text><Text style={S_.num}>{money(i.price * i.qty)}</Text></View>
         ))}
-        {o.delivery_fee > 0 && <View style={S_.row}><Text style={{ color: C.muted }}>Хүргэлт</Text><Text style={{ color: C.text }}>{money(o.delivery_fee)}</Text></View>}
-        <View style={S_.row}><Text style={{ fontWeight: '800', color: C.text }}>Нийт</Text><Text style={{ fontWeight: '800', color: C.text }}>{money(o.total)}</Text></View>
+        {o.delivery_fee > 0 && <View style={S_.row}><Text style={S_.muted}>Хүргэлт</Text><Text style={S_.num}>{money(o.delivery_fee)}</Text></View>}
+        <View style={[S_.row, S_.totalRow]}><Text style={S_.total}>Нийт</Text><Text style={[S_.total, S_.num]}>{money(o.total)}</Text></View>
       </Card>
 
       <Btn title={`Ресторан руу залгах · ${S.PHONE}`} icon="call" kind="secondary" onPress={() => Linking.openURL(`tel:${S.PHONE}`)} />
@@ -97,8 +97,22 @@ export default function Track() {
 }
 
 const S_ = StyleSheet.create({
-  no: { color: C.text, fontWeight: '800', fontSize: 15, backgroundColor: C.soft, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
-  big: { fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'center' },
+  hero: { alignItems: 'center', gap: 8, paddingVertical: 20 },
+  no: { color: C.brand, fontWeight: '700', fontSize: 13, backgroundColor: C.brandSoft, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', fontVariant: ['tabular-nums'] },
+  big: { fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'center', lineHeight: 28, letterSpacing: -0.2 },
+  muted: { color: C.muted, fontSize: 14, lineHeight: 20 },
+  small: { color: C.muted, fontSize: 12, marginTop: 2 },
+  step: { flexDirection: 'row', gap: 12 },
+  rail: { alignItems: 'center' },
+  stepBody: { flex: 1, paddingBottom: 18, paddingTop: 2 },
+  stepTx: { fontSize: 15, fontWeight: '500', color: C.muted },
+  stepTxOn: { fontWeight: '700', color: C.text },
+  courier: { color: C.muted, fontSize: 13, marginTop: 2 },
+  h3: { fontWeight: '800', fontSize: 16, color: C.text },
+  item: { flex: 1, color: C.text, fontSize: 15, lineHeight: 20 },
+  num: { color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
+  totalRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12, marginTop: 2 },
+  total: { fontWeight: '800', color: C.text, fontSize: 16 },
   dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   dotOn: { backgroundColor: C.brand, borderColor: C.brand },
   bar: { width: 2, flex: 1, backgroundColor: C.line, marginVertical: 2 },

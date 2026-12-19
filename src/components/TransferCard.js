@@ -20,7 +20,7 @@ function Row({ label, value, copy, strong }) {
         <Text style={[st.val, strong && st.strong]} selectable>{value}</Text>
       </View>
       {copy !== undefined && (
-        <Pressable onPress={onCopy} style={[st.copy, done && { backgroundColor: C.okSoft }]} accessibilityLabel={`${label} хуулах`} hitSlop={6}>
+        <Pressable onPress={onCopy} style={({ pressed }) => [st.copy, done && { backgroundColor: C.okSoft }, pressed && !done && st.copyPressed]} accessibilityLabel={`${label} хуулах`} hitSlop={6}>
           <Ionicons name={done ? 'checkmark' : 'copy-outline'} size={16} color={done ? C.ok : C.text} />
           <Text style={[st.copyTx, done && { color: C.ok }]}>{done ? 'Хуулсан' : 'Хуулах'}</Text>
         </Pressable>
@@ -65,10 +65,11 @@ const st = StyleSheet.create({
   title: { fontSize: 17, fontWeight: '700', color: C.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lbl: { fontSize: 12, color: C.muted },
-  val: { fontSize: 16, color: C.text, fontWeight: '600', marginTop: 1 },
+  val: { fontSize: 16, color: C.text, fontWeight: '600', marginTop: 2, fontVariant: ['tabular-nums'] },
   strong: { fontSize: 22, fontWeight: '800', color: C.brand, letterSpacing: 1 },
-  copy: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.soft, paddingHorizontal: 12, height: 36, borderRadius: 999 },
+  copy: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.soft, paddingHorizontal: 14, height: 40, borderRadius: 999 },
+  copyPressed: { backgroundColor: C.line },
   copyTx: { fontSize: 13, fontWeight: '600', color: C.text },
-  note: { flexDirection: 'row', gap: 8, backgroundColor: C.brandSoft, borderRadius: R.sm, padding: 12 },
+  note: { flexDirection: 'row', gap: 10, backgroundColor: C.brandSoft, borderRadius: R.md, padding: 14, marginTop: 2 },
   noteTx: { flex: 1, color: C.text, fontSize: 14, lineHeight: 20 },
 });
