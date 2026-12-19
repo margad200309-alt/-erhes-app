@@ -2,7 +2,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Btn, Empty } from '../components/ui';
 import { DB } from '../lib/db';
 import { ago, buildFeed, getSeen, markSeen } from '../lib/notify';
@@ -49,10 +49,11 @@ export default function Notifications() {
         <Text style={st.bTitle}>Мэдэгдэл унтраалттай байна</Text>
         <Text style={st.bText}>Захиалга замд гарах, бэлэн болох үед утсандаа мэдэгдэл авахын тулд асаана уу.</Text>
       </View>
-      <Pressable onPress={enable} style={st.bBtn} accessibilityRole="button"><Text style={st.bBtnTx}>{perm === 'denied' ? 'Тохиргоо' : 'Асаах'}</Text></Pressable>
+      <Pressable onPress={enable} style={({ pressed }) => [st.bBtn, pressed && { backgroundColor: C.brandDark }]} accessibilityRole="button"><Text style={st.bBtnTx}>{perm === 'denied' ? 'Тохиргоо' : 'Асаах'}</Text></Pressable>
     </View>
   ) : null;
 
+  if (feed === null) return <View style={st.loading}><ActivityIndicator color={C.brand} /></View>;
   if (feed && !feed.length) {
     return (
       <View style={{ flex: 1 }}>
@@ -76,7 +77,8 @@ export default function Notifications() {
         return (
           <Pressable
             onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(f.id), t: f.token } })}
-            style={({ pressed }) => [st.row, fresh && st.fresh, pressed && { opacity: 0.7 }]}
+            android_ripple={{ color: C.brandSoft }}
+            style={({ pressed }) => [st.row, fresh && st.fresh, pressed && st.pressed]}
             accessibilityRole="button"
             accessibilityLabel={`${f.title}. ${f.body}`}
           >
@@ -95,16 +97,18 @@ export default function Notifications() {
 }
 
 const st = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.md, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'flex-start' },
-  fresh: { backgroundColor: C.brandSoft, borderColor: C.brandSoft },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
+  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: R.md, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'flex-start', overflow: 'hidden' },
+  fresh: { backgroundColor: C.brandSoft, borderColor: 'rgba(23,55,94,0.16)' },
+  pressed: { opacity: 0.85 },
   ic: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '700', color: C.text },
-  time: { fontSize: 12, color: C.muted, marginTop: 1 },
-  body: { fontSize: 14, color: C.text, lineHeight: 20, opacity: 0.85 },
+  time: { fontSize: 12, color: C.muted, marginTop: 2 },
+  body: { fontSize: 14, color: C.text, lineHeight: 20 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.brand, marginTop: 6 },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: R.md, backgroundColor: C.brandSoft },
   bTitle: { fontSize: 15, fontWeight: '700', color: C.text },
-  bText: { fontSize: 13, color: C.text, opacity: 0.8, lineHeight: 18 },
+  bText: { fontSize: 13, color: C.text, lineHeight: 18 },
   bBtn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 999, justifyContent: 'center' },
   bBtnTx: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });
