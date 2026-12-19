@@ -2,13 +2,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Btn, Empty } from '../../components/ui';
 import { money, STATUS_TEXT, whenText } from '../../lib/core';
 import { DB } from '../../lib/db';
 import { C, R } from '../../lib/theme';
 
 const COLORS = { done: C.ok, cancelled: C.danger };
+const TINTS = { done: C.okSoft, cancelled: C.dangerSoft }; // төлөвийн шошгоны дэвсгэр
 
 export default function Orders() {
   const [list, setList] = useState(null);
@@ -16,6 +17,7 @@ export default function Orders() {
   const load = useCallback(() => DB.myOrders().then(setList).catch(() => setList([])), []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
+  if (list === null) return <View style={S.loading}><ActivityIndicator color={C.brand} /></View>;
   if (list && !list.length) {
     return (
       <Empty icon="receipt-outline" title="Захиалга алга" text="Таны өгсөн захиалгууд энд харагдана.">
@@ -28,17 +30,19 @@ export default function Orders() {
     <FlatList
       data={list || []}
       keyExtractor={(o) => String(o.id)}
-      contentContainerStyle={{ padding: 16, gap: 10 }}
+      contentContainerStyle={{ padding: 16, gap: 12 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       renderItem={({ item: o }) => (
-        <Pressable onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(o.id), t: o.token } })} style={({ pressed }) => [S.card, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Захиалга №${o.id}`}>
+        <Pressable onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(o.id), t: o.token } })} android_ripple={{ color: C.brandSoft }} style={({ pressed }) => [S.card, pressed && S.pressed]} accessibilityRole="button" accessibilityLabel={`Захиалга №${o.id}`}>
           <View style={S.ic}><Ionicons name={o.type === 'delivery' ? 'bicycle' : 'storefront-outline'} size={22} color={C.brand} /></View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={S.title}>№{o.id} · {money(o.total)}</Text>
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={S.title} numberOfLines={1}>№{o.id} · {money(o.total)}</Text>
             <Text style={S.muted} numberOfLines={1}>{o.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</Text>
-            <Text style={S.muted}>{whenText(o.created_at)}</Text>
+            <View style={S.metaRow}>
+              <Text style={S.muted}>{whenText(o.created_at)}</Text>
+              <Text style={[S.status, { color: COLORS[o.status] || C.brand, backgroundColor: TINTS[o.status] || C.brandSoft }]}>{STATUS_TEXT[o.status] || o.status}</Text>
+            </View>
           </View>
-          <Text style={[S.status, { color: COLORS[o.status] || C.brand }]}>{STATUS_TEXT[o.status] || o.status}</Text>
         </Pressable>
       )}
     />
@@ -46,9 +50,14 @@ export default function Orders() {
 }
 
 const S = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: R.lg, padding: 14 },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 16,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden',
+    shadowColor: C.brandDark, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  pressed: { backgroundColor: C.soft },
   ic: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontWeight: '800', color: C.text, fontSize: 15 },
-  muted: { color: C.muted, fontSize: 13 },
-  status: { fontWeight: '700', fontSize: 13 },
+  title: { fontWeight: '800', color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
+  muted: { color: C.muted, fontSize: 13, lineHeight: 18 },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
+  status: { fontWeight: '700', fontSize: 12, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', flexShrink: 0 },
 });
