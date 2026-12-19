@@ -1,4 +1,5 @@
 // Сагс: хоолнууд, ундаа санал болгох, нийт дүн
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Alert, FlatList, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Btn, Empty, FoodImg, Stepper } from '../../components/ui';
@@ -39,7 +40,10 @@ export default function Cart() {
             <Stepper qty={qty} onChange={(q) => setQty(item.id, q)} />
           </View>
         ))}
-        <Pressable onPress={askClear} style={st.clear} hitSlop={10} accessibilityRole="button"><Text style={st.clearTx}>Сагс хоослох</Text></Pressable>
+        <Pressable onPress={askClear} style={({ pressed }) => [st.clear, pressed && st.clearPressed]} hitSlop={4} accessibilityRole="button">
+          <Ionicons name="trash-outline" size={16} color={C.muted} />
+          <Text style={st.clearTx}>Сагс хоослох</Text>
+        </Pressable>
 
         {extras.length > 0 && (
           <View style={st.extras}>
@@ -51,7 +55,7 @@ export default function Cart() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
               renderItem={({ item }) => (
-                <Pressable onPress={() => add(item.id)} style={({ pressed }) => [st.extra, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`${item.name} нэмэх, ${money(item.price)}`}>
+                <Pressable onPress={() => add(item.id)} style={({ pressed }) => [st.extra, pressed && st.extraPressed]} accessibilityRole="button" accessibilityLabel={`${item.name} нэмэх, ${money(item.price)}`}>
                   <FoodImg source={dishImg(item)} style={st.extraImg} iconSize={20} />
                   <Text style={st.extraName} numberOfLines={1}>{item.name}</Text>
                   <Text style={st.extraPrice}>+ {money(item.price)}</Text>
@@ -64,7 +68,7 @@ export default function Cart() {
 
       <View style={st.foot}>
         <View style={st.row}><Text style={st.lbl}>Хоолны дүн</Text><Text style={st.val}>{money(subtotal)}</Text></View>
-        <View style={st.row}><Text style={st.lbl}>Хүргэлт</Text><Text style={st.lbl}>{money(S.ZONES[0].fee)}-аас · очиж авбал үнэгүй</Text></View>
+        <View style={st.row}><Text style={st.lbl}>Хүргэлт</Text><Text style={[st.lbl, st.lblEnd]}>{money(S.ZONES[0].fee)}-аас · очиж авбал үнэгүй</Text></View>
         <Btn title="Үргэлжлүүлэх" right={money(subtotal)} onPress={() => router.push('/checkout')} style={{ marginTop: 8 }} />
       </View>
     </View>
@@ -76,17 +80,21 @@ const st = StyleSheet.create({
   lineBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   img: { width: 64, height: 64, borderRadius: R.sm },
   name: { fontWeight: '600', color: C.text, fontSize: 15, lineHeight: 20 },
-  price: { fontWeight: '700', color: C.text, fontSize: 15 },
-  clear: { alignSelf: 'flex-start', marginLeft: 20, marginTop: 6, paddingVertical: 6 },
-  clearTx: { color: C.muted, fontSize: 14, textDecorationLine: 'underline' },
-  extras: { marginTop: 18, paddingTop: 20, borderTopWidth: 8, borderTopColor: C.soft, gap: 12 },
+  price: { fontWeight: '700', color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
+  clear: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 12, marginTop: 4, paddingHorizontal: 8, height: 44, borderRadius: R.sm },
+  clearPressed: { backgroundColor: C.soft },
+  clearTx: { color: C.muted, fontSize: 14, fontWeight: '600' },
+  extras: { marginTop: 12, paddingTop: 22, paddingBottom: 4, borderTopWidth: 8, borderTopColor: C.soft, gap: 14 },
   h2: { fontSize: 18, fontWeight: '700', color: C.text, paddingHorizontal: 20 },
-  extra: { width: 112, gap: 4 },
-  extraImg: { width: 112, height: 84, borderRadius: R.md },
-  extraName: { fontSize: 13, fontWeight: '600', color: C.text, marginTop: 4 },
-  extraPrice: { fontSize: 13, color: C.muted },
-  foot: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  lbl: { color: C.muted, fontSize: 14 },
-  val: { fontWeight: '700', color: C.text, fontSize: 16 },
+  extra: { width: 112, gap: 2 },
+  extraPressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
+  extraImg: { width: 112, height: 84, borderRadius: R.md, marginBottom: 6 },
+  extraName: { fontSize: 13, fontWeight: '600', color: C.text },
+  extraPrice: { fontSize: 13, color: C.brand, fontWeight: '600' },
+  foot: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
+    shadowColor: C.brandDark, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 },
+  lbl: { color: C.muted, fontSize: 14, lineHeight: 20 },
+  lblEnd: { flexShrink: 1, textAlign: 'right' },
+  val: { fontWeight: '700', color: C.text, fontSize: 16, fontVariant: ['tabular-nums'] },
 });
