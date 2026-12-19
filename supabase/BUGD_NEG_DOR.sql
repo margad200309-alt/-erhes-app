@@ -460,6 +460,20 @@ select purge_old_orders() as deleted_now;
 
 
 -- ############ 007_hotel.sql ############
+-- 0. Хуучин (өмнөх хувилбарын) буудлын функцуудыг устгана: төрөл нь өөр байвал "cannot change return type" алдаа гардаг.
+--    Хүснэгт, өгөгдөлд хүрэхгүй. Функцууд доор шинээр үүснэ.
+do $$
+declare f regprocedure;
+begin
+  for f in
+    select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in ('check_in', 'check_out', 'add_stay_points', 'redeem_points', 'set_loyalty', '_loyalty_add', '_loyalty_notify')
+  loop
+    execute 'drop function ' || f || ' cascade';
+  end loop;
+end $$;
+
 -- 007: Зочид буудал — 27 өрөө (сул/хүнтэй) ба урамшууллын оноо
 -- Supabase → SQL Editor дээр нэг удаа ажиллуулна (дахин ажиллуулсан ч алдаагүй). 003_push.sql-ийн дараа.
 --
