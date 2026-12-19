@@ -148,22 +148,22 @@ export default function PickLocation() {
             onFocus={() => { setFocused(true); setLayersOpen(false); }}
             onBlur={() => setFocused(false)}
             placeholder="Газар хайх: сургууль, дэлгүүр, байр…"
-            placeholderTextColor="#70757A"
+            placeholderTextColor={C.muted}
             style={st.input}
             returnKeyType="search"
           />
           {q ? (
-            <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Цэвэрлэх"><Ionicons name="close" size={22} color="#70757A" /></Pressable>
+            <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Цэвэрлэх"><Ionicons name="close" size={22} color={C.muted} /></Pressable>
           ) : (
-            <Ionicons name="search" size={20} color="#70757A" />
+            <Ionicons name="search" size={20} color={C.muted} />
           )}
         </View>
         {places.length > 0 && (
           <View style={st.results}>
             {places.map((l, i) => (
-              <Pressable key={l[0] + l[3]} style={({ pressed }) => [st.res, i === places.length - 1 && { borderBottomWidth: 0 }, pressed && { backgroundColor: '#F1F3F4' }]}
+              <Pressable key={l[0] + l[3]} style={({ pressed }) => [st.res, i === places.length - 1 && { borderBottomWidth: 0 }, pressed && { backgroundColor: C.soft }]}
                 onPress={() => { setQ(''); Keyboard.dismiss(); moveTo(l[3], l[4], 0.004); }} accessibilityRole="button" accessibilityLabel={l[0]}>
-                <View style={st.resIc}><Ionicons name="location-sharp" size={16} color="#5F6368" /></View>
+                <View style={st.resIc}><Ionicons name="location-sharp" size={16} color={C.muted} /></View>
                 <View style={{ flex: 1 }}>
                   <Text style={st.resName} numberOfLines={1}>{l[0]}</Text>
                   <Text style={st.resSub} numberOfLines={1}>{l[1]} · {km(S.CENTER, [l[3], l[4]]).toFixed(1)} км</Text>
@@ -176,8 +176,8 @@ export default function PickLocation() {
 
       {/* Баруун талын товчнууд */}
       {places.length === 0 && <View style={[st.side, { top: top + 66 }]}>
-        <Pressable onPress={() => setLayersOpen((v) => !v)} style={[st.fab, layersOpen && { backgroundColor: '#E8F0FE' }]} accessibilityLabel="Газрын зургийн төрөл">
-          <Ionicons name="layers" size={22} color={layersOpen ? '#1A73E8' : '#3C4043'} />
+        <Pressable onPress={() => setLayersOpen((v) => !v)} style={[st.fab, layersOpen && { backgroundColor: C.brandSoft }]} accessibilityLabel="Газрын зургийн төрөл">
+          <Ionicons name="layers" size={22} color={layersOpen ? C.brand : C.text} />
         </Pressable>
         {layersOpen && (
           <View style={st.layers}>
@@ -187,10 +187,10 @@ export default function PickLocation() {
                 const on = k === layer;
                 return (
                   <Pressable key={k} onPress={() => { setLayer(k); setLayersOpen(false); }} style={st.layerOpt} accessibilityState={{ selected: on }}>
-                    <View style={[st.layerIc, on && { borderColor: '#1A73E8', backgroundColor: '#E8F0FE' }]}>
-                      <Ionicons name={v.icon} size={24} color={on ? '#1A73E8' : '#5F6368'} />
+                    <View style={[st.layerIc, on && { borderColor: C.brand, backgroundColor: C.brandSoft }]}>
+                      <Ionicons name={v.icon} size={24} color={on ? C.brand : C.muted} />
                     </View>
-                    <Text style={[st.layerTx, on && { color: '#1A73E8', fontWeight: '700' }]}>{v.name}</Text>
+                    <Text style={[st.layerTx, on && { color: C.brand, fontWeight: '700' }]}>{v.name}</Text>
                   </Pressable>
                 );
               })}
@@ -201,10 +201,10 @@ export default function PickLocation() {
 
       <View style={[st.sideBottom, { bottom: sheetH + 12 }]}>
         <Pressable onPress={showShop} style={st.fab} accessibilityLabel="Ресторан харах">
-          <Ionicons name="restaurant-outline" size={20} color="#3C4043" />
+          <Ionicons name="restaurant-outline" size={20} color={C.text} />
         </Pressable>
         <Pressable onPress={() => useMine()} style={st.fab} accessibilityLabel="Миний байршил">
-          <Ionicons name={locating ? 'hourglass-outline' : 'locate'} size={22} color="#1A73E8" />
+          <Ionicons name={locating ? 'hourglass-outline' : 'locate'} size={22} color={C.brand} />
         </Pressable>
       </View>
 
@@ -214,7 +214,7 @@ export default function PickLocation() {
       <View style={[st.sheet, { paddingBottom: insets.bottom + 14 }]} onLayout={(e) => setSheetH(Math.round(e.nativeEvent.layout.height))}>
         <View style={st.grab} />
         <View style={st.placeRow}>
-          <View style={[st.placeIc, z < 0 && { backgroundColor: '#FCE8E6' }]}>
+          <View style={[st.placeIc, z < 0 && { backgroundColor: C.dangerSoft }]}>
             <Ionicons name="location-sharp" size={22} color={PIN} />
           </View>
           <View style={{ flex: 1, gap: 2 }}>
@@ -229,7 +229,7 @@ export default function PickLocation() {
         {/* Бүсүүд: аль бүсэд байгааг тодруулна */}
         <View style={st.zones}>
           {S.ZONES.map((zn, i) => (
-            <View key={zn.km} style={[st.zone, i === z && { backgroundColor: '#F1F3F4' }]}>
+            <View key={zn.km} style={[st.zone, i === z && { backgroundColor: C.soft }]}>
               <View style={[st.zoneDot, { backgroundColor: (ZONE[i] || ZONE[2]).dot }]} />
               <Text style={[st.zoneTx, i === z && { color: C.text, fontWeight: '700' }]}>{zn.km} км · {money(zn.fee)}</Text>
             </View>
@@ -239,7 +239,7 @@ export default function PickLocation() {
         {z < 0 ? (
           <Text style={st.out}>Энэ цэг хүргэлтийн бүсээс гадуур байна. Бүс доторх цэг сонгох эсвэл "Очиж авах"-ыг ашиглана уу.</Text>
         ) : (
-          <Text style={st.hint}><Ionicons name="hand-left-outline" size={13} color="#70757A" /> Улаан тэмдгийг удаан дараад чирэх эсвэл газрын зураг дээр дарна уу.</Text>
+          <Text style={st.hint}><Ionicons name="hand-left-outline" size={13} color={C.muted} /> Улаан тэмдгийг удаан дараад чирэх эсвэл газрын зураг дээр дарна уу.</Text>
         )}
         <Btn title="Энэ байршлыг сонгох" icon="checkmark" onPress={confirm} disabled={z < 0} />
       </View>
@@ -254,35 +254,35 @@ const st = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 28, paddingHorizontal: 16, height: 52, ...shadow },
   input: { flex: 1, fontSize: 16, color: C.text, height: '100%' },
   results: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', ...shadow },
-  res: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DADCE0' },
-  resIc: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F1F3F4', alignItems: 'center', justifyContent: 'center' },
+  res: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  resIc: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   resName: { fontSize: 15, fontWeight: '600', color: C.text },
-  resSub: { fontSize: 13, color: '#70757A' },
+  resSub: { fontSize: 13, color: C.muted },
   side: { position: 'absolute', right: 12, alignItems: 'flex-end', gap: 8 },
   sideBottom: { position: 'absolute', right: 12, gap: 10 },
-  fab: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
+  fab: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
   layers: { backgroundColor: '#fff', borderRadius: 16, padding: 14, gap: 10, ...shadow },
   layersTitle: { fontSize: 14, fontWeight: '700', color: C.text },
   layerOpt: { alignItems: 'center', gap: 6, width: 78 },
-  layerIc: { width: 56, height: 56, borderRadius: 12, borderWidth: 2, borderColor: '#DADCE0', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8F9FA' },
-  layerTx: { fontSize: 12, color: '#3C4043', textAlign: 'center' },
-  credit: { position: 'absolute', left: 8, fontSize: 10, color: '#3C4043', backgroundColor: 'rgba(255,255,255,.75)', paddingHorizontal: 4, borderRadius: 3 },
+  layerIc: { width: 56, height: 56, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.soft },
+  layerTx: { fontSize: 12, color: C.text, textAlign: 'center' },
+  credit: { position: 'absolute', left: 8, fontSize: 10, color: C.text, backgroundColor: 'rgba(255,255,255,.75)', paddingHorizontal: 4, borderRadius: 3 },
   shopWrap: { alignItems: 'center' },
-  shop: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#1A73E8', borderWidth: 2.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
-  shopName: { marginTop: 2, fontSize: 12, fontWeight: '800', color: '#1A73E8', textShadowColor: '#fff', textShadowRadius: 3, maxWidth: 120 },
+  shop: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.brand, borderWidth: 2.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
+  shopName: { marginTop: 2, fontSize: 12, fontWeight: '800', color: C.brand, textShadowColor: '#fff', textShadowRadius: 3, maxWidth: 120 },
   sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 8, gap: 12,
-    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, elevation: 12 },
-  grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#DADCE0', marginBottom: 2 },
+    shadowColor: C.brandDark, shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
+  grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#C9CED6', marginBottom: 2 },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  placeIc: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#FDECEA', alignItems: 'center', justifyContent: 'center' },
+  placeIc: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.dangerSoft, alignItems: 'center', justifyContent: 'center' },
   place: { fontSize: 18, fontWeight: '700', color: C.text },
-  meta: { fontSize: 14, color: '#70757A' },
-  fee: { backgroundColor: '#E6F4EA', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  feeTx: { color: '#137333', fontWeight: '800', fontSize: 15 },
+  meta: { fontSize: 14, color: C.muted },
+  fee: { backgroundColor: C.okSoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  feeTx: { color: C.ok, fontWeight: '800', fontSize: 15 },
   zones: { flexDirection: 'row', gap: 6 },
   zone: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6, borderRadius: R.sm },
   zoneDot: { width: 8, height: 8, borderRadius: 4 },
-  zoneTx: { fontSize: 12, color: '#70757A' },
-  hint: { fontSize: 13, color: '#70757A' },
-  out: { fontSize: 14, color: '#C5221F', fontWeight: '600', lineHeight: 20 },
+  zoneTx: { fontSize: 12, color: C.muted },
+  hint: { fontSize: 13, color: C.muted },
+  out: { fontSize: 14, color: C.danger, fontWeight: '600', lineHeight: 20 },
 });
