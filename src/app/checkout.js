@@ -9,7 +9,7 @@ import { errText, isOpen, km, money, slots, zoneOf } from '../lib/core';
 import { DB } from '../lib/db';
 import { getPushToken } from '../lib/push';
 import { useStore } from '../lib/store';
-import { C, R } from '../lib/theme';
+import { C, R, SH } from '../lib/theme';
 
 export default function Checkout() {
   const { settings: S, lines, subtotal, spot, clear } = useStore();
@@ -222,5 +222,5 @@ const S_ = StyleSheet.create({
   err: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.dangerSoft, paddingHorizontal: 20, paddingVertical: 12 },
   errTx: { flex: 1, color: C.danger, fontWeight: '600', lineHeight: 20 },
   foot: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12, backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
-    shadowColor: C.brandDark, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+    ...SH.bar },
 });

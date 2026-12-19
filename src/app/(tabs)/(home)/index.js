@@ -14,7 +14,7 @@ import { DB, DEMO } from '../../../lib/db';
 import { buildFeed, getSeen, unreadCount } from '../../../lib/notify';
 import { onPush } from '../../../lib/push';
 import { useStore } from '../../../lib/store';
-import { C, R } from '../../../lib/theme';
+import { C, R, SH, T } from '../../../lib/theme';
 
 export default function Home() {
   const { settings: S, menu, reload, menuError } = useStore();
@@ -149,7 +149,7 @@ const st = StyleSheet.create({
   hero: { width: '100%', height: 230, backgroundColor: C.soft },
   heroBtns: { position: 'absolute', right: 16, flexDirection: 'row', gap: 10 },
   tile: { flex: 1, borderRadius: R.md, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden',
-    shadowColor: C.brandDark, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+    ...SH.card },
   tilePressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   tileImg: { width: '100%', aspectRatio: 16 / 11 },
   tileTx: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 2 },
@@ -159,12 +159,12 @@ const st = StyleSheet.create({
   badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   badgeTx: { color: '#fff', fontSize: 10, fontWeight: '800' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+    ...SH.float },
   logo: { position: 'absolute', left: 20, bottom: -34, width: 76, height: 76, borderRadius: 38, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
-    borderWidth: 3, borderColor: '#fff', shadowColor: C.brandDark, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4, overflow: 'hidden' },
+    borderWidth: 3, borderColor: '#fff', ...SH.float, overflow: 'hidden' },
   logoImg: { width: 70, height: 70 },
   info: { paddingHorizontal: 20, paddingTop: 48, paddingBottom: 16, gap: 4 },
-  title: { fontSize: 26, fontWeight: '800', color: C.brand, letterSpacing: -0.4 },
+  title: { ...T.display, color: C.brand },
   sub: { fontSize: 14, color: C.muted, lineHeight: 20 },
   facts: { flexDirection: 'row', marginTop: 14, backgroundColor: C.brandSoft, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 4 },
   fact: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
@@ -172,6 +172,6 @@ const st = StyleSheet.create({
   factTx: { fontSize: 12, color: C.muted, lineHeight: 16 },
   note: { marginTop: 10, color: C.muted, fontSize: 13, lineHeight: 18 },
   h2Row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, marginBottom: 12 },
-  h2: { fontSize: 20, fontWeight: '800', color: C.brand, letterSpacing: -0.2 },
+  h2: { ...T.h2, color: C.brand },
   secCount: { fontSize: 14, color: C.muted },
 });

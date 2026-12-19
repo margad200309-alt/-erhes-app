@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { Btn, Empty } from '../../components/ui';
 import { money, STATUS_TEXT, whenText } from '../../lib/core';
 import { DB } from '../../lib/db';
-import { C, R } from '../../lib/theme';
+import { C, R, SH } from '../../lib/theme';
 
 const COLORS = { done: C.ok, cancelled: C.danger };
 const TINTS = { done: C.okSoft, cancelled: C.dangerSoft }; // төлөвийн шошгоны дэвсгэр
@@ -53,7 +53,7 @@ const S = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.card, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 16,
     borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden',
-    shadowColor: C.brandDark, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+    ...SH.card },
   pressed: { backgroundColor: C.soft },
   ic: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontWeight: '800', color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },

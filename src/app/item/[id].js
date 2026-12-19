@@ -8,7 +8,7 @@ import { Btn, Empty, FoodImg, Stepper } from '../../components/ui';
 import { dishImg } from '../../data/images';
 import { money } from '../../lib/core';
 import { useStore } from '../../lib/store';
-import { C, R } from '../../lib/theme';
+import { C, R, SH, T } from '../../lib/theme';
 
 export default function Item() {
   const { id } = useLocalSearchParams();
@@ -58,10 +58,10 @@ export default function Item() {
 
 const st = StyleSheet.create({
   close: { position: 'absolute', top: 14, right: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+    ...SH.float },
   closePressed: { backgroundColor: C.soft, transform: [{ scale: 0.96 }] },
   cat: { color: C.muted, fontSize: 13, fontWeight: '600', marginBottom: 2 },
-  name: { fontSize: 26, fontWeight: '800', color: C.text, letterSpacing: -0.3, lineHeight: 31 },
+  name: { ...T.display, color: C.text },
   price: { fontSize: 18, fontWeight: '700', color: C.text, marginTop: 2, marginBottom: 6, fontVariant: ['tabular-nums'] },
   portion: { fontSize: 15, fontWeight: '500', color: C.muted },
   desc: { color: C.text, fontSize: 15, lineHeight: 22 },
@@ -69,5 +69,5 @@ const st = StyleSheet.create({
   off: { marginTop: 12, color: C.danger, fontWeight: '600', backgroundColor: C.dangerSoft, borderRadius: R.md, padding: 14, overflow: 'hidden' },
   h3: { fontWeight: '700', fontSize: 14, color: C.muted },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, backgroundColor: C.bg,
-    shadowColor: C.brandDark, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+    ...SH.bar },
 });

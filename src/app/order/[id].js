@@ -9,7 +9,7 @@ import { Btn, Card, Empty } from '../../components/ui';
 import { eta, money, STEPS, whenText } from '../../lib/core';
 import { DB } from '../../lib/db';
 import { useStore } from '../../lib/store';
-import { C } from '../../lib/theme';
+import { C, T } from '../../lib/theme';
 
 export default function Track() {
   const { id, t } = useLocalSearchParams();
@@ -99,7 +99,7 @@ export default function Track() {
 const S_ = StyleSheet.create({
   hero: { alignItems: 'center', gap: 8, paddingVertical: 20 },
   no: { color: C.brand, fontWeight: '700', fontSize: 13, backgroundColor: C.brandSoft, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', fontVariant: ['tabular-nums'] },
-  big: { fontSize: 22, fontWeight: '800', color: C.text, textAlign: 'center', lineHeight: 28, letterSpacing: -0.2 },
+  big: { ...T.title, color: C.text, textAlign: 'center' },
   muted: { color: C.muted, fontSize: 14, lineHeight: 20 },
   small: { color: C.muted, fontSize: 12, marginTop: 2 },
   step: { flexDirection: 'row', gap: 12 },

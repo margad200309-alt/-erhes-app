@@ -6,7 +6,7 @@ import { Btn, Empty, FoodImg, Stepper } from '../../components/ui';
 import { dishImg } from '../../data/images';
 import { money } from '../../lib/core';
 import { useStore } from '../../lib/store';
-import { C, R } from '../../lib/theme';
+import { C, R, SH, T } from '../../lib/theme';
 
 export default function Cart() {
   const { lines, subtotal, setQty, add, clear, menu, cart, settings: S } = useStore();
@@ -85,14 +85,14 @@ const st = StyleSheet.create({
   clearPressed: { backgroundColor: C.soft },
   clearTx: { color: C.muted, fontSize: 14, fontWeight: '600' },
   extras: { marginTop: 12, paddingTop: 22, paddingBottom: 4, borderTopWidth: 8, borderTopColor: C.soft, gap: 14 },
-  h2: { fontSize: 18, fontWeight: '700', color: C.text, paddingHorizontal: 20 },
+  h2: { ...T.h3, color: C.text, paddingHorizontal: 20 },
   extra: { width: 112, gap: 2 },
   extraPressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   extraImg: { width: 112, height: 84, borderRadius: R.md, marginBottom: 6 },
   extraName: { fontSize: 13, fontWeight: '600', color: C.text },
   extraPrice: { fontSize: 13, color: C.brand, fontWeight: '600' },
   foot: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
-    shadowColor: C.brandDark, shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+    ...SH.bar },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 },
   lbl: { color: C.muted, fontSize: 14, lineHeight: 20 },
   lblEnd: { flexShrink: 1, textAlign: 'right' },

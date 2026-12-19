@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { money } from '../lib/core';
-import { C, R } from '../lib/theme';
+import { C, R, T } from '../lib/theme';
 
 function Row({ label, value, copy, strong }) {
   const [done, setDone] = useState(false);
@@ -62,7 +62,7 @@ export function TransferCard({ order, bank, phone }) {
 
 const st = StyleSheet.create({
   box: { borderRadius: R.lg, padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.card },
-  title: { fontSize: 17, fontWeight: '700', color: C.text },
+  title: { ...T.h3, color: C.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lbl: { fontSize: 12, color: C.muted },
   val: { fontSize: 16, color: C.text, fontWeight: '600', marginTop: 2, fontVariant: ['tabular-nums'] },

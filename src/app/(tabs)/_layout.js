@@ -17,7 +17,7 @@ export default function TabsLayout() {
         headerStyle: { backgroundColor: C.brand },
         headerTintColor: '#FFFFFF',
         headerTitleStyle: { fontWeight: '800', color: '#FFFFFF' },
-        tabBarLabelStyle: { fontWeight: '600' },
+        tabBarLabelStyle: { fontWeight: '600', fontSize: 11 },
         sceneStyle: { backgroundColor: C.bg },
       }}
     >
