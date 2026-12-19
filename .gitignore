@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Supabase түлхүүр
+.env
+
+# Хүргэлтийн zip багцууд
+*.zip
+
+# Локал Claude тохиргоо
+.claude/

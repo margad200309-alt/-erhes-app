@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "erhes-app",
+    "name": "Эрхэс",
     "slug": "erhes-app",
-    "version": "1.0.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "mn.erhes.app"
     },
     "android": {
       "adaptiveIcon": {
@@ -15,10 +16,33 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "mn.erhes.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Хоолыг тань зөв хаягт хүргэхийн тулд байршлыг ашиглана."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2346A8"
+        }
+      ],
+      "expo-video"
+    ],
+    "scheme": "erhes"
   }
 }
