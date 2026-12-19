@@ -34,7 +34,7 @@ export default function Category() {
           {cats.map((c) => {
             const on = c === cat;
             return (
-              <Pressable key={c} onPress={() => !on && router.setParams({ cat: c })} style={[st.chip, on && st.chipOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+              <Pressable key={c} onPress={() => !on && router.setParams({ cat: c })} style={({ pressed }) => [st.chip, on && st.chipOn, pressed && !on && st.chipPressed]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
                 <Text style={[st.chipTx, on && st.chipTxOn]}>{c}</Text>
               </Pressable>
             );
@@ -59,8 +59,9 @@ const st = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, backgroundColor: C.bg },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
   chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
-  chipOn: { backgroundColor: C.text },
-  chipTx: { fontSize: 14, fontWeight: '600', color: C.text },
+  chipOn: { backgroundColor: C.brand },
+  chipPressed: { backgroundColor: C.line },
+  chipTx: { fontSize: 14, fontWeight: '600', color: C.text, letterSpacing: -0.1 },
   chipTxOn: { color: '#fff' },
-  count: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 4, color: C.muted, fontSize: 13 },
+  count: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 2, color: C.muted, fontSize: 13, fontWeight: '600' },
 });

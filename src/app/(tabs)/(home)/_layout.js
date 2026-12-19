@@ -6,8 +6,10 @@ export default function HomeLayout() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: C.brand,
-        headerTitleStyle: { fontWeight: '800', color: C.text },
+        // Бусад цонхтой адил хөх толгой (цагаан статус мөр харагдана)
+        headerStyle: { backgroundColor: C.brand },
+        headerTintColor: '#FFFFFF',
+        headerTitleStyle: { fontWeight: '800', color: '#FFFFFF' },
         headerBackTitle: 'Нүүр',
         contentStyle: { backgroundColor: C.bg },
       }}
