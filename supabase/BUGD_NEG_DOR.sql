@@ -11,6 +11,23 @@
 -- Аппын хэрэглэгч (anon) зөвхөн цэс, тохиргоог уншиж, place_order / get_order функцээр захиалга өгч, хянана.
 -- Рестораны ажилтан (Supabase Auth-аар нэвтэрсэн хэрэглэгч) захиалгыг бүрэн удирдана.
 
+-- 0. ХУУЧИН ФУНКЦУУДЫГ УСТГАХ: өмнөх хувилбарын функц өөр төрөлтэй үлдсэн бол
+--    "cannot change return type" алдаа гарч БҮХ скрипт буцаагддаг. Энд эхлээд устгаад доор шинээр үүсгэнэ.
+--    Хүснэгт, өгөгдөлд хүрэхгүй (триггерүүд доор дахин үүснэ).
+do $$
+declare f regprocedure;
+begin
+  for f in
+    select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname in ('place_order', 'get_order', 'save_push_token', 'set_push_token', 'push_order_update', 'purge_old_orders',
+                        'stamp_status', 'check_in', 'check_out', 'add_stay_points', 'redeem_points', 'set_loyalty',
+                        '_loyalty_add', '_loyalty_notify')
+  loop
+    execute 'drop function ' || f || ' cascade';
+  end loop;
+end $$;
+
 -- 1. Тохиргоо (ганц мөр)
 create table if not exists settings (
   id int primary key default 1 check (id = 1),
@@ -460,20 +477,6 @@ select purge_old_orders() as deleted_now;
 
 
 -- ############ 007_hotel.sql ############
--- 0. Хуучин (өмнөх хувилбарын) буудлын функцуудыг устгана: төрөл нь өөр байвал "cannot change return type" алдаа гардаг.
---    Хүснэгт, өгөгдөлд хүрэхгүй. Функцууд доор шинээр үүснэ.
-do $$
-declare f regprocedure;
-begin
-  for f in
-    select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and p.proname in ('check_in', 'check_out', 'add_stay_points', 'redeem_points', 'set_loyalty', '_loyalty_add', '_loyalty_notify')
-  loop
-    execute 'drop function ' || f || ' cascade';
-  end loop;
-end $$;
-
 -- 007: Зочид буудал — 27 өрөө (сул/хүнтэй) ба урамшууллын оноо
 -- Supabase → SQL Editor дээр нэг удаа ажиллуулна (дахин ажиллуулсан ч алдаагүй). 003_push.sql-ийн дараа.
 --
