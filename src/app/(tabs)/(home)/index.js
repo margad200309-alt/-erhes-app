@@ -83,7 +83,7 @@ export default function Home() {
       </View>
 
       {featured.length > 0 && (
-        <View style={{ paddingTop: 8, paddingBottom: 12 }}>
+        <View style={{ paddingTop: 14, paddingBottom: 8 }}>
           <View style={st.h2Row}>
             <Ionicons name="star" size={16} color={C.star} />
             <Text style={st.h2}>Онцлох</Text>
@@ -98,7 +98,7 @@ export default function Home() {
           />
         </View>
       )}
-      <View style={[st.h2Row, { paddingTop: 10 }]}>
+      <View style={[st.h2Row, { paddingTop: 20 }]}>
         <Ionicons name="restaurant" size={16} color={C.brand} />
         <Text style={st.h2}>Цэс</Text>
         <Text style={[st.secCount, { marginLeft: 'auto' }]}>{sections.length} ангилал</Text>
@@ -117,7 +117,7 @@ export default function Home() {
         columnWrapperStyle={{ paddingHorizontal: 16, gap: 12 }}
         contentContainerStyle={{ paddingBottom: 96, gap: 12 }}
         renderItem={({ item: s }) => (
-          <Pressable onPress={() => openCat(s.title)} style={({ pressed }) => [st.tile, pressed && { opacity: 0.75 }]} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.data.length} хоол`}>
+          <Pressable onPress={() => openCat(s.title)} android_ripple={{ color: C.brandSoft }} style={({ pressed }) => [st.tile, pressed && st.tilePressed]} accessibilityRole="button" accessibilityLabel={`${s.title}, ${s.data.length} хоол`}>
             <FoodImg source={dishImg(s.data.find((m) => dishImg(m)) || s.data[0])} style={st.tileImg} iconSize={26} />
             <View style={st.tileTx}>
               <Text style={st.tileName} numberOfLines={1}>{s.title}</Text>
@@ -136,7 +136,7 @@ export default function Home() {
 function Fact({ icon, strong, text, color = C.text }) {
   return (
     <View style={st.fact}>
-      <Ionicons name={icon} size={18} color={C.brand} />
+      <Ionicons name={icon} size={16} color={C.brand} />
       <View style={{ flex: 1 }}>
         <Text style={[st.factStrong, { color }]}>{strong}</Text>
         <Text style={st.factTx}>{text}</Text>
@@ -148,35 +148,30 @@ function Fact({ icon, strong, text, color = C.text }) {
 const st = StyleSheet.create({
   hero: { width: '100%', height: 230, backgroundColor: C.soft },
   heroBtns: { position: 'absolute', right: 16, flexDirection: 'row', gap: 10 },
-  tile: { flex: 1, borderRadius: R.md, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden' },
+  tile: { flex: 1, borderRadius: R.md, backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden',
+    shadowColor: C.brandDark, shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  tilePressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   tileImg: { width: '100%', aspectRatio: 16 / 11 },
-  tileTx: { paddingHorizontal: 12, paddingVertical: 10, gap: 2 },
-  tileName: { fontSize: 15, fontWeight: '700', color: C.text },
+  tileTx: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 2 },
+  tileName: { fontSize: 15, fontWeight: '700', color: C.text, lineHeight: 20 },
   tileCount: { fontSize: 12, color: C.muted },
   ver: { textAlign: 'center', color: C.muted, fontSize: 12, paddingVertical: 20 },
   badge: { position: 'absolute', top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.danger, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   badgeTx: { color: '#fff', fontSize: 10, fontWeight: '800' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, elevation: 3 },
+    shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
   logo: { position: 'absolute', left: 20, bottom: -34, width: 76, height: 76, borderRadius: 38, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
-    borderWidth: 3, borderColor: '#fff', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 8, elevation: 4, overflow: 'hidden' },
+    borderWidth: 3, borderColor: '#fff', shadowColor: C.brandDark, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4, overflow: 'hidden' },
   logoImg: { width: 70, height: 70 },
-  info: { paddingHorizontal: 20, paddingTop: 46, paddingBottom: 18, gap: 4 },
+  info: { paddingHorizontal: 20, paddingTop: 48, paddingBottom: 16, gap: 4 },
   title: { fontSize: 26, fontWeight: '800', color: C.brand, letterSpacing: -0.4 },
-  sub: { fontSize: 14, color: C.muted },
-  facts: { flexDirection: 'row', marginTop: 14, backgroundColor: C.brandSoft, borderRadius: R.md, paddingVertical: 12 },
-  fact: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
-  factStrong: { fontSize: 14, fontWeight: '700' },
-  factTx: { fontSize: 12, color: C.muted },
+  sub: { fontSize: 14, color: C.muted, lineHeight: 20 },
+  facts: { flexDirection: 'row', marginTop: 14, backgroundColor: C.brandSoft, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 4 },
+  fact: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
+  factStrong: { fontSize: 14, fontWeight: '700', letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
+  factTx: { fontSize: 12, color: C.muted, lineHeight: 16 },
   note: { marginTop: 10, color: C.muted, fontSize: 13, lineHeight: 18 },
-  cats: { paddingHorizontal: 20, gap: 14, paddingBottom: 18 },
-  cat: { width: 68, alignItems: 'center', gap: 6 },
-  catImg: { width: 64, height: 64, borderRadius: 32 },
-  catTx: { fontSize: 12, fontWeight: '600', color: C.text, textAlign: 'center', lineHeight: 15 },
   h2Row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 20, marginBottom: 12 },
-  h2: { fontSize: 20, fontWeight: '800', color: C.brand },
-  secHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 22, paddingBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
-  secTitle: { fontSize: 20, fontWeight: '800', color: C.brand },
+  h2: { fontSize: 20, fontWeight: '800', color: C.brand, letterSpacing: -0.2 },
   secCount: { fontSize: 14, color: C.muted },
 });
