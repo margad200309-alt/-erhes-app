@@ -1,0 +1,164 @@
+<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Эрхэс — Удирдлагын самбар</title>
+<link rel="icon" type="image/png" href="logo.png">
+<meta name="claude:search" content="Restaurant management dashboard with a sidebar, today's sales overview, a three-column order board with sound alerts and status actions, and a menu manager with availability switches and an edit panel. Deep blue and white look in Mongolian.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="admin.css">
+</head><body class="adm">
+<div class="loginWrap" id="login" hidden><form class="panel loginCard" id="loginForm">
+  <div class="lgBrand"><img class="lgLogo" src="logo.png" alt="Эрхэс зочид буудал"><div><b>Эрхэс</b><small>Удирдлагын самбар</small></div></div>
+  <h1>Ажилтан нэвтрэх</h1>
+  <label class="field"><span>Имэйл</span><input name="email" type="email" required autocomplete="username"></label>
+  <label class="field"><span>Нууц үг</span><input name="password" type="password" required autocomplete="current-password"></label>
+  <button class="btn primary lg block" style="margin-top:20px">Нэвтрэх</button>
+</form></div>
+
+<div class="shell" id="board" hidden>
+  <aside class="side">
+    <div class="sBrand"><img class="lgLogo" src="logo.png" alt="Эрхэс зочид буудал"><div><b>Эрхэс</b><small>Удирдлага</small></div></div>
+    <nav class="sNav" aria-label="Цэс">
+      <button type="button" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Тойм</span></button>
+      <button type="button" data-view="orders" class="on"><i data-lucide="clipboard-list"></i><span>Захиалга</span><em class="nb" id="navNew" hidden>0</em></button>
+      <button type="button" data-view="history"><i data-lucide="history"></i><span>Түүх</span></button>
+      <button type="button" data-view="map"><i data-lucide="map"></i><span>Газрын зураг</span></button>
+      <button type="button" data-view="menu"><i data-lucide="book-open"></i><span>Цэс</span></button>
+      <button type="button" data-view="hotel"><i data-lucide="bed-double"></i><span>Зочид буудал</span></button>
+    </nav>
+    <div class="sFoot">
+      <button type="button" class="btn ghost block soundBtn" id="sound"><i data-lucide="bell-off"></i><span>Дуу унтраалттай</span></button>
+      <a class="btn ghost block" id="demolink" href="index.html" hidden><i data-lucide="store"></i><span>Захиалагчийн хуудас</span></a>
+      <button type="button" class="btn ghost block" id="logout" hidden><i data-lucide="log-out"></i><span>Гарах</span></button>
+    </div>
+  </aside>
+
+  <div class="mainCol">
+    <header class="top"><div><h1 id="vTitle">Захиалга</h1><p class="muted small" id="sync">Ачаалж байна…</p></div>
+      <div class="topR"><span class="tag warn" id="demoTag" hidden>Туршилтын горим</span><button type="button" class="btn secondary sm" id="refresh"><i data-lucide="refresh-cw"></i><span>Шинэчлэх</span></button></div></header>
+    <div class="alert" id="newBanner" hidden><span class="alertIc"><i data-lucide="bell"></i></span><span id="newText"></span><button type="button" class="btn dark sm" id="showNew">Харах</button></div>
+
+    <section class="view" id="v-overview" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="ovGrid">
+        <div class="panel"><h2 class="pTitle">Өнөөдөр хамгийн их захиалсан</h2><div id="topItems"></div></div>
+        <div class="panel"><h2 class="pTitle">Захиалгын төрөл</h2><div id="byType"></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-orders">
+      <div class="panel payFind">
+        <div class="pfHead"><span class="pfIc"><i data-lucide="search-check"></i></span><div><h2 class="pTitle">Шилжүүлэг шалгах</h2><p class="muted small">Банкны хуулганы гүйлгээний утгыг (захиалгын дугаар) эсвэл утасны дугаарыг бичнэ үү.</p></div></div>
+        <form class="pfForm" id="pfForm" autocomplete="off"><label class="mSearch"><i data-lucide="hash"></i><input id="pfQ" type="search" inputmode="numeric" placeholder="Жишээ нь 1004" aria-label="Захиалгын дугаар эсвэл утас"></label>
+          <button type="submit" class="btn primary">Хайх</button></form>
+        <div id="pfRes" aria-live="polite"></div>
+      </div>
+      <div class="chips" id="filters" role="tablist"></div>
+      <div class="board" id="kanban"></div>
+      <details class="hist"><summary><i data-lucide="chevron-right"></i>Дууссан, цуцалсан захиалга <span id="histCount" class="tag"></span></summary><div class="histList" id="history"></div></details>
+    </section>
+
+    <section class="view" id="v-history" hidden>
+      <div class="hTools">
+        <div class="chips hRange" id="hRange" role="tablist" aria-label="Хугацаа">
+          <button type="button" data-d="0" class="on">Өнөөдөр</button><button type="button" data-d="1">Өчигдөр</button>
+          <button type="button" data-d="7">7 хоног</button><button type="button" data-d="30">30 хоног</button>
+        </div>
+        <label class="mSearch"><i data-lucide="search"></i><input id="hq" type="search" placeholder="Дугаар, утас эсвэл хоол"></label>
+        <select id="hStatus" aria-label="Төлөв"><option value="">Бүх төлөв</option><option value="done">Дууссан</option><option value="cancelled">Цуцалсан</option><option value="live">Идэвхтэй</option><option value="unpaid">Төлөөгүй</option></select>
+        <button type="button" class="btn secondary" id="hCsv"><i data-lucide="download"></i><span>Excel татах</span></button>
+      </div>
+      <div class="stats" id="hStats"></div>
+      <p class="hNote"><i data-lucide="info"></i>Захиалгын түүх 30 хоног хадгалагдана. Түүнээс хуучин захиалга шөнө бүр автоматаар устна. Хэрэгтэй бол "Excel татах"-аар хадгалж аваарай.</p>
+      <div class="panel tablePanel"><div class="hHead"><span>№</span><span>Огноо</span><span>Хоол</span><span>Төрөл</span><span>Төлбөр</span><span>Төлөв</span><span>Дүн</span></div><div id="hList"></div></div>
+    </section>
+
+    <section class="view" id="v-map" hidden>
+      <div class="mapGrid"><div class="panel mapPanel"><div id="amap"></div><div class="mapLegend" id="aLegend"></div></div>
+        <div class="mapSide"><div class="panel"><h2 class="pTitle">Хүргэх захиалга</h2><div id="mapList"></div></div></div></div>
+    </section>
+    <section class="view" id="v-hotel" hidden>
+      <div class="panel">
+        <div class="pfHead"><span class="pfIc" style="background:var(--ok-100);color:var(--ok)"><i data-lucide="bed-double"></i></span><div style="flex:1"><h2 class="pTitle">Өрөөнүүд</h2><p class="muted small" id="roomSum"></p></div>
+          <div class="legend"><span><i class="lg ok"></i>Сул</span><span><i class="lg bad"></i>Хүнтэй</span></div>
+          <button type="button" class="btn secondary" id="addRoom"><i data-lucide="plus"></i><span>Өрөө нэмэх</span></button></div>
+        <div id="roomGrid" class="roomGrid"></div>
+        <p class="muted small">Ногоон өрөөн дээр дарж зочны утасны дугаарыг оруулбал өрөө <b>хүнтэй</b> болж, тэр дугаарт <b>+3 оноо</b> автоматаар нэмэгдэнэ (нэг буудаллалтад нэг удаа). Улаан өрөөн дээр дарж чөлөөлнө. Өрөөний дугаар, төрлийг засах, устгах бол өрөөн дээр дарна.</p>
+      </div>
+      <div class="panel" style="margin-top:var(--s5)">
+        <div class="pfHead"><span class="pfIc" style="background:var(--star-100);color:#a77d00"><i data-lucide="star"></i></span><div style="flex:1"><h2 class="pTitle">Урамшууллын оноо</h2><p class="muted small">Оноо зөвхөн өрөөнд зочин оруулахад автоматаар нэмэгдэнэ: нэг удаа буудалд орход 3 оноо · 100 оноо хүрмэгц үйлчлүүлэгчийн Эрхэс апп руу “30,000₮-ийн хөнгөлөлт эдлэх эрхтэй боллоо” мэдэгдэл очно.</p></div></div>
+        <div class="lStats" id="lStats"></div>
+        <div class="lTools"><label class="mSearch"><i data-lucide="search"></i><input id="lq" type="search" inputmode="search" placeholder="Утасны дугаар эсвэл нэрээр хайх" aria-label="Хайх"></label></div>
+        <div class="lTable" id="lTable"></div>
+      </div>
+      <dialog id="ciDlg" class="ciDlg">
+        <form method="dialog" id="ciForm" autocomplete="off">
+          <div class="ciHead"><span class="ciNo" id="ciNo"></span><div style="flex:1"><b id="ciTitle"></b><div class="muted small" id="ciSub"></div></div><button type="button" class="btn ghost icon" id="ciX" aria-label="Хаах"><i data-lucide="x"></i></button></div>
+          <div id="ciIn">
+            <label class="field"><span>Зочны утасны дугаар (оноо авах)</span><input name="phone" inputmode="numeric" maxlength="8" placeholder="Жишээ нь 88802228"></label>
+            <div class="ciPts muted small" id="ciPts"></div>
+            <label class="field"><span>Нэр (заавал биш)</span><input name="name" maxlength="60"></label>
+          </div>
+          <div id="ciOut" class="ciOut"></div>
+          <div class="ciAct"><button type="submit" class="btn primary" id="ciOk"></button></div>
+        </form>
+        <details class="reBox"><summary><i data-lucide="pencil"></i>Өрөөний дугаар, төрөл засах</summary>
+          <form id="reForm" class="reForm" autocomplete="off">
+            <label class="field"><span>Дугаар</span><input name="number" required maxlength="10"></label>
+            <label class="field"><span>Төрөл</span><input name="type" maxlength="40" list="roomTypes" placeholder="Стандарт"></label>
+            <datalist id="roomTypes"><option value="Стандарт"><option value="Люкс"><option value="Хагас люкс"><option value="Гэр бүлийн"></datalist>
+            <div class="reAct"><button type="button" class="btn ghost danger" id="reDel"><i data-lucide="trash-2"></i>Өрөө устгах</button><button type="submit" class="btn secondary"><i data-lucide="check"></i>Хадгалах</button></div>
+          </form>
+        </details>
+      </dialog>
+      <dialog id="lDlg" class="ciDlg"><form method="dialog" id="lEdit" autocomplete="off">
+        <div class="ciHead"><span class="ciNo free" style="font-size:18px"><i data-lucide="star"></i></span><div style="flex:1"><b id="lTitle"></b><div class="muted small">Оноо буруу нэмэгдсэн бол энд засна</div></div><button type="button" class="btn ghost icon" id="lX" aria-label="Хаах"><i data-lucide="x"></i></button></div>
+        <label class="field"><span>Нэр</span><input name="name" maxlength="60"></label>
+        <div class="two"><label class="field"><span>Оноо</span><input name="points" type="number" min="0" max="10000" step="1" inputmode="numeric" required></label>
+          <label class="field"><span>Буудалласан (удаа)</span><input name="stays" type="number" min="0" max="10000" step="1" inputmode="numeric" required></label></div>
+        <p class="lHint" id="lHint"></p>
+        <div class="reAct"><button type="button" class="btn ghost danger" id="lDel"><i data-lucide="trash-2"></i>Дугаар устгах</button><button type="submit" class="btn primary"><i data-lucide="check"></i>Хадгалах</button></div>
+      </form></dialog>
+    </section>
+
+    <section class="view" id="v-menu" hidden>
+      <div class="mToolbar">
+        <label class="mSearch"><i data-lucide="search"></i><input id="mq" type="search" placeholder="Хоол хайх"></label>
+        <select id="mcat" aria-label="Ангилал"></select>
+        <button type="button" class="btn primary" id="newItem"><i data-lucide="plus"></i><span>Хоол нэмэх</span></button>
+      </div>
+      <div class="panel tablePanel"><div class="mHead"><span>Хоол</span><span>Ангилал</span><span>Үнэ</span><span>Байгаа эсэх</span><span></span></div><div id="items"></div></div>
+    </section>
+  </div>
+</div>
+
+<div class="overlay" id="editPanel" hidden><aside class="edit" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <form id="itemForm">
+    <div class="eHead"><h2 id="formTitle">Хоол нэмэх</h2><button type="button" class="btn ghost icon" id="closeEdit" aria-label="Хаах"><i data-lucide="x"></i></button></div>
+    <div class="eBody">
+      <label class="field"><span>Нэр</span><input name="name" maxlength="120" required></label>
+      <div class="two"><label class="field"><span>Ангилал</span><input name="cat" maxlength="60" list="cats" required><datalist id="cats"></datalist></label>
+        <label class="field"><span>Үнэ (₮)</span><input name="price" type="number" min="0" step="100" inputmode="numeric" required></label></div>
+      <label class="field"><span>Порц</span><input name="portion" maxlength="60" placeholder="Жишээ: Бүтэн · 3-4 хүн"></label>
+      <label class="field"><span>Орц</span><textarea name="ingredients" maxlength="300" rows="2" placeholder="Таслалаар тусгаарлана"></textarea></label>
+      <label class="field"><span>Тайлбар</span><textarea name="desc" maxlength="300" rows="2"></textarea></label>
+      <div class="field"><span>Зураг</span>
+        <input name="img" type="hidden">
+        <input id="imgFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="imgDrop" id="imgDrop" role="button" tabindex="0" aria-label="Компьютерээс зураг сонгох">
+          <div class="imgPrev" id="imgPrev"></div>
+          <div class="imgHint" id="imgHint"><i data-lucide="image-plus"></i><b>Компьютерээс зураг сонгох</b><span>эсвэл энд чирж оруулна уу · JPG, PNG, WEBP</span></div>
+        </div>
+        <div class="imgBtns"><button type="button" class="btn ghost sm" id="clearImg" hidden><i data-lucide="trash-2"></i><span>Зураг хасах</span></button></div>
+        <details class="imgUrl"><summary>Эсвэл холбоосоор (URL) оруулах</summary><input id="imgUrl" type="url" placeholder="https://…"></details>
+      </div>
+    </div>
+    <div class="eFoot"><button type="button" class="btn secondary" id="cancelEdit">Болих</button><button class="btn primary" id="saveItem">Хадгалах</button></div>
+  </form>
+</aside></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="config.js"></script><script src="core.js"></script><script src="menu.js"></script><script src="landmarks.js"></script><script src="db.js"></script><script src="admin.js"></script>
+</body></html>

@@ -1,0 +1,375 @@
+{
+const $=s=>document.querySelector(s),F=$('#checkoutView');
+let S=CONFIG,MENU_NOW=[],map,pin,pos=null,trackTimer,lastFocus=null,tmap=null,liveD=null;
+const cart=new Map(),ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
+const PAY_IC={cash:'banknote',transfer:'landmark',qpay:'qr-code'};
+const PAY_SUB={cash:'Хоолоо авахдаа',transfer:'Банкны шилжүүлгээр',qpay:'QR кодоор'};
+const val=n=>(F.querySelector(`[name=${n}]:checked`)||F.elements[n]).value;
+const item=id=>MENU_NOW.find(m=>m.id===id);
+const cartList=()=>[...cart].map(([id,qty])=>({m:item(id),qty})).filter(x=>x.m);
+const subtotal=()=>cartList().reduce((s,x)=>s+x.m.price*x.qty,0);
+const count=()=>cartList().reduce((s,x)=>s+x.qty,0);
+const mine=()=>ls.get('erkhes_my',[]);
+const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')}</span>${dishSrc(m)?`<img loading="lazy" alt="" src="${esc(dishSrc(m))}" onerror="this.remove()">`:''}</span>`;
+const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
+
+/* ---------- Харагдац ---------- */
+function view(v){
+  $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';
+  $('.foot').hidden=v==='track';
+  if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
+  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':'home')));
+  updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});
+}
+const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':'orders';
+
+/* ---------- Нээлттэй цаг ---------- */
+function refreshOpen(){
+  const open=isOpen(S);
+  $('#openBadge').textContent=open?'Нээлттэй':'Хаалттай';$('#openBadge').className='status'+(open?'':' closed');
+  $('#closedNote').hidden=open;$('#closedNote').innerHTML=`${ic('clock')}<span>Одоо хаалттай (${esc(S.OPEN)}–${esc(S.CLOSE)}). Урьдчилсан захиалга авч байна.</span>`;
+  const now=F.querySelector('[name=when][value=now]');now.disabled=!open;
+  if(!open)F.querySelector('[name=when][value=later]').checked=true;
+  fillSlots();syncWhen();paint();
+}
+function fillSlots(){
+  const keep=$('#slot').value,list=slots(S);
+  $('#slot').innerHTML=list.map(s=>`<option value="${s.iso}">${s.label}</option>`).join('')||'<option value="">Боломжит цаг алга</option>';
+  if(list.some(s=>s.iso===keep))$('#slot').value=keep;
+}
+function syncWhen(){$('#slotField').hidden=val('when')!=='later'}
+
+/* ---------- Цэс ---------- */
+function dishHTML(m){
+  const off=m.available===false;
+  return`<article class="dish${off?' off':''}" data-id="${m.id}" data-name="${esc(m.name.toLowerCase())}">
+    <button type="button" class="open" data-open="${m.id}" aria-label="${esc(m.name)} — дэлгэрэнгүй"></button>
+    <div class="dTx"><h3>${esc(m.name)}</h3>${m.ingredients||m.desc?`<p>${esc(m.ingredients||m.desc)}</p>`:''}
+      <div class="meta"><span class="price">${money(m.price)}</span>${m.portion?`<span class="tag">${esc(m.portion)}</span>`:''}${off?'<span class="tag dark">Дууссан</span>':''}</div></div>
+    ${pic(m).replace('</span>',`</span><span class="qty" data-q="${m.id}" hidden></span>`)}
+    ${off?'':`<button type="button" class="add" data-add="${m.id}" aria-label="${esc(m.name)} сагсанд нэмэх">${ic('plus')}</button>`}
+  </article>`;
+}
+function renderMenu(){
+  const cats=[...new Set(MENU_NOW.map(m=>m.cat))];
+  $('#tabs').innerHTML=cats.map((c,i)=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('');
+  $('#menu').innerHTML=cats.map((c,i)=>{const list=MENU_NOW.filter(m=>m.cat===c);
+    return`<section class="cat" id="cat${i}"><div class="catHead"><h2>${esc(c)}</h2><span>${list.length}</span></div><div class="grid">${list.map(dishHTML).join('')}</div></section>`}).join('');
+  const feat=(S.FEATURED||[]).map(item).filter(m=>m&&m.available!==false);
+  $('#featuredSec').hidden=!feat.length;
+  $('#featured').innerHTML=feat.map(m=>`<article class="fCard" data-id="${m.id}">
+      <button type="button" class="open dish-open" data-open="${m.id}" aria-label="${esc(m.name)} — дэлгэрэнгүй" style="position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer"></button>
+      ${pic(m).replace('</span>',`</span><span class="qty" data-q="${m.id}" hidden></span>`)}
+      <div class="fTx"><b>${esc(m.name)}</b><div class="price">${money(m.price)}</div></div>
+      <button type="button" class="add" data-add="${m.id}" aria-label="${esc(m.name)} сагсанд нэмэх">${ic('plus')}</button></article>`).join('');
+  fixImgs(document);paint();
+  $('#catRow').innerHTML=cats.map((c,i)=>`<button type="button" class="catBtn" data-i="${i}"><span class="ci">${ic(catIcon(c))}</span>${esc(c)}</button>`).join('');
+  paint();
+  document.querySelectorAll('#tabs button,#catRow button').forEach(b=>b.onclick=()=>document.getElementById('cat'+b.dataset.i).scrollIntoView({behavior:'smooth'}));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+    $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on','cat'+b.dataset.i===e.target.id));
+    const on=$('#tabs .on');if(on)$('#tabs').scrollTo({left:on.offsetLeft-$('#tabs').clientWidth/2+on.clientWidth/2,behavior:'smooth'})}),{rootMargin:'-150px 0px -65% 0px'});
+  document.querySelectorAll('section.cat').forEach(s=>io.observe(s));
+  syncQty();
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'),a=e.target.closest('[data-add]');
+  if(a){const m=item(+a.dataset.add);if(m)addToCart(m,1,a);}
+  else if(o){const m=item(+o.dataset.open);if(m)openItem(m)}
+});
+$('#q').oninput=()=>{const t=$('#q').value.trim().toLowerCase();let total=0;
+  document.querySelectorAll('section.cat').forEach(sec=>{let any=0;sec.querySelectorAll('.dish').forEach(d=>{const ok=!t||d.dataset.name.includes(t);d.hidden=!ok;any+=ok});sec.hidden=!any;total+=any});
+  $('#noResults').hidden=!!total;$('#featuredSec').hidden=!!t||!(S.FEATURED||[]).length};
+function addToCart(m,n,src){
+  if(m.available===false)return;
+  cart.set(m.id,Math.min(50,(cart.get(m.id)||0)+n));syncQty();
+  const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+  toast(`${m.name} сагсанд нэмэгдлээ`,'ok');
+}
+function syncQty(){document.querySelectorAll('[data-q]').forEach(q=>{const n=cart.get(+q.dataset.q)||0;q.hidden=!n;q.textContent=n});updateCart()}
+function updateCart(){
+  const n=count(),v=current();
+  $('#cartCount').textContent=n;$('#bnCount').textContent=n;$('#bnCount').hidden=!n;
+  $('#cartbar').hidden=v!=='menu'||!n;document.body.classList.toggle('hasCart',!$('#cartbar').hidden);
+  $('#cartbar').innerHTML=`<span class="n">${n}</span><span class="sp">Сагс харах</span><strong>${money(subtotal())}</strong>`;
+  if(!$('#cartDrawer').hidden)renderDrawer();
+}
+
+/* ---------- Хоолны дэлгэрэнгүй ---------- */
+function openItem(m){
+  const inCart=cart.get(m.id)||0;let q=inCart||1;
+  const sh=$('#sheetIn'),off=m.available===false;
+  sh.innerHTML=`<div class="sheetPic">${pic(m,'pic sheetPicIn').replace('class="pic sheetPicIn"','class="pic" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0"')}
+      <button type="button" class="xBtn" data-close aria-label="Хаах">${ic('x')}</button></div>
+    <div class="sBody"><h2>${esc(m.name)}</h2><div class="sPrice">${money(m.price)}</div>
+      ${m.desc?`<p class="sDesc">${esc(m.desc)}</p>`:''}
+      ${m.portion||m.ingredients?`<dl class="specs">${m.portion?`<div>${ic('users')}<dt>Порц</dt><dd>${esc(m.portion)}</dd></div>`:''}${m.ingredients?`<div>${ic('leaf')}<dt>Орц</dt><dd>${esc(m.ingredients)}</dd></div>`:''}</dl>`:''}
+    </div>
+    ${off?`<div class="soldNote">${ic('circle-x')}Өнөөдөр дууссан байна</div>`:
+    `<div class="sFoot"><div class="stepper"><button type="button" data-d="-1" aria-label="Хасах">${ic('minus')}</button><output id="sq">${q}</output><button type="button" data-d="1" aria-label="Нэмэх">${ic('plus')}</button></div>
+      <button type="button" class="btn primary lg" id="addBtn"></button></div>`}`;
+  fixImgs(sh);paint();
+  const draw=()=>{const b=$('#addBtn');if(!b)return;$('#sq').textContent=q;
+    b.innerHTML=q?`<span>${inCart?'Шинэчлэх':'Нэмэх<span class="long"> сагсанд</span>'}</span><span style="opacity:.6">·</span><span>${money(m.price*q)}</span>`:'Сагснаас хасах';
+    b.classList.toggle('danger',!q);b.classList.toggle('primary',!!q)};
+  sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{q=Math.min(50,Math.max(inCart?0:1,q+ +b.dataset.d));draw()});
+  if($('#addBtn'))$('#addBtn').onclick=()=>{
+    if(q){cart.set(m.id,q);toast(inCart?'Сагс шинэчлэгдлээ':`${m.name} сагсанд нэмэгдлээ`,'ok');const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+    else cart.delete(m.id);syncQty();closeOverlay('#sheet')};
+  draw();openOverlay('#sheet');
+}
+function openOverlay(sel){lastFocus=document.activeElement;$(sel).hidden=false;document.body.style.overflow='hidden';
+  const f=$(sel).querySelector('#addBtn,#toCheckout,[data-close],#closeCart');f&&f.focus({preventScroll:true})}
+function closeOverlay(sel){$(sel).hidden=true;if($('#sheet').hidden&&$('#cartDrawer').hidden)document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeOverlay('#sheet')});
+$('#cartDrawer').addEventListener('click',e=>{if(e.target.id==='cartDrawer')closeOverlay('#cartDrawer')});
+$('#closeCart').onclick=()=>closeOverlay('#cartDrawer');
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#sheet').hidden)closeOverlay('#sheet');else if(!$('#cartDrawer').hidden)closeOverlay('#cartDrawer')});
+
+/* ---------- Сагс (drawer) ---------- */
+function renderDrawer(){
+  const list=cartList();
+  $('#cartFoot').hidden=!list.length;
+  $('#cartItems').innerHTML=list.length?list.map(({m,qty})=>`<div class="cLine">${pic(m)}
+      <div><b>${esc(m.name)}</b><small>${money(m.price)}</small></div>
+      <div class="right"><strong>${money(m.price*qty)}</strong>
+        <div class="stepper sm"><button type="button" data-id="${m.id}" data-d="-1" aria-label="${qty>1?'Хасах':'Устгах'}">${ic(qty>1?'minus':'trash-2')}</button><output>${qty}</output><button type="button" data-id="${m.id}" data-d="1" aria-label="Нэмэх">${ic('plus')}</button></div></div></div>`).join('')
+    :`<div class="empty"><span class="ei">${ic('shopping-bag')}</span><b>Сагс хоосон байна</b><span>Цэснээс дуртай хоолоо сонгоорой.</span></div>`;
+  $('#dSub').textContent=money(subtotal());
+  $('#dFee').textContent=`${money(S.ZONES[0].fee)}-аас (очиж авбал 0₮)`;
+  $('#cartItems').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,n=Math.min(50,(cart.get(id)||0)+ +b.dataset.d);n?cart.set(id,n):cart.delete(id);syncQty()});
+  fixImgs($('#cartItems'));paint();
+}
+const openCart=()=>{renderDrawer();openOverlay('#cartDrawer')};
+$('#cartBtn').onclick=openCart;$('#cartbar').onclick=openCart;
+$('#toCheckout').onclick=()=>{if(!count())return;closeOverlay('#cartDrawer');view('checkout');renderSummary();syncType();fillSlots()};
+$('#editCart').onclick=openCart;
+
+/* ---------- Checkout ---------- */
+function renderSummary(){
+  if(!count()){view('menu');return}
+  $('#sumItems').innerHTML=cartList().map(({m,qty})=>`<li><span><b>${qty}×</b>${esc(m.name)}</span><strong>${money(m.price*qty)}</strong></li>`).join('');
+  totals();
+}
+function fee(){ // null = тооцох боломжгүй
+  if(val('type')==='pickup')return 0;if(!pos)return null;
+  const z=zoneOf(S,km(S.CENTER,[pos.lat,pos.lng]));return z<0?null:S.ZONES[z].fee;
+}
+function totals(){
+  const f=fee(),sub=subtotal(),pickup=val('type')==='pickup';
+  $('#tSub').textContent=money(sub);
+  $('#tFee').textContent=pickup?'0₮':f===null?'Цэг сонгоно уу':money(f);
+  $('#tFee').classList.toggle('muted',!pickup&&f===null);
+  $('#tAll').textContent=f===null?money(sub)+'+':money(sub+f);
+}
+function initMap(){
+  if(map){setTimeout(()=>map.invalidateSize(),60);return}
+  map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
+  baseLayers(map);
+  [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillColor:ZC[i],fillOpacity:.06,interactive:false}).addTo(map)});
+  L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip('Эрхэс ресторан');
+  map.fitBounds(L.latLng(S.CENTER).toBounds(S.ZONES.at(-1).km*2000));
+  map.on('click',e=>setPos(e.latlng));
+  $('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]}"></i>${i?S.ZONES[i-1].km:0}–${z.km} км · ${money(z.fee)}</span>`).join('');
+  setTimeout(()=>map.invalidateSize(),60);
+}
+function setPos(ll){
+  pos=ll;if(pin)pin.setLatLng(ll);else{pin=L.marker(ll,{draggable:true,icon:L.divIcon({className:'',html:`<span class="pinHome">${ic('house')}</span>`,iconSize:[40,40],iconAnchor:[20,40]})}).addTo(map);pin.on('dragend',()=>setPos(pin.getLatLng()));paint()}
+  const d=km(S.CENTER,[ll.lat,ll.lng]),z=zoneOf(S,d);
+  $('#zoneInfo').className='zone '+(z<0?'bad':'ok');
+  const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">Ойролцоо: ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} м)`}</span>`:'';
+  $('#zoneInfo').innerHTML=z<0?`${ic('triangle-alert')}<span>Зай ${d.toFixed(1)} км — хүргэлтийн бүсээс гадуур. Очиж авах эсвэл ${esc(S.PHONE)} руу залгана уу.${near}</span>`
+    :`${ic('circle-check')}<span>Зай ${d.toFixed(1)} км · ${z+1}-р бүс · Хүргэлт <b>${money(S.ZONES[z].fee)}</b>${near}</span>`;
+  const ad=F.elements.address;if(nb&&(!ad.value.trim()||ad.dataset.auto===ad.value)){ad.value=`${nb.l[0]} орчим, `;ad.dataset.auto=ad.value}
+  paint();totals();
+}
+function syncType(){
+  const pickup=val('type')==='pickup';$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;
+  if(!pickup)initMap();totals();
+}
+function renderPay(){
+  $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(p.label)}</b><small>${esc(PAY_SUB[p.id]||'')}</small></span></span></label>`).join('');
+  F.querySelectorAll('[name=payment]').forEach(r=>r.onchange=payNote);payNote();paint();
+}
+function payNote(){$('#payNote').textContent=val('payment')==='transfer'?(S.BANK?`Дансны мэдээлэл: ${S.BANK}. Гүйлгээний утгад захиалгын дугаараа бичнэ үү.`:'Дансны мэдээллийг ресторан захиалга баталгаажуулахдаа утсаар өгнө.'):val('payment')==='cash'?'Хоолоо хүлээн авахдаа бэлнээр төлнө.':''}
+
+F.querySelectorAll('[name=type]').forEach(r=>r.onchange=syncType);
+F.querySelectorAll('[name=when]').forEach(r=>r.onchange=syncWhen);
+F.querySelectorAll('[name=vat]').forEach(r=>r.onchange=()=>$('#orgBox').hidden=val('vat')!=='org');
+F.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
+$('#back').onclick=()=>view('menu');
+/* Ойролцоох газар хайх */
+const PL=$('#placeList');
+$('#placeQ').addEventListener('input',()=>{const q=$('#placeQ').value,r=findPlaces(q);
+  if(q.trim().length<2){PL.hidden=true;return}
+  PL.innerHTML=r.length?r.map((l,i)=>`<li><button type="button" data-p="${i}"><span class="pi">${ic(l[2])}</span><span><b>${esc(l[0])}</b><small>${esc(l[1])} · рестораноос ${km(S.CENTER,[l[3],l[4]]).toFixed(1)} км</small></span></button></li>`).join('')
+    :'<li class="none">Олдсонгүй. Газрын зураг дээр шууд дарж тэмдэглэнэ үү.</li>';
+  PL.hidden=false;paint();
+  PL.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=r[+b.dataset.p],ll=L.latLng(l[3],l[4]);
+    map.setView(ll,17);setPos(ll);PL.hidden=true;$('#placeQ').value=l[0];
+    toast('Цэгийг яг байрныхаа үүдэнд зөөж болно','ok')})});
+document.addEventListener('click',e=>{if(!e.target.closest('.placeSearch'))PL.hidden=true});
+$('#placeQ').addEventListener('keydown',e=>{if(e.key==='Escape')PL.hidden=true});
+$('#gps').onclick=()=>{
+  if(!navigator.geolocation)return toast('Зураг дээр цэгээ тавина уу.');
+  const b=$('#gps');b.classList.add('loading');
+  navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('loading');const ll=L.latLng(p.coords.latitude,p.coords.longitude);setPos(ll);map.setView(ll,16)},
+    ()=>{b.classList.remove('loading');toast('Байршил авч чадсангүй. Зураг дээр цэгээ тавина уу.')},{enableHighAccuracy:true,timeout:10000});
+};
+function bad(el,msg){toast(msg);if(el){el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),300)}}
+F.onsubmit=async e=>{
+  e.preventDefault();
+  const type=val('type'),later=val('when')==='later',phone=F.elements.phone.value.trim(),reg=F.elements.vatReg.value.trim();
+  if(!count())return toast('Сагс хоосон байна.');
+  if(type==='delivery'){if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast('Хүргэх цэгээ газрын зураг дээр тэмдэглэнэ үү.')}
+    if(fee()===null)return toast(ERR.out_of_zone);
+    if(!F.elements.address.value.trim())return bad(F.elements.address,'Хаягаа (байр, орц, тоот) бичнэ үү.')}
+  if(!later&&!isOpen(S))return toast(ERR.closed);
+  if(later&&!$('#slot').value)return bad($('#slot'),'Захиалгын цаг сонгоно уу.');
+  if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,'Утасны дугаар 8 оронтой байна.');
+  if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,ERR.vat);
+  const o={type,scheduled_for:later?$('#slot').value:null,phone,note:F.elements.note.value.trim(),
+    address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'?pos.lat:null,lng:type==='delivery'?pos.lng:null,
+    vat_type:val('vat'),vat_reg:val('vat')==='org'?reg:'',vat_name:val('vat')==='org'?F.elements.vatName.value.trim():'',
+    payment:val('payment'),items:cartList().map(x=>({id:x.m.id,qty:x.qty}))};
+  const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
+  try{
+    const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};
+    ls.set('erkhes_my',[...mine(),ref].slice(-10));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
+    track(ref);
+  }catch(err){toast(errText(err));if(String(err.message).includes('sold_out'))load()}
+  finally{btn.disabled=false;btn.classList.remove('loading')}
+};
+
+/* ---------- Захиалгын явц ---------- */
+const STEP_IC={accepted:'circle-check',cooking:'chef-hat',delivering:'bike',ready:'hand-platter',done:'package-check'};
+const HEAD={new:['Захиалга илгээгдлээ','Ресторан удахгүй хүлээн авна'],accepted:['Захиалгыг хүлээн авлаа','Тун удахгүй бэлтгэж эхэлнэ'],
+  cooking:['Бэлтгэж байна','Тогооч таны хоолыг бэлтгэж байна'],delivering:['Замд явж байна','Хүргэгч таны зүг явж байна'],
+  ready:['Бэлэн боллоо','Ресторан дээр ирж авна уу'],done:['Амжилттай','Сайхан хооллоорой!'],cancelled:['Захиалга цуцлагдсан','Асуух зүйл байвал ресторан руу залгана уу']};
+const ALLSTEPS=d=>[['new','Илгээсэн'],...STEPS[d.type].map(([k,l])=>[k,{accepted:'Хүлээж авсан',cooking:'Бэлтгэж байна',delivering:'Замд',ready:'Бэлэн',done:d.type==='delivery'?'Хүргэсэн':'Авсан'}[k]||l])];
+const hm=iso=>iso?ubParts(new Date(iso)).hm:'';
+function stepLabel(d){if(d.status==='new')return'Хүлээгдэж байна';if(d.status==='cancelled')return'Цуцлагдсан';return(STEPS[d.type].find(s=>s[0]===d.status)||[,''])[1]}
+async function track(ref){
+  view('track');
+  $('#trackView').innerHTML=`<div class="tLayout"><div class="tMap"><div id="tmap"></div>
+      <div class="tFloat"><button type="button" class="fab" id="tBack" aria-label="Буцах">${ic('arrow-left')}</button><span class="oChip" id="oChip">Захиалга #${Number(ref.id)}</span><button type="button" class="fab" id="tFit" aria-label="Газрын зургийг төвлөрүүлэх">${ic('locate-fixed')}</button></div></div>
+    <div class="tSheet" id="tSheet"><div class="tBlock"><div class="sk" style="height:18px;width:40%"></div><div class="sk" style="height:30px;width:70%;margin-top:10px"></div><div class="sk" style="height:6px;margin-top:20px"></div></div><div class="tBlock"><div class="sk" style="height:120px"></div></div></div></div>`;
+  paint();$('#tBack').onclick=()=>view(mine().length>1?'orders':'menu');
+  let first=true,shown=false;
+  // Ачаалж чадахгүй бол хоосон skeleton-оор үлдээхгүй: шалтгаан ба "Дахин оролдох" товч харуулна
+  const fail=e=>{console.warn('track failed:',e);if(shown)return; // өмнө нь харагдсан бол түр алдаанд хуудсыг солихгүй
+    $('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('wifi-off')}</span><b>Захиалгын мэдээллийг ачаалж чадсангүй</b>
+      <p class="small muted">${/function|does not exist|PGRST/i.test(String(e&&e.message))?'Сервер (Supabase) бүрэн тохируулагдаагүй байна. Ресторан руу залгана уу.':/fetch|network/i.test(String(e&&e.message))?'Интернэт холболтоо шалгана уу.':esc(String(e&&e.message||e||'Сүлжээний алдаа'))}</p><button type="button" class="btn secondary" id="tRetry">${ic('refresh-cw')}Дахин оролдох</button></div>`;
+    paint();$('#tRetry').onclick=()=>{$('#tSheet').innerHTML='<div class="tBlock sk"></div>';go()}};
+  const go=async()=>{let d;try{d=await DB.track(ref.id,ref.token)}catch(e){return fail(e)}
+    if(!d){$('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('inbox')}</span><b>Захиалга олдсонгүй</b></div>`;paint();return clearInterval(trackTimer)}
+    try{if(first){first=false;drawTrackMap(d)}else moveBike(d)}catch(e){console.warn('map failed:',e)} // газрын зураг ачаалагдаагүй ч мэдээлэл харагдана
+    try{renderTrack(d);shown=true}catch(e){return fail(e)}if(['done','cancelled'].includes(d.status))clearInterval(trackTimer)};
+  await go();clearInterval(trackTimer);trackTimer=setInterval(go,8000);
+}
+const divIcon=(cls,icon,size=40)=>L.divIcon({className:'',html:`<span class="${cls}">${ic(icon)}</span>`,iconSize:[size,size],iconAnchor:[size/2,size/2]});
+let bike=null,routeLL=null;
+function drawTrackMap(d){
+  if(tmap){tmap.remove();tmap=null}bike=null;
+  tmap=L.map('tmap',{zoomControl:false,attributionControl:true,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,15);
+  baseLayers(tmap);
+  L.marker(S.CENTER,{icon:divIcon('pinRest','store'),interactive:false}).addTo(tmap);
+  if(d.type==='delivery'&&d.lat!=null){
+    const dest=[Number(d.lat),Number(d.lng)];routeLL=[S.CENTER,dest];
+    L.polyline(routeLL,{color:'#fff',weight:9,opacity:.9}).addTo(tmap);
+    L.polyline(routeLL,{color:'#1f3a99',weight:5,dashArray:'1 10',lineCap:'round'}).addTo(tmap);
+    L.marker(dest,{icon:divIcon('pinHome','house'),interactive:false}).addTo(tmap);
+    tmap.fitBounds(L.latLngBounds(routeLL),{padding:[70,70]});
+  }else routeLL=null;
+  moveBike(d);paint();
+  $('#tFit').onclick=()=>routeLL?tmap.fitBounds(L.latLngBounds(routeLL),{padding:[70,70]}):tmap.setView(S.CENTER,16);
+  setTimeout(()=>tmap&&tmap.invalidateSize(),80);
+}
+function moveBike(d){ // хүргэгчийн жинхэнэ GPS байхгүй тул замд гарсан хугацаа ба тооцоолсон хугацаагаар зам дагуу байрлуулна
+  if(!tmap||!routeLL)return;
+  if(d.status!=='delivering'){if(bike){bike.remove();bike=null}return}
+  const e=eta(d,S),t0=Date.parse((d.status_times||{}).delivering||Date.now()),f=e?Math.min(.92,Math.max(.08,(Date.now()-t0)/Math.max(1,e.at-t0))):.5;
+  const p=[routeLL[0][0]+(routeLL[1][0]-routeLL[0][0])*f,routeLL[0][1]+(routeLL[1][1]-routeLL[0][1])*f];
+  if(bike)bike.setLatLng(p);else{bike=L.marker(p,{icon:divIcon('pinBike','bike',44),interactive:false,zIndexOffset:500}).addTo(tmap);paint()}
+}
+function renderTrack(d){
+  const h=HEAD[d.status]||HEAD.new,cancel=d.status==='cancelled',all=ALLSTEPS(d),cur=all.findIndex(x=>x[0]===d.status),e=eta(d,S),t=d.status_times||{};
+  const deliv=d.type==='delivery',done=d.status==='done';
+  $('#oChip').textContent=`Захиалга #${Number(d.id)}`;
+  $('#tSheet').innerHTML=`
+  <div class="tBlock"><div class="tHead"><div><span class="tLive${done||cancel?' off':''}"><i></i>${done?'Дууссан':cancel?'Цуцлагдсан':'Шууд · '+esc(hm(new Date().toISOString()))}</span>
+      <h1>${h[0]}</h1><p>${h[1]}${deliv&&d.distance_km!=null&&!done&&!cancel?` · ${Number(d.distance_km).toFixed(1)} км`:''}</p></div>
+    ${e?`<div class="etaBox">${e.min>0?`<b>${e.min}<small>мин</small></b><span>~${esc(hm(new Date(e.at).toISOString()))}</span>`:'<b style="font-size:18px">Удахгүй</b><span>ирнэ</span>'}</div>`:''}</div>
+    ${cancel?'':`<div class="segBar">${all.map((x,i)=>`<i class="${i<cur||done?'done':i===cur?'now':''}"></i>`).join('')}</div>
+    <div class="segLbl">${all.map((x,i)=>`<span class="${i<=cur?'on':''}">${x[1]}</span>`).join('')}</div>`}
+    ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} Хугацаа нь ойролцоо тооцоо.</p>`:''}</div>
+  ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||'Х').trim()[0])}</span><div><b>${esc(d.courier_name||'Хүргэгч')}</b><small>Таны хүргэгч</small></div>
+    ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="Хүргэгч рүү залгах">${ic('phone')}</a>`:''}</div>`:''}
+  ${cancel?'':`<div class="tBlock"><div class="bTitle">Захиалгын явц</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?'одоо':''}</time></li>`).join('')}</ul></div>`}
+  <div class="tBlock"><div class="route">
+    <div>${ic('store')}<small>Хаанаас</small><b>${esc(S.NAME)}</b><small>${esc(S.ADDRESS)}</small></div>
+    <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?'Хаашаа':'Очиж авах'}</small><b>${deliv?esc(d.address||'Таны хаяг'):'Ресторан дээрээс'}</b></div></div>
+    <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?'Урьдчилсан: '+esc(whenText(d.scheduled_for)):'Захиалсан: '+esc(hm(d.created_at))} · ${{cash:'Бэлнээр',transfer:'Шилжүүлэг',qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
+  <div class="tBlock"><div class="bTitle">Таны захиалга</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(i.name)}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
+    <dl class="totals" style="margin-bottom:0"><div><dt>Хоолны дүн</dt><dd>${money(d.subtotal)}</dd></div><div><dt>Хүргэлт</dt><dd>${money(d.delivery_fee)}</dd></div><div class="grand"><dt>Нийт</dt><dd>${money(d.total)}</dd></div></dl></div>
+  <a class="btn secondary block" href="tel:${esc(S.PHONE)}">${ic('phone')}Ресторан руу залгах · ${esc(S.PHONE)}</a>`;
+  paint();
+}
+/* Идэвхтэй захиалга: хөвөгч мөр + навигацийн товч */
+async function refreshLive(){
+  const last=mine().at(-1);liveD=null;
+  if(last){try{const d=await DB.track(last.id,last.token);if(d&&!['done','cancelled'].includes(d.status))liveD={d,ref:last}}catch(e){}}
+  renderLive();
+}
+function renderLive(){
+  const p=$('#livePill'),b=$('#trackBtn');
+  if(!liveD||current()==='track'||current()==='checkout'){p.hidden=true;b.hidden=!liveD;if(liveD)b.querySelector('span').textContent=`#${liveD.d.id} · ${stepLabel(liveD.d)}`;return}
+  const d=liveD.d,e=eta(d,S);
+  p.innerHTML=`<span class="lpI">${ic(STEP_IC[d.status]||'receipt')}</span><span class="lpT"><b>${esc((HEAD[d.status]||HEAD.new)[0])}</b><small>Захиалга #${Number(d.id)}${e?' · ~'+esc(hm(new Date(e.at).toISOString())):''}</small></span>${e&&e.min>0?`<span class="lpM">${e.min}<small>мин</small></span>`:ic('chevron-right')}`;
+  p.hidden=false;b.hidden=false;b.querySelector('span').textContent=`#${Number(d.id)} · ${stepLabel(d)}`;
+  p.onclick=b.onclick=()=>track(liveD.ref);paint();
+}
+const renderStrip=refreshLive;
+async function renderOrders(){
+  view('orders');const list=mine().slice().reverse();
+  $('#ordersView').innerHTML=`<h1>Миний захиалгууд</h1>`+(list.length?'<div id="myList"><div class="sk" style="height:76px;border-radius:16px"></div></div>':`<div class="empty"><span class="ei">${ic('receipt')}</span><b>Захиалга алга</b><span>Энэ төхөөрөмжөөс өгсөн захиалгууд энд харагдана.</span></div>`);
+  paint();if(!list.length)return;
+  const rows=await Promise.all(list.map(async r=>{try{return{r,d:await DB.track(r.id,r.token)}}catch(e){return{r,d:null}}}));
+  $('#myList').innerHTML=rows.filter(x=>x.d).map(({d},i)=>{const live=!['done','cancelled'].includes(d.status);
+    return`<button type="button" class="myO${live?' live':''}" data-i="${i}"><span class="lpI">${ic(live?STEP_IC[d.status]||'receipt':d.status==='done'?'package-check':'circle-x')}</span>
+      <div><b>#${Number(d.id)} · ${esc(stepLabel(d))}</b><small>${esc(whenText(d.created_at))} · ${d.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(d.total)}</small></div>${ic('chevron-right')}</button>`}).join('')||'<p class="muted">Захиалга олдсонгүй.</p>';
+  const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
+}
+/* Доод навигаци */
+const goSearch=()=>{view('menu');setTimeout(()=>{$('#menuTop').scrollIntoView({behavior:'smooth'});$('#q').focus({preventScroll:true})},50)};
+$('#bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
+  if(t==='home')view('menu');else if(t==='search')goSearch();else if(t==='cart')openCart();else renderOrders()};
+$('#fakeSearch').onclick=goSearch;
+$('#addrBtn').onclick=()=>toast('Хүргэх цэгээ захиалга хийхдээ газрын зураг дээр сонгоно.','ok');
+
+/* ---------- Эхлэл ---------- */
+async function load(){
+  try{MENU_NOW=(await DB.menu()).filter(m=>m.active!==false)}
+  catch(e){$('#menu').innerHTML=`<div class="empty"><span class="ei">${ic('triangle-alert')}</span><b>Цэс ачаалж чадсангүй</b><span>${esc(S.PHONE)} руу залгаж захиална уу.</span></div>`;paint();return}
+  for(const id of [...cart.keys()]){const m=item(id);if(!m||m.available===false)cart.delete(id)}
+  renderMenu();if(!F.hidden)renderSummary();
+}
+(async()=>{
+  $('#demo').hidden=!DEMO;
+  try{S=await DB.settings()}catch(e){}
+  const hrs=`${S.OPEN}–${S.CLOSE}`;
+  $('#hours').textContent=hrs;$('#fHours').textContent='Өдөр бүр '+hrs;$('#feeFact').textContent=`${money(S.ZONES[0].fee)}-аас`;
+  $('#optFee').textContent=`${money(S.ZONES[0].fee)}–${money(S.ZONES.at(-1).fee)}, хаягаас хамаарна`;
+  $('#tagline').textContent=S.TAGLINE||'';$('#fAddr').textContent=S.ADDRESS;
+  for(const a of [$('#callBtn'),$('#fPhone')])a.href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;$('#fPhone').textContent=S.PHONE;
+  if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
+  if(S.HERO_IMG){const h=$('#heroImg');h.onerror=()=>h.remove();h.src=S.HERO_IMG}else $('#heroImg').remove();
+  $('#pickupBox').innerHTML=`<span><b>${esc(S.NAME)}</b><span>${esc(S.ADDRESS)}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}Зам заах</a>`;
+  $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
+  renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
+  const sa=ls.get('erkhes_addr','');if(sa)$('#addrTx').textContent=sa;$('#ahCall').href='tel:'+S.PHONE;
+  $('#promoSub').textContent=`Хүргэлт ${money(S.ZONES[0].fee)}-аас · Очиж авбал үнэгүй`;
+  if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
+  await load();refreshLive();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+})();
+}

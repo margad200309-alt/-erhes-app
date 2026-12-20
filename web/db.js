@@ -1,0 +1,136 @@
+// Өгөгдлийн давхарга: Supabase, эсвэл ДЕМО үед тухайн browser-ийн localStorage
+const DEMO=!CONFIG.SUPABASE_URL;
+const sb=DEMO?null:supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+const OK='erkhes_orders2',MK='erkhes_menu2',RK='erkhes_rooms3',LK='erkhes_loyalty2';
+// Демо горим: 27 өрөө (101–109, 201–209, 301–309)
+const DEMO_ROOMS=Array.from({length:27},(_,i)=>({id:i+1,number:String(i+1),type:'Стандарт',status:'free',guest_phone:null,guest_name:null,checked_in_at:null,sort:i+1}));
+// Демо: оноо нэмэх/хасах (Supabase дээр _loyalty_add хийнэ). 100-г давбал reached=true
+function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(x=>x.phone===phone);const now=new Date().toISOString();
+  if(!l){l={phone,name:null,points:0,stays:0,redeemed:0,created_at:now};a.push(l)}if(name)l.name=name;const before=l.points;
+  l.points+=delta;if(reason==='stay')l.stays++;if(reason==='redeem')l.redeemed++;l.updated_at=now;const reached=before<100&&l.points>=100;if(reached)l.notified_at=now;
+  ls.set(LK,a);return{...l,reached,sent:0}}
+const demoMenu=()=>ls.get(MK,MENU);
+const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available});
+const toRow=m=>({category:m.cat,name:m.name,price:m.price,img:m.img||null,description:m.desc||null,ingredients:m.ingredients||null,portion:m.portion||null,active:m.active!==false,available:m.available!==false});
+const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,
+  address:o.address,lat:o.lat,lng:o.lng,distance_km:o.distance_km,status_times:o.status_times||{},courier_name:o.courier_name||null,courier_phone:o.courier_phone||null});
+const DB={
+  async settings(){
+    if(DEMO)return CONFIG;
+    const{data,error}=await sb.from('settings').select('*').eq('id',1).single();if(error)throw error;
+    return{...CONFIG,OPEN:data.open_time.slice(0,5),CLOSE:data.close_time.slice(0,5),CENTER:[data.lat,data.lng],ZONES:data.zones};
+  },
+  async menu(){
+    if(DEMO)return demoMenu();
+    const{data,error}=await sb.from('menu_items').select('*').order('sort').order('id');if(error)throw error;return data.map(fromRow);
+  },
+  async saveItem(m){
+    if(DEMO){const a=[...demoMenu()],i=a.findIndex(x=>x.id===m.id);if(i>=0)a[i]=m;else a.push({...m,id:Math.max(0,...a.map(x=>x.id))+1});ls.set(MK,a);return}
+    const{error}=m.id?await sb.from('menu_items').update(toRow(m)).eq('id',m.id):await sb.from('menu_items').insert(toRow(m));if(error)throw error;
+  },
+  // Хоолны зургийг Supabase Storage-ийн "menu" bucket руу хуулж, нийтийн холбоосыг буцаана
+  async uploadImage(blob){
+    if(DEMO)return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});
+    const path=`items/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const{error}=await sb.storage.from('menu').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false});if(error)throw error;
+    return sb.storage.from('menu').getPublicUrl(path).data.publicUrl;
+  },
+  // o: {type, scheduled_for, phone, address, note, lat, lng, vat_type, vat_reg, vat_name, payment, items:[{id,qty}]}
+  async place(o){
+    if(!DEMO){const{data,error}=await sb.rpc('place_order',{p:o});if(error)throw error;return data}
+    // демо: сервер дээрх шалгалтуудыг дуурайна
+    const S=CONFIG,menu=demoMenu();
+    if(!/^[0-9]{8}$/.test(o.phone))throw Error('invalid');
+    if(o.vat_type==='org'&&!/^[0-9]{7}$/.test(o.vat_reg||''))throw Error('vat');
+    if(!o.scheduled_for&&!isOpen(S))throw Error('closed');
+    if(o.scheduled_for&&Date.parse(o.scheduled_for)<Date.now()+30*6e4)throw Error('slot');
+    const items=o.items.map(i=>{const m=menu.find(x=>x.id===i.id&&x.active!==false&&x.available!==false);if(!m)throw Error('sold_out');return{id:m.id,name:m.name,price:m.price,qty:i.qty}});
+    let fee=0,dist=null;
+    if(o.type==='delivery'){dist=+km(S.CENTER,[o.lat,o.lng]).toFixed(2);const z=zoneOf(S,dist);if(z<0)throw Error('out_of_zone');fee=S.ZONES[z].fee}
+    const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
+    const rec={...o,id:all.length+1,token:Math.random().toString(36).slice(2),items,subtotal,delivery_fee:fee,total:subtotal+fee,distance_km:dist,
+      status:'new',payment_status:'unpaid',created_at:new Date().toISOString(),status_times:{new:new Date().toISOString()}};
+    all.push(rec);ls.set(OK,all);return{id:rec.id,token:rec.token};
+  },
+  async track(id,token){
+    if(DEMO){const o=ls.get(OK,[]).find(x=>x.id===id&&x.token===token);return o?pub(o):null}
+    const{data,error}=await sb.rpc('get_order',{p_id:id,p_token:token});if(error)throw error;return data;
+  },
+  async list(){
+    if(DEMO)return ls.get(OK,[]).slice().reverse();
+    const since=new Date(Date.now()-2*864e5).toISOString();
+    const{data,error}=await sb.from('orders').select('*').gte('created_at',since).order('id',{ascending:false}).limit(200);if(error)throw error;return data;
+  },
+  // Өнгөрсөн захиалгын түүх: from-оос хойш (ISO цаг), шинэ нь эхэндээ
+  async history(from){
+    if(DEMO)return ls.get(OK,[]).filter(o=>o.created_at>=from).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+    const{data,error}=await sb.from('orders').select('*').gte('created_at',from).order('id',{ascending:false}).limit(3000);if(error)throw error;return data;
+  },
+  // Шилжүүлэг шалгах: дугаараар (1004) эсвэл утсаар (8 орон) хайна. Хуучин захиалга ч олдоно.
+  async find(q){
+    if(DEMO){const a=ls.get(OK,[]);return q.length===8?a.filter(o=>o.phone===q).reverse():a.filter(o=>o.id===+q)}
+    const r=q.length===8?await sb.from('orders').select('*').eq('phone',q).order('id',{ascending:false}).limit(10):await sb.from('orders').select('*').eq('id',+q);
+    if(r.error)throw r.error;return r.data;
+  },
+  async update(id,patch){
+    if(DEMO){const a=ls.get(OK,[]),o=a.find(x=>x.id===id);if(patch.status&&patch.status!==o.status)o.status_times={...(o.status_times||{}),[patch.status]:new Date().toISOString()};Object.assign(o,patch);ls.set(OK,a);return}
+    const{error}=await sb.from('orders').update(patch).eq('id',id);if(error)throw error;
+  },
+
+  /* ---------- Зочид буудал ---------- */
+  async rooms(){
+    if(DEMO)return ls.get(RK,DEMO_ROOMS).slice().sort((a,b)=>a.sort-b.sort);
+    const{data,error}=await sb.from('rooms').select('*').order('sort').order('number');if(error)throw error;return data;
+  },
+  async addRoom(number){
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);if(a.some(y=>String(y.number)===number))throw Error('room_dup');a.push({id:Math.max(0,...a.map(y=>y.id))+1,number,type:'Стандарт',status:'free',sort:parseInt(number)||999});ls.set(RK,a);return}
+    const{error}=await sb.from('rooms').insert({number,type:'Стандарт',sort:parseInt(number)||999});if(error)throw error;
+  },
+  async updateRoom(id,r){
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);if(a.some(y=>y.id!==id&&String(y.number)===r.number))throw Error('room_dup');Object.assign(a.find(y=>y.id===id),r,{sort:parseInt(r.number)||999});ls.set(RK,a);return}
+    const{error}=await sb.from('rooms').update({...r,sort:parseInt(r.number)||999,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;
+  },
+  async deleteRoom(id){
+    if(DEMO){ls.set(RK,ls.get(RK,DEMO_ROOMS).filter(x=>x.id!==id));return}
+    const{error}=await sb.from('rooms').delete().eq('id',id);if(error)throw error;
+  },
+  // Өрөөнд зочин оруулах: дугаар өгвөл +3 оноо → {points, reached, sent}
+  async checkIn(id,phone,name){
+    if(phone&&!/^[0-9]{8}$/.test(phone))throw Error('invalid');
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS),r=a.find(x=>x.id===id);if(r.status!=='free')throw Error('room_taken');
+      const dup=phone&&a.some(x=>x.id!==id&&x.status==='occupied'&&x.guest_phone===phone);
+      Object.assign(r,{status:'occupied',guest_phone:phone||null,guest_name:name||null,checked_in_at:new Date().toISOString()});ls.set(RK,a);
+      if(!phone)return{points:null};
+      if(dup){const l=ls.get(LK,[]).find(x=>x.phone===phone);return{phone,points:l?l.points:0,skipped:true,reached:false,sent:0}}
+      return demoPoints(phone,name,3,'stay')}
+    const{data,error}=await sb.rpc('check_in',{p_room:id,p_phone:phone||null,p_name:name||null});if(error)throw error;return data;
+  },
+  async checkOut(id){
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS),r=a.find(x=>x.id===id);Object.assign(r,{status:'free',guest_phone:null,guest_name:null,checked_in_at:null});ls.set(RK,a);return}
+    const{error}=await sb.rpc('check_out',{p_room:id});if(error)throw error;
+  },
+  async loyalty(){
+    if(DEMO)return ls.get(LK,[]).slice().sort((a,b)=>b.points-a.points);
+    const{data,error}=await sb.from('loyalty').select('*').order('points',{ascending:false}).order('updated_at',{ascending:false});if(error)throw error;return data;
+  },
+  // Оноог яг тоогоор засах (буруу нэмэгдсэн үед)
+  async saveLoyalty(phone,name,points,stays){
+    if(DEMO){const a=ls.get(LK,[]),l=a.find(x=>x.phone===phone),before=l.points,now=new Date().toISOString();
+      Object.assign(l,{name:name||null,points,stays,updated_at:now});const reached=before<100&&points>=100;if(reached)l.notified_at=now;ls.set(LK,a);return{...l,reached,sent:0}}
+    const{data,error}=await sb.rpc('set_loyalty',{p_phone:phone,p_name:name||null,p_points:points,p_stays:stays});
+    if(!error)return data;
+    // 008_hotel_zasvar.sql ажиллуулаагүй (функц байхгүй) бол хүснэгтийг шууд засна
+    if(!/set_loyalty|PGRST202|function/i.test((error.code||'')+' '+(error.message||'')))throw error;
+    const{data:old}=await sb.from('loyalty').select('points').eq('phone',phone).single();
+    const{data:row,error:e2}=await sb.from('loyalty').update({name:name||null,points,stays,updated_at:new Date().toISOString()}).eq('phone',phone).select().single();if(e2)throw e2;
+    return{...row,reached:false,sent:0,needs008:true,before:old&&old.points};
+  },
+  async deleteLoyalty(phone){
+    if(DEMO){ls.set(LK,ls.get(LK,[]).filter(x=>x.phone!==phone));return}
+    const{error}=await sb.from('loyalty').delete().eq('phone',phone);if(error)throw error;
+  },
+  async redeem(phone){
+    if(DEMO){const l=ls.get(LK,[]).find(x=>x.phone===phone);if(!l||l.points<100)throw Error('not_enough');return demoPoints(phone,null,-100,'redeem')}
+    const{data,error}=await sb.rpc('redeem_points',{p_phone:phone});if(error)throw error;return data;
+  }
+};
