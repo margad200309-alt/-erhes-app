@@ -34,10 +34,10 @@ jobs:
         run: npx expo export --platform web --output-dir dist
         env:
           CI: 1
-          # Settings → Secrets and variables → Actions → Variables хэсэгт оруулна.
-          # Хоосон бол апп ДЕМО горимоор ажиллана.
-          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          # Утасны апп-тай яг ижил Supabase. Publishable түлхүүр нь нээлттэй явдаг тул аюулгүй
+          # (service_role / secret түлхүүрийг ЭНД ХЭЗЭЭ Ч бичихгүй).
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || 'https://swewuxxubpkuwhdifjtr.supabase.co' }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_s6kwnPH5wWpSNRXdEEjcyw_g_V_rbBz' }}
       - name: Шууд холбоос (/orders гэх мэт) ажиллуулах
         run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
