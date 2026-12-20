@@ -1,0 +1,55 @@
+# Апп-ыг веб болгож GitHub Pages руу байршуулна.
+# main салбар руу push хийх бүрт автоматаар ажиллана.
+name: Deploy web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Pages-ийн хаягт тохируулах
+        run: node scripts/web-pages.js
+        env:
+          BASE_URL: /${{ github.event.repository.name }}
+      - name: Веб build
+        run: npx expo export --platform web --output-dir dist
+        env:
+          CI: 1
+          # Settings → Secrets and variables → Actions → Variables хэсэгт оруулна.
+          # Хоосон бол апп ДЕМО горимоор ажиллана.
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      - name: Шууд холбоос (/orders гэх мэт) ажиллуулах
+        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
