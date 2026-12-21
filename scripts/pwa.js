@@ -65,5 +65,7 @@ const head = [
 const idx = path.join(out, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
 if (!html.includes('rel="manifest"')) html = html.replace('</head>', head + '</head>');
+// iPhone-ий доод зураас (home indicator)-ыг апп тооцож, таб цэс бүтэн харагдана
+html = html.replace(/<meta name="viewport" content="([^"]*)"/, (m, c) => c.includes('viewport-fit') ? m : `<meta name="viewport" content="${c}, viewport-fit=cover"`);
 fs.writeFileSync(idx, html);
 console.log('PWA ready, base =', base);
