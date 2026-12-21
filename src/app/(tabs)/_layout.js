@@ -11,10 +11,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         // Цагаан + хөх: хөх толгой ба доод цэс
-        tabBarActiveTintColor: '#FFFFFF',
+        tabBarActiveTintColor: C.star,
         tabBarInactiveTintColor: 'rgba(255,255,255,0.55)',
-        tabBarStyle: { backgroundColor: C.brand, borderTopWidth: 0 },
-        headerStyle: { backgroundColor: C.brand },
+        tabBarStyle: { backgroundColor: C.brandDark, borderTopWidth: 1, borderTopColor: 'rgba(212,172,110,0.22)' },
+        headerStyle: { backgroundColor: C.brandDark },
         headerTintColor: '#FFFFFF',
         headerTitleStyle: { fontWeight: '800', color: '#FFFFFF' },
         tabBarLabelStyle: { fontWeight: '600', fontSize: 11 },
