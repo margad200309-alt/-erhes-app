@@ -38,6 +38,10 @@ jobs:
           # (service_role / secret түлхүүрийг ЭНД ХЭЗЭЭ Ч бичихгүй).
           EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || 'https://swewuxxubpkuwhdifjtr.supabase.co' }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_s6kwnPH5wWpSNRXdEEjcyw_g_V_rbBz' }}
+      - name: Утсанд суулгадаг болгох (PWA)
+        run: node scripts/pwa.js dist
+        env:
+          BASE_URL: /${{ github.event.repository.name }}
       - name: Шууд холбоос (/orders гэх мэт) ажиллуулах
         run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - name: Вэб сайт ба админ самбарыг нэмэх (/web/)

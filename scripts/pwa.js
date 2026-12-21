@@ -1,0 +1,51 @@
+// Build-ийн дараа ажиллана: вэб апп-ыг утсанд "апп шиг" суулгадаг (PWA) болгоно.
+// Апп-ын код, логикт огт хүрэхгүй — зөвхөн dist/ дотор файл нэмж, index.html-ийн <head>-д мөр нэмнэ.
+// Хэрэглээ: BASE_URL=/-erhes-app node scripts/pwa.js dist
+const fs = require('fs');
+const path = require('path');
+
+const out = process.argv[2] || 'dist';
+const base = ((process.env.BASE_URL || '').replace(/\/+$/, '')) + '/';
+
+for (const f of fs.readdirSync('pwa')) fs.copyFileSync(path.join('pwa', f), path.join(out, f));
+
+fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
+  name: 'Эрхэс ресторан',
+  short_name: 'Эрхэс',
+  description: 'Эрхэс ресторан — хоол захиалга, хүргэлт',
+  lang: 'mn',
+  id: base,
+  start_url: base,
+  scope: base,
+  display: 'standalone',
+  orientation: 'portrait',
+  theme_color: '#0B1F3A',
+  background_color: '#FFFFFF',
+  icons: [
+    { src: base + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: base + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: base + 'maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2));
+
+// Кэш хийдэггүй service worker: шинэ хувилбар гарахад хуучин нь хэзээ ч гацахгүй.
+fs.writeFileSync(path.join(out, 'sw.js'),
+  "self.addEventListener('install',()=>self.skipWaiting());\n" +
+  "self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\n");
+
+const head = [
+  `<link rel="manifest" href="${base}manifest.webmanifest"/>`,
+  `<meta name="theme-color" content="#0B1F3A"/>`,
+  `<link rel="apple-touch-icon" href="${base}apple-touch-icon.png"/>`,
+  `<meta name="apple-mobile-web-app-capable" content="yes"/>`,
+  `<meta name="mobile-web-app-capable" content="yes"/>`,
+  `<meta name="apple-mobile-web-app-title" content="Эрхэс"/>`,
+  `<meta name="apple-mobile-web-app-status-bar-style" content="default"/>`,
+  `<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('${base}sw.js',{scope:'${base}'}).catch(function(){})})</script>`,
+].join('');
+
+const idx = path.join(out, 'index.html');
+let html = fs.readFileSync(idx, 'utf8');
+if (!html.includes('rel="manifest"')) html = html.replace('</head>', head + '</head>');
+fs.writeFileSync(idx, html);
+console.log('PWA ready, base =', base);
