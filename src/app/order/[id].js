@@ -4,6 +4,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { onPush } from '../../lib/push';
+import { PushBanner } from '../../components/PushBanner';
 import { TransferCard } from '../../components/TransferCard';
 import { Btn, Card, Empty } from '../../components/ui';
 import { eta, money, STEPS, whenText } from '../../lib/core';
@@ -55,6 +56,8 @@ export default function Track() {
         )}
         {o.scheduled_for && <Text style={S_.muted}>Товлосон цаг: {whenText(o.scheduled_for)}</Text>}
       </Card>
+
+      {!cancelled && o.status !== 'done' && <PushBanner id={o.id} token={String(t)} />}
 
       {o.payment === 'transfer' && !cancelled && <TransferCard order={o} bank={S.BANK} phone={S.PHONE} />}
 

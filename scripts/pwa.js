@@ -29,9 +29,27 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
 }, null, 2));
 
 // Кэш хийдэггүй service worker: шинэ хувилбар гарахад хуучин нь хэзээ ч гацахгүй.
-fs.writeFileSync(path.join(out, 'sw.js'),
-  "self.addEventListener('install',()=>self.skipWaiting());\n" +
-  "self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));\n");
+// Push мэдэгдлийг харуулж, дарахад тухайн захиалгын хуудсыг нээнэ.
+fs.writeFileSync(path.join(out, 'sw.js'), `self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('push',e=>{
+  let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data&&e.data.text()}}
+  const m=/order\\/(\\d+)/.exec(d.url||'');
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title||'Эрхэс',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:m?'order-'+m[1]:undefined,renotify:true,data:{url:d.url||''}}),
+    self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>ws.forEach(w=>w.postMessage({type:'push',data:{orderId:m?m[1]:null}})))
+  ]));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  const u=new URL((e.notification.data&&e.notification.data.url)||'',self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{
+    const w=ws.find(x=>x.url.startsWith(self.registration.scope));
+    if(w)return w.focus().then(x=>(x||w).navigate?(x||w).navigate(u):null).catch(()=>self.clients.openWindow(u));
+    return self.clients.openWindow(u);
+  }));
+});
+`);
 
 const head = [
   `<link rel="manifest" href="${base}manifest.webmanifest"/>`,

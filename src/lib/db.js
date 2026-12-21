@@ -39,8 +39,18 @@ export const DB = {
   // Захиалгын мэдэгдэл авах push token-ийг серверт хадгална (демо горимд хэрэггүй)
   async savePush(id, token, push) {
     if (DEMO || !push) return;
-    const { error } = await sb.rpc('set_push_token', { p_id: Number(id), p_token: token, p_push: push });
+    const { error } = typeof push === 'object'
+      ? await sb.rpc('set_web_push', { p_id: Number(id), p_token: token, p_sub: push }) // вэб апп (PWA)
+      : await sb.rpc('set_push_token', { p_id: Number(id), p_token: token, p_push: push });
     if (error) console.warn('push token хадгалсангүй:', error.message);
+  },
+
+  // Вэб мэдэгдлийн нээлттэй (public) түлхүүр — анх удаа null буцааж болно
+  async webPushKey() {
+    if (DEMO) return null;
+    const { data, error } = await sb.rpc('web_push_key');
+    if (error) throw error;
+    return data;
   },
 
   // o: {type, scheduled_for, phone, address, note, lat, lng, vat_type, vat_reg, vat_name, payment, items:[{id,qty}]}
