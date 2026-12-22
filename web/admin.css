@@ -502,3 +502,31 @@ body.adm .loginCard{border-radius:4px}
   body.adm .stat .lbl{flex-direction:column;align-items:flex-start}
   body.adm .pfForm .mSearch{flex:1 1 160px}
 }
+
+/* =====================================================================
+   ГАЗРЫН ЗУРАГ — ирмэгээс ирмэг хүртэл, толгойн доороос эхэлнэ
+   ===================================================================== */
+body.adm .mainCol:has(#v-map:not([hidden])){padding:0;background:none;display:flex;flex-direction:column}
+body.adm .mainCol:has(#v-map:not([hidden])) .top{margin:0;padding:var(--s5) var(--s4) var(--s4);background:var(--navy)}
+body.adm .mainCol:has(#v-map:not([hidden]))>.alert{margin:0;border-radius:0}
+body.adm #v-map:not([hidden]){flex:1;display:flex;min-height:0;margin:0}
+body.adm #v-map .mapGrid{flex:1;gap:0;min-width:0;min-height:0}
+body.adm #v-map .panel{border-radius:0;border:0;box-shadow:none;margin:0}
+body.adm #v-map .mapPanel{display:flex;flex-direction:column}
+body.adm #amap{flex:1;height:auto;min-height:56vh}
+body.adm .mapSide{background:#fff;border-top:1px solid var(--line)}
+@media(max-width:700px){body.adm .mainCol:has(#v-map:not([hidden])){padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media(min-width:960px){
+  body.adm .mainCol:has(#v-map:not([hidden])) .top{padding:var(--s6) var(--s8) var(--s5);background:url(bear.png) right 200px top -34px/300px auto no-repeat,var(--navy)}
+}
+@media(min-width:1100px){
+  body.adm .mainCol:has(#v-map:not([hidden])){height:100vh;min-height:520px}
+  body.adm #v-map .mapGrid{grid-template:minmax(0,1fr)/minmax(0,1fr) 320px}
+  body.adm #amap{min-height:0}
+  body.adm .mapSide{overflow:auto;border:0;border-left:1px solid var(--line)}
+}
+/* Нарийн цонхонд мазаалай гарчигтай давхцахгүй */
+@media(min-width:701px) and (max-width:1199px){
+  body.adm .mainCol{background:linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
+  body.adm .mainCol:has(#v-map:not([hidden])) .top{background:var(--navy)}
+}
