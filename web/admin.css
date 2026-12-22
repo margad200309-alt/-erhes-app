@@ -416,7 +416,6 @@ body.adm .oc:hover{box-shadow:var(--sh-2)}
 body.adm .oc.s-new{box-shadow:0 0 0 3px var(--gold)}
 body.adm .ocNo{font-size:26px;color:var(--navy)}
 body.adm .ocItems li{font-weight:600;padding:8px 0}
-body.adm .ocItems b{}
 body.adm .ocNote{background:var(--sand);border-radius:4px}
 body.adm .ocTotal{background:var(--sand);border:0;margin:10px 12px 0;padding:12px 14px;border-radius:4px}
 body.adm .ocTotal strong{font-size:21px;color:var(--navy)}
