@@ -14,7 +14,7 @@ function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(
 const demoMenu=()=>ls.get(MK,MENU);
 const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available});
 const toRow=m=>({category:m.cat,name:m.name,price:m.price,img:m.img||null,description:m.desc||null,ingredients:m.ingredients||null,portion:m.portion||null,active:m.active!==false,available:m.available!==false});
-const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,pack_fee:o.pack_fee||0,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,
+const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,pack_fee:o.pack_fee||0,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,dine_in:!!o.dine_in,guests:o.guests||null,
   address:o.address,lat:o.lat,lng:o.lng,distance_km:o.distance_km,status_times:o.status_times||{},courier_name:o.courier_name||null,courier_phone:o.courier_phone||null});
 const DB={
   async settings(){
@@ -49,7 +49,7 @@ const DB={
     const items=o.items.map(i=>{const m=menu.find(x=>x.id===i.id&&x.active!==false&&x.available!==false);if(!m)throw Error('sold_out');return{id:m.id,name:m.name,price:m.price,qty:i.qty}});
     let fee=0,dist=null;
     if(o.type==='delivery'){dist=+km(S.CENTER,[o.lat,o.lng]).toFixed(2);const z=zoneOf(S,dist);if(z<0)throw Error('out_of_zone');fee=S.ZONES[z].fee}
-    const pack=S.PACK_FEE||0,subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
+    const pack=o.dine_in?0:S.PACK_FEE||0,subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
     const rec={...o,id:all.length+1,token:Math.random().toString(36).slice(2),items,subtotal,delivery_fee:fee,pack_fee:pack,total:subtotal+fee+pack,distance_km:dist,
       status:'new',payment_status:'unpaid',created_at:new Date().toISOString(),status_times:{new:new Date().toISOString()}};
     all.push(rec);ls.set(OK,all);return{id:rec.id,token:rec.token};

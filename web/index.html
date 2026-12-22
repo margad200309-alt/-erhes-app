@@ -81,6 +81,7 @@
         <div class="opts">
           <label class="opt"><input type="radio" name="type" value="delivery" checked><span class="optBox"><span class="oi"><i data-lucide="bike"></i></span><span><b>Хүргэлтээр</b><small id="optFee">Хаягаас хамаарна</small></span></span></label>
           <label class="opt"><input type="radio" name="type" value="pickup"><span class="optBox"><span class="oi"><i data-lucide="store"></i></span><span><b>Очиж авах</b><small>Хүргэлтийн төлбөргүй</small></span></span></label>
+          <label class="opt"><input type="radio" name="type" value="dinein"><span class="optBox"><span class="oi"><i data-lucide="utensils"></i></span><span><b>Ирж идэх</b><small>Урьдчилж захиалаад цагтаа ирнэ</small></span></span></label>
         </div>
         <div id="deliveryBox" class="sub">
           <div class="mapHead"><span><b>Хүргэх цэг</b><small class="muted">Газрын зураг дээр дарж тэмдэглэнэ үү</small></span>
@@ -91,11 +92,13 @@
           <div class="zone" id="zoneInfo"><i data-lucide="map-pin"></i><span>Хүргэх цэгээ сонгоогүй байна</span></div>
           <label class="field"><span>Дэлгэрэнгүй хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот"></textarea></label>
         </div>
+        <div id="dineBox" class="sub dine" hidden><span><b>Хэдэн хүн ирэх вэ</b><small class="muted">Ширээ бэлдэхэд хэрэгтэй</small></span>
+          <div class="stepper" id="guests"><button type="button" data-g="-1" aria-label="Хасах"><i data-lucide="minus"></i></button><output id="gN" aria-live="polite">2</output><button type="button" data-g="1" aria-label="Нэмэх"><i data-lucide="plus"></i></button></div></div>
         <div id="pickupBox" class="sub pickup" hidden></div>
       </fieldset>
 
       <fieldset class="panel step">
-        <legend><span class="num">2</span>Хүлээн авах цаг</legend>
+        <legend><span class="num">2</span><span id="whenTitle">Хүлээн авах цаг</span></legend>
         <div class="opts">
           <label class="opt"><input type="radio" name="when" value="now" checked><span class="optBox"><span class="oi"><i data-lucide="timer"></i></span><span><b>Яг одоо</b><small>Аль болох хурдан</small></span></span></label>
           <label class="opt"><input type="radio" name="when" value="later"><span class="optBox"><span class="oi"><i data-lucide="calendar-clock"></i></span><span><b>Урьдчилж захиалах</b><small>Өнөөдөр эсвэл маргааш</small></span></span></label>

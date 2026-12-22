@@ -10,6 +10,11 @@ const TITLES={overview:'Тойм',orders:'Захиалга',history:'Захиа�
 const PIN={new:'#c23030',accepted:'#a86200',cooking:'#a86200',delivering:'#2463c7',ready:'#2463c7'};
 let amap=null,aLayer=null,S=CONFIG;
 let audio=null,timer,orders=[],filter='new',viewName='orders',menuAll=[],editing=null,loaded=false;
+// Ирж идэх захиалга: серверийн dine_in, эсвэл (SQL ажиллахаас өмнөх) тэмдэглэлийн эхний үг
+const dine=o=>o.type==='pickup'&&(o.dine_in||/^Ирж идэх/.test(o.note||''));
+const dineN=o=>Number(o.guests)||Number((String(o.note||'').match(/^Ирж идэх · (\d+)/)||[])[1])||1;
+const typeName=o=>o.type==='delivery'?'Хүргэлт':dine(o)?'Ирж идэх':'Очиж авах';
+const noteOf=o=>dine(o)?String(o.note||'').replace(/^Ирж идэх · \d+ хүн(\. )?/,''):o.note||'';
 const live=o=>!['done','cancelled'].includes(o.status);
 const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(iso))/6e4));return m<1?'дөнгөж сая':m<60?`${m} мин өмнө`:m<1440?`${Math.floor(m/60)} цаг ${m%60} мин өмнө`:`${Math.floor(m/1440)} хоногийн өмнө`};
 const isToday=iso=>ubParts(new Date(iso)).date===ubParts().date;
@@ -42,10 +47,10 @@ function card(o){
   const c=document.createElement('article');c.className='oc s-'+o.status;
   c.innerHTML=`<div class="ocTop"><div><div class="ocNo">#${Number(o.id)}</div><div class="ocTime">${ubParts(new Date(o.created_at)).hm} · ${ago(o.created_at)}</div></div>
       <div class="ocTags"><span class="tag ${TONE[o.status]}"><span class="dot"></span>${LABEL[o.status]||esc(o.status)}</span>
-        <span class="tag">${ic(o.type==='delivery'?'bike':'store')}${o.type==='delivery'?'Хүргэлт':'Очиж авах'}</span></div></div>
-    ${o.scheduled_for?`<div class="ocSched">${ic('calendar-clock')}Урьдчилсан: ${esc(whenText(o.scheduled_for))}</div>`:''}
+        <span class="tag${dine(o)?' info':''}">${ic(o.type==='delivery'?'bike':dine(o)?'utensils':'store')}${typeName(o)}${dine(o)?` · ${dineN(o)} хүн`:''}</span></div></div>
+    ${o.scheduled_for?`<div class="ocSched">${ic('calendar-clock')}${dine(o)?'Ирэх цаг':'Урьдчилсан'}: ${esc(whenText(o.scheduled_for))}</div>`:''}
     <ul class="ocItems">${o.items.map(i=>`<li><b>${Number(i.qty)}×</b><span>${esc(i.name)}</span></li>`).join('')}</ul>
-    ${o.note?`<div class="ocNote">${ic('info')}<span>${esc(o.note)}</span></div>`:''}
+    ${noteOf(o)?`<div class="ocNote">${ic('info')}<span>${esc(noteOf(o))}</span></div>`:''}
     <div class="ocMeta">
       <div>${ic('phone')}<span>${esc(o.phone)}</span></div>
       ${o.type==='delivery'?`<div>${ic('map-pin')}<span>${esc(o.address)}${o.distance_km!=null?` · ${Number(o.distance_km).toFixed(1)} км`:''}${o.lat!=null&&nearest(o.lat,o.lng)?` · ойр: ${esc(nearest(o.lat,o.lng).l[0])}`:''}</span></div>`:''}
@@ -57,7 +62,7 @@ function card(o){
     ${next==='delivering'?`<div class="dispatch" hidden><b>Хүргэгч (заавал биш)</b><div class="two"><input data-cn placeholder="Нэр" maxlength="40"><input data-cp placeholder="Утас" inputmode="numeric" maxlength="8"></div>
       <button type="button" class="btn primary" data-go>${ic('bike')}Хүргэлтэнд гаргах</button></div>`:''}
     ${isLive?`<div class="ocAct">
-      ${next?`<button type="button" class="btn ${o.status==='new'?'primary':'dark'} main" data-next>${ic(next==='done'?'package-check':ACTION[next][1])}<span>${next==='done'?(o.type==='delivery'?'Хүргэсэн':'Хүлээлгэн өгсөн'):ACTION[next][0]}</span></button>`:''}
+      ${next?`<button type="button" class="btn ${o.status==='new'?'primary':'dark'} main" data-next>${ic(next==='done'?'package-check':ACTION[next][1])}<span>${next==='done'?(o.type==='delivery'?'Хүргэсэн':dine(o)?'Үйлчилсэн':'Хүлээлгэн өгсөн'):ACTION[next][0]}</span></button>`:''}
       ${o.type==='delivery'&&o.lat!=null?`<a class="btn secondary sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">${ic('navigation')}Зам</a>`:''}
       <a class="btn secondary sm" href="tel:${esc(o.phone)}">${ic('phone')}Залгах</a>
       ${o.payment_status!=='paid'?`<button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button>`:''}
@@ -100,14 +105,14 @@ function renderHistory(){
   const list=hFiltered(),valid=list.filter(o=>o.status!=='cancelled'),sum=valid.reduce((s,o)=>s+o.total,0);
   const paid=valid.filter(o=>o.payment_status==='paid').reduce((s,o)=>s+o.total,0);
   $('#hStats').innerHTML=[['receipt','Захиалга',list.length,`${list.length-valid.length} цуцалсан`],['trending-up','Нийт дүн',money(sum),'Цуцалсанаас бусад'],
-    ['wallet','Төлөгдсөн',money(paid),`${money(sum-paid)} төлөгдөөгүй`],['bike','Хүргэлт',valid.filter(o=>o.type==='delivery').length,`${valid.filter(o=>o.type==='pickup').length} очиж авсан`]]
+    ['wallet','Төлөгдсөн',money(paid),`${money(sum-paid)} төлөгдөөгүй`],['bike','Хүргэлт',valid.filter(o=>o.type==='delivery').length,`${valid.filter(o=>o.type==='pickup'&&!dine(o)).length} очиж авсан · ${valid.filter(dine).length} ирж идсэн`]]
     .map(([i,t,v,sub])=>`<div class="stat"><div class="lbl">${ic(i)}${t}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
   if(!list.length){$('#hList').innerHTML=`<div class="empty" style="padding:32px 16px"><span class="ei">${ic('inbox')}</span><span>Энэ хугацаанд захиалга алга.</span></div>`;return paint()}
   $('#hList').replaceChildren(...list.map(o=>{const w=document.createElement('div');w.className='hItem'+(hOpen===o.id?' open':'');
     const p=ubParts(new Date(o.created_at));
     w.innerHTML=`<button type="button" class="hLine" aria-expanded="${hOpen===o.id}"><b>#${Number(o.id)}</b><span>${p.md} ${p.hm}</span>
       <span class="it">${o.items.map(i=>`${Number(i.qty)}× ${esc(i.name)}`).join(', ')}</span>
-      <span>${o.type==='delivery'?'Хүргэлт':'Очиж авах'}</span>
+      <span>${typeName(o)}</span>
       <span class="tag ${o.status==='cancelled'?'':o.payment_status==='paid'?'ok':'warn'}">${PAY[o.payment]||esc(o.payment)}${o.status==='cancelled'?'':o.payment_status==='paid'?' · Төлсөн':' · Төлөөгүй'}</span>
       <span class="tag ${TONE[o.status]}">${LABEL[o.status]||esc(o.status)}</span><strong>${money(o.total)}</strong></button>`;
     w.querySelector('.hLine').onclick=()=>{hOpen=hOpen===o.id?null:o.id;renderHistory()};
@@ -121,7 +126,7 @@ $('#hq').addEventListener('input',renderHistory);$('#hStatus').addEventListener(
 $('#hCsv').onclick=()=>{const list=hFiltered();if(!list.length)return toast('Татах захиалга алга');
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const rows=[['Дугаар','Огноо','Цаг','Төрөл','Утас','Хаяг','Хоол','Хоолны дүн','Хүргэлт','Сав','Нийт','Төлбөр','Төлсөн эсэх','Төлөв','НӨАТ','Регистр']]
-    .concat(list.map(o=>{const p=ubParts(new Date(o.created_at));return[o.id,p.date,p.hm,o.type==='delivery'?'Хүргэлт':'Очиж авах',o.phone,o.address||'',
+    .concat(list.map(o=>{const p=ubParts(new Date(o.created_at));return[o.id,p.date,p.hm,typeName(o)+(dine(o)?` (${dineN(o)} хүн)`:''),o.phone,o.address||'',
       o.items.map(i=>`${i.qty}x ${i.name}`).join('; '),o.subtotal,o.delivery_fee,o.pack_fee||0,o.total,PAY[o.payment]||o.payment,o.payment_status==='paid'?'Тийм':'Үгүй',LABEL[o.status]||o.status,
       o.vat_type==='org'?'Байгууллага':'Хувь хүн',o.vat_reg||'']}));
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -175,9 +180,10 @@ function renderOverview(){
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),max=top[0]?.[1]||1;
   $('#topItems').innerHTML=top.length?`<div class="bars">${top.map(([n,q])=>`<div class="barRow"><div class="bt"><span>${esc(n)}</span><b>${q}</b></div><div class="track"><i style="width:${q/max*100}%"></i></div></div>`).join('')}</div>`
     :`<div class="empty" style="padding:24px"><span class="ei">${ic('inbox')}</span><span>Өнөөдөр захиалга ороогүй байна</span></div>`;
-  const d=valid.filter(o=>o.type==='delivery').length,p=valid.length-d,t=valid.length||1;
+  const d=valid.filter(o=>o.type==='delivery').length,e=valid.filter(dine).length,p=valid.length-d-e,t=valid.length||1;
   $('#byType').innerHTML=`<div class="bars"><div class="barRow"><div class="bt"><span>Хүргэлт</span><b>${d}</b></div><div class="track"><i style="width:${d/t*100}%"></i></div></div>
     <div class="barRow"><div class="bt"><span>Очиж авах</span><b>${p}</b></div><div class="track"><i class="alt" style="width:${p/t*100}%"></i></div></div>
+    <div class="barRow"><div class="bt"><span>Ирж идэх</span><b>${e}</b></div><div class="track"><i style="width:${e/t*100}%"></i></div></div>
     <div class="barRow"><div class="bt"><span>Урьдчилсан</span><b>${valid.filter(o=>o.scheduled_for).length}</b></div><div class="track"><i style="width:${valid.filter(o=>o.scheduled_for).length/t*100}%;background:var(--ink-2)"></i></div></div></div>`;
   paint();
 }
@@ -202,9 +208,8 @@ async function render(){
 function renderMap(){
   if(!window.L){$('#amap').textContent='Газрын зураг ачаалж чадсангүй';return}
   if(!amap){
-    const all=L.latLng(S.CENTER).toBounds(S.ZONES[S.ZONES.length-1].km*2000); // хамгийн хол бүс бүтэн багтана
-    amap=L.map('amap',{maxBounds:all.pad(.6),maxBoundsViscosity:.9,minZoom:11}).setView(S.CENTER,14);
-    baseLayers(amap);
+    amap=L.map('amap',{maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
+    satLayer(amap);
     const ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
     [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillOpacity:.04,interactive:false}).addTo(amap)});
     L.marker(S.CENTER,{icon:L.divIcon({className:'',html:`<span class="pinRest">${ic('store')}</span>`,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(amap).bindTooltip(S.NAME);

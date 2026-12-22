@@ -31,6 +31,12 @@ addEventListener('popstate',()=>{guard=false;const o=openOv();
   holdBack()});
 const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':'orders';
 
+/* Газрын зураг (зөвхөн сайт): Даланзадгадад зураг z17 хүртэл л бий тул цааш нь томруулна; буруу нэртэй "Khankhongor" давхаргыг ашиглахгүй */
+satLayer=function(map){
+  const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
+  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]).addTo(map);
+};
+
 /* ---------- Нээлттэй цаг ---------- */
 function refreshOpen(){
   const open=isOpen(S);
@@ -167,6 +173,15 @@ $('#cartBtn').onclick=openCart;$('#cartbar').onclick=openCart;
 $('#toCheckout').onclick=()=>{if(!count())return;closeOverlay('#cartDrawer');view('checkout');renderSummary();fillMe();syncType();fillSlots()};
 $('#editCart').onclick=openCart;
 
+/* ---------- Ирж идэх (урьдчилж захиалаад ресторанд ирж идэх) ----------
+   Серверт type='pickup' + dine_in, guests гэж очно. Тэмдэглэлийн эхэнд "Ирж идэх · N хүн" гэж бичигдэх тул админд шууд харагдана. */
+let guests=2,whenKept=null;
+const isDine=()=>val('type')==='dinein',noDelivery=()=>val('type')!=='delivery';
+const dineOf=d=>d.dine_in?Number(d.guests)||1:0;
+// Сервер dine_in-г хараахан мэдэхгүй бол энэ төхөөрөмж дээр хадгалснаар нөхнө
+const trackOrder=async r=>{const d=await DB.track(r.id,r.token);if(d&&r.dine&&!d.dine_in){d.dine_in=true;d.guests=r.dine}return d};
+$('#guests').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;guests=Math.min(30,Math.max(1,guests+Number(b.dataset.g)));$('#gN').textContent=guests};
+
 /* ---------- Checkout ---------- */
 function renderSummary(){
   if(!count()){view('menu');return}
@@ -174,11 +189,11 @@ function renderSummary(){
   totals();
 }
 function fee(){ // null = тооцох боломжгүй
-  if(val('type')==='pickup')return 0;if(!pos)return null;
+  if(noDelivery())return 0;if(!pos)return null;
   const z=zoneOf(S,km(S.CENTER,[pos.lat,pos.lng]));return z<0?null:S.ZONES[z].fee;
 }
 function totals(){
-  const f=fee(),sub=subtotal(),pickup=val('type')==='pickup',pack=S.PACK_FEE||0;
+  const f=fee(),sub=subtotal(),pickup=noDelivery(),pack=isDine()?0:S.PACK_FEE||0;
   $('#tPackRow').hidden=!pack;$('#tPack').textContent=money(pack);
   $('#tSub').textContent=money(sub);
   $('#tFee').textContent=pickup?'0₮':f===null?'Цэг сонгоно уу':money(f);
@@ -207,7 +222,12 @@ function setPos(ll){
   paint();totals();
 }
 function syncType(){
-  const pickup=val('type')==='pickup';$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;
+  const pickup=noDelivery(),dine=isDine();$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;$('#dineBox').hidden=!dine;
+  // Ирж идэхэд цагаа сонгуулна; буцаад хүргэлт сонговол өмнөх сонголт нь сэргэнэ
+  $('#whenTitle').textContent=dine?'Ирэх цаг':'Хүлээн авах цаг';
+  const W=v=>F.querySelector(`[name=when][value=${v}]`);
+  if(dine&&whenKept===null){whenKept=val('when');W('later').checked=true;syncWhen()}
+  else if(!dine&&whenKept!==null){if(whenKept==='now'&&!W('now').disabled)W('now').checked=true;whenKept=null;syncWhen()}
   if(!pickup){initMap();if(!pos&&prof&&prof.lat!=null)setPos(L.latLng(prof.lat,prof.lng))}totals();
 }
 function renderPay(){
@@ -251,13 +271,14 @@ F.onsubmit=async e=>{
   if(later&&!$('#slot').value)return bad($('#slot'),'Захиалгын цаг сонгоно уу.');
   if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,'Утасны дугаар 8 оронтой байна.');
   if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,ERR.vat);
-  const o={type,scheduled_for:later?$('#slot').value:null,phone,note:F.elements.note.value.trim(),
+  const dine=type==='dinein',note=F.elements.note.value.trim();
+  const o={type:dine?'pickup':type,dine_in:dine,guests:dine?guests:null,scheduled_for:later?$('#slot').value:null,phone,note:dine?`Ирж идэх · ${guests} хүн${note?'. '+note:''}`:note,
     address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'?pos.lat:null,lng:type==='delivery'?pos.lng:null,
     vat_type:val('vat'),vat_reg:val('vat')==='org'?reg:'',vat_name:val('vat')==='org'?F.elements.vatName.value.trim():'',
     payment:val('payment'),items:cartList().map(x=>({id:x.m.id,qty:x.qty}))};
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
   try{
-    const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};
+    const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
     ls.set('erkhes_my',[...mine(),user?{...ref,u:1}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
     rememberMe(o);track(ref);
   }catch(err){toast(errText(err));if(String(err.message).includes('sold_out'))load()}
@@ -269,9 +290,9 @@ const STEP_IC={accepted:'circle-check',cooking:'chef-hat',delivering:'bike',read
 const HEAD={new:['Захиалга илгээгдлээ','Ресторан удахгүй хүлээн авна'],accepted:['Захиалгыг хүлээн авлаа','Тун удахгүй бэлтгэж эхэлнэ'],
   cooking:['Бэлтгэж байна','Тогооч таны хоолыг бэлтгэж байна'],delivering:['Замд явж байна','Хүргэгч таны зүг явж байна'],
   ready:['Бэлэн боллоо','Ресторан дээр ирж авна уу'],done:['Амжилттай','Сайхан хооллоорой!'],cancelled:['Захиалга цуцлагдсан','Асуух зүйл байвал ресторан руу залгана уу']};
-const ALLSTEPS=d=>[['new','Илгээсэн'],...STEPS[d.type].map(([k,l])=>[k,{accepted:'Хүлээж авсан',cooking:'Бэлтгэж байна',delivering:'Замд',ready:'Бэлэн',done:d.type==='delivery'?'Хүргэсэн':'Авсан'}[k]||l])];
+const ALLSTEPS=d=>[['new','Илгээсэн'],...STEPS[d.type].map(([k,l])=>[k,{accepted:'Хүлээж авсан',cooking:'Бэлтгэж байна',delivering:'Замд',ready:'Бэлэн',done:d.type==='delivery'?'Хүргэсэн':dineOf(d)?'Үйлчилсэн':'Авсан'}[k]||l])];
 const hm=iso=>iso?ubParts(new Date(iso)).hm:'';
-function stepLabel(d){if(d.status==='new')return'Хүлээгдэж байна';if(d.status==='cancelled')return'Цуцлагдсан';return(STEPS[d.type].find(s=>s[0]===d.status)||[,''])[1]}
+function stepLabel(d){if(d.status==='new')return'Хүлээгдэж байна';if(d.status==='cancelled')return'Цуцлагдсан';if(dineOf(d)&&d.status==='done')return'Үйлчилсэн';return(STEPS[d.type].find(s=>s[0]===d.status)||[,''])[1]}
 async function track(ref){
   view('track');
   $('#trackView').innerHTML=`<div class="tLayout"><div class="tMap"><div id="tmap"></div>
@@ -284,7 +305,7 @@ async function track(ref){
     $('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('wifi-off')}</span><b>Захиалгын мэдээллийг ачаалж чадсангүй</b>
       <p class="small muted">${/function|does not exist|PGRST/i.test(String(e&&e.message))?'Сервер (Supabase) бүрэн тохируулагдаагүй байна. Ресторан руу залгана уу.':/fetch|network/i.test(String(e&&e.message))?'Интернэт холболтоо шалгана уу.':esc(String(e&&e.message||e||'Сүлжээний алдаа'))}</p><button type="button" class="btn secondary" id="tRetry">${ic('refresh-cw')}Дахин оролдох</button></div>`;
     paint();$('#tRetry').onclick=()=>{$('#tSheet').innerHTML='<div class="tBlock sk"></div>';go()}};
-  const go=async()=>{let d;try{d=await DB.track(ref.id,ref.token)}catch(e){return fail(e)}
+  const go=async()=>{let d;try{d=await trackOrder(ref)}catch(e){return fail(e)}
     if(!d){$('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('inbox')}</span><b>Захиалга олдсонгүй</b></div>`;paint();return clearInterval(trackTimer)}
     try{if(first){first=false;drawTrackMap(d)}else moveBike(d)}catch(e){console.warn('map failed:',e)} // газрын зураг ачаалагдаагүй ч мэдээлэл харагдана
     try{renderTrack(d);shown=true}catch(e){return fail(e)}if(['done','cancelled'].includes(d.status))clearInterval(trackTimer)};
@@ -316,7 +337,7 @@ function moveBike(d){ // хүргэгчийн жинхэнэ GPS байхгүй 
   if(bike)bike.setLatLng(p);else{bike=L.marker(p,{icon:divIcon('pinBike','bike',44),interactive:false,zIndexOffset:500}).addTo(tmap);paint()}
 }
 function renderTrack(d){
-  const h=HEAD[d.status]||HEAD.new,cancel=d.status==='cancelled',all=ALLSTEPS(d),cur=all.findIndex(x=>x[0]===d.status),e=eta(d,S),t=d.status_times||{};
+  const h=dineOf(d)&&d.status==='ready'?['Хоол бэлэн боллоо','Ресторанд ирээд хооллоорой']:HEAD[d.status]||HEAD.new,cancel=d.status==='cancelled',all=ALLSTEPS(d),cur=all.findIndex(x=>x[0]===d.status),e=eta(d,S),t=d.status_times||{};
   const deliv=d.type==='delivery',done=d.status==='done';
   $('#oChip').textContent=`Захиалга #${Number(d.id)}`;
   $('#tSheet').innerHTML=`
@@ -331,7 +352,7 @@ function renderTrack(d){
   ${cancel?'':`<div class="tBlock"><div class="bTitle">Захиалгын явц</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?'одоо':''}</time></li>`).join('')}</ul></div>`}
   <div class="tBlock"><div class="route">
     <div>${ic('store')}<small>Хаанаас</small><b>${esc(S.NAME)}</b><small>${esc(S.ADDRESS)}</small></div>
-    <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?'Хаашаа':'Очиж авах'}</small><b>${deliv?esc(d.address||'Таны хаяг'):'Ресторан дээрээс'}</b></div></div>
+    <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?'Хаашаа':dineOf(d)?'Ирж идэх':'Очиж авах'}</small><b>${deliv?esc(d.address||'Таны хаяг'):dineOf(d)?`Ресторанд · ${dineOf(d)} хүн`:'Ресторан дээрээс'}</b></div></div>
     <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?'Урьдчилсан: '+esc(whenText(d.scheduled_for)):'Захиалсан: '+esc(hm(d.created_at))} · ${{cash:'Бэлнээр',transfer:'Шилжүүлэг',qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
   <div class="tBlock"><div class="bTitle">Таны захиалга</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(i.name)}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
     <dl class="totals" style="margin-bottom:0"><div><dt>Хоолны дүн</dt><dd>${money(d.subtotal)}</dd></div><div><dt>Хүргэлт</dt><dd>${money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>Хоолны сав</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>Нийт</dt><dd>${money(d.total)}</dd></div></dl></div>
@@ -341,7 +362,7 @@ function renderTrack(d){
 /* Идэвхтэй захиалга: хөвөгч мөр + навигацийн товч */
 async function refreshLive(){
   const last=mine().at(-1);liveD=null;
-  if(last){try{const d=await DB.track(last.id,last.token);if(d&&!['done','cancelled'].includes(d.status))liveD={d,ref:last}}catch(e){}}
+  if(last){try{const d=await trackOrder(last);if(d&&!['done','cancelled'].includes(d.status))liveD={d,ref:last}}catch(e){}}
   renderLive();
 }
 function renderLive(){
@@ -368,7 +389,7 @@ async function renderOrders(){
     catch(err){const m=`${err.code||''} ${err.message||''}`;toast(/too_many/.test(m)?'Хэт олон удаа хайлаа. 10 минутын дараа дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':`Одоогоор хайх боломжгүй. ${S.PHONE} руу залгана уу.`)}
     finally{b.disabled=false;b.classList.remove('loading')}};
   paint();if(!list.length)return;
-  const rows=await Promise.all(list.map(async r=>{try{return{r,d:await DB.track(r.id,r.token)}}catch(e){return{r,d:null}}}));
+  const rows=await Promise.all(list.map(async r=>{try{return{r,d:await trackOrder(r)}}catch(e){return{r,d:null}}}));
   $('#myList').innerHTML=rows.filter(x=>x.d).map(({d},i)=>{const live=!['done','cancelled'].includes(d.status);
     return`<button type="button" class="myO${live?' live':''}" data-i="${i}"><span class="lpI">${ic(live?STEP_IC[d.status]||'receipt':d.status==='done'?'package-check':'circle-x')}</span>
       <div><b>#${Number(d.id)} · ${esc(stepLabel(d))}</b><small>${esc(whenText(d.created_at))} · ${d.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(d.total)}</small></div>${ic('chevron-right')}</button>`}).join('')||'<p class="muted">Захиалга олдсонгүй.</p>';
@@ -433,7 +454,7 @@ async function loadMe(){
   user=await DB.user();
   if(user){
     const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>[])]);prof=p;
-    const m=new Map(mine().map(x=>[x.id,x]));o.forEach(x=>m.set(Number(x.id),{id:Number(x.id),token:String(x.token),u:1}));
+    const m=new Map(mine().map(x=>[x.id,x]));o.forEach(x=>m.set(Number(x.id),{...m.get(Number(x.id)),id:Number(x.id),token:String(x.token),u:1}));
     ls.set('erkhes_my',[...m.values()].sort((a,b)=>a.id-b.id).slice(-15));
     if(p&&p.address)$('#addrTx').textContent=p.address;refreshLive();
   }
