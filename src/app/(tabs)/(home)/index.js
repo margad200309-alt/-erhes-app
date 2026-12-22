@@ -79,7 +79,7 @@ export default function Home() {
         </View>
         {!open && <Text style={st.note}>Одоо хаалттай ч урьдчилан цаг товлож захиалж болно.</Text>}
         {DEMO && <Text style={st.note}>Туршилтын горим: захиалга зөвхөн энэ утсан дээр хадгалагдана.</Text>}
-        {menuError && <Text style={[st.note, { color: C.danger }]}>Цэсийг шинэчилж чадсангүй. Доош татаж дахин оролдоно уу.</Text>}
+        {menuError && <Text onPress={reload} accessibilityRole="button" style={[st.note, { color: C.danger }]}>Цэсийг шинэчилж чадсангүй. Энд дарж дахин оролдоно уу.</Text>}
       </View>
 
       {featured.length > 0 && (

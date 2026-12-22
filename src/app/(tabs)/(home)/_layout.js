@@ -2,6 +2,8 @@
 import { Stack } from 'expo-router';
 import { C } from '../../../lib/theme';
 
+export const unstable_settings = { anchor: 'index' };
+
 export default function HomeLayout() {
   return (
     <Stack

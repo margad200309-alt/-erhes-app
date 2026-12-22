@@ -19,7 +19,7 @@ export default function Cart() {
     );
   }
 
-  const askClear = () => (Platform.OS === 'web' ? clear() : Alert.alert('Сагсаа хоослох уу?', '', [
+  const askClear = () => (Platform.OS === 'web' ? window.confirm('Сагсаа хоослох уу?') && clear() : Alert.alert('Сагсаа хоослох уу?', '', [
     { text: 'Болих', style: 'cancel' },
     { text: 'Хоослох', style: 'destructive', onPress: clear },
   ]));
@@ -35,7 +35,9 @@ export default function Cart() {
             <FoodImg source={dishImg(item)} style={st.img} iconSize={20} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={st.name} numberOfLines={2}>{item.name}</Text>
-              <Text style={st.price}>{money(item.price * qty)}</Text>
+              {item.available === false
+                ? <Text style={[st.price, { color: C.danger }]}>Дууссан — сагснаас хасна уу</Text>
+                : <Text style={st.price}>{money(item.price * qty)}</Text>}
             </View>
             <Stepper qty={qty} onChange={(q) => setQty(item.id, q)} />
           </View>

@@ -1,5 +1,6 @@
 // Вэб апп (утсанд суулгасан PWA)-ын push мэдэгдэл: push.js-тэй ижил функцууд, Web Push ашиглана.
 // iPhone дээр зөвхөн "Нүүр дэлгэцэнд нэмсэн" апп-д ажиллана (iOS 16.4+).
+import { useEffect } from 'react';
 import { DB } from './db';
 
 const ok = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -59,6 +60,8 @@ export async function pushPermission() {
   if (!ok()) return 'unsupported';
   const p = Notification.permission;
   if (p === 'denied') return 'denied';
+  // Сервер тал тохируулагдаагүй бол "Асаах" санал болгохгүй (дарахад юу ч болохгүй байхаас сэргийлнэ)
+  if (!(await DB.webPushKey().catch(() => null))) return 'unsupported';
   if (p === 'default') return 'undetermined';
   try {
     const reg = await registration();
@@ -66,8 +69,20 @@ export async function pushPermission() {
   } catch { return 'granted'; }
 }
 
-// Вэб дээр мэдэгдэл дарахад service worker өөрөө захиалгын хуудсыг нээнэ
-export function useOpenFromNotification() {}
+// Апп нээлттэй үед мэдэгдэл дээр дарвал дахин ачаалахгүйгээр захиалгыг нээнэ (хаалттай бол service worker нээнэ)
+export function useOpenFromNotification(open) {
+  useEffect(() => {
+    if (!ok()) return;
+    const h = (e) => {
+      const m = e.data && e.data.type === 'open' && /order\/(\d+)\?t=([^&]+)/.exec(e.data.url || '');
+      if (!m) return;
+      if (e.ports && e.ports[0]) e.ports[0].postMessage('ok');
+      open(m[1], decodeURIComponent(m[2]));
+    };
+    navigator.serviceWorker.addEventListener('message', h);
+    return () => navigator.serviceWorker.removeEventListener('message', h);
+  }, []);
+}
 
 // Апп нээлттэй үед мэдэгдэл ирвэл (service worker-оос) дэлгэцийг шинэчилнэ
 export function onPush(cb) {

@@ -14,6 +14,7 @@ export default function Item() {
   const { id } = useLocalSearchParams();
   const { menu, add } = useStore();
   const insets = useSafeAreaInsets();
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const item = menu.find((m) => m.id === Number(id));
   const [qty, setQty] = useState(1);
 
@@ -28,7 +29,7 @@ export default function Item() {
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} bounces={false}>
         <View>
           <FoodImg source={dishImg(item)} style={{ width: '100%', aspectRatio: 4 / 3 }} iconSize={56} />
-          <Pressable onPress={() => router.back()} style={({ pressed }) => [st.close, Platform.OS === 'android' && { top: insets.top + 12 }, pressed && st.closePressed]} accessibilityLabel="Хаах" hitSlop={8}>
+          <Pressable onPress={leave} style={({ pressed }) => [st.close, Platform.OS === 'android' && { top: insets.top + 12 }, pressed && st.closePressed]} accessibilityLabel="Хаах" hitSlop={8}>
             <Ionicons name="close" size={22} color={C.text} />
           </Pressable>
         </View>
@@ -49,7 +50,7 @@ export default function Item() {
       {!off && (
         <View style={[st.foot, { paddingBottom: insets.bottom + 12 }]}>
           <Stepper qty={qty} onChange={(q) => setQty(Math.max(1, q))} big min={1} />
-          <Btn title="Нэмэх" right={money(item.price * qty)} style={{ flex: 1 }} onPress={() => { add(item.id, qty); router.back(); }} />
+          <Btn title="Нэмэх" right={money(item.price * qty)} style={{ flex: 1 }} onPress={() => { add(item.id, qty); leave(); }} />
         </View>
       )}
     </View>

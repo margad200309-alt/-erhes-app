@@ -45,7 +45,11 @@ self.addEventListener('notificationclick',e=>{
   const u=new URL((e.notification.data&&e.notification.data.url)||'',self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(ws=>{
     const w=ws.find(x=>x.url.startsWith(self.registration.scope));
-    if(w)return w.focus().then(x=>(x||w).navigate?(x||w).navigate(u):null).catch(()=>self.clients.openWindow(u));
+    // Апп нээлттэй бол дотор нь нээлгэнэ; 1.5 секундэд хариугүй бол хуудсыг шууд нээнэ
+    if(w)return w.focus().then(()=>new Promise((ok,no)=>{
+      const c=new MessageChannel();c.port1.onmessage=ok;setTimeout(no,1500);
+      w.postMessage({type:'open',url:(e.notification.data&&e.notification.data.url)||''},[c.port2]);
+    })).catch(()=>w.navigate(u)).catch(()=>self.clients.openWindow(u));
     return self.clients.openWindow(u);
   }));
 });
@@ -67,5 +71,9 @@ let html = fs.readFileSync(idx, 'utf8');
 if (!html.includes('rel="manifest"')) html = html.replace('</head>', head + '</head>');
 // iPhone-ий доод зураас (home indicator)-ыг апп тооцож, таб цэс бүтэн харагдана
 html = html.replace(/<meta name="viewport" content="([^"]*)"/, (m, c) => c.includes('viewport-fit') ? m : `<meta name="viewport" content="${c}, viewport-fit=cover"`);
+html = html.replace('<html lang="en">', '<html lang="mn">'); // хөтөч "орчуулах уу?" гэж асуухгүй
+// Код ачаалагдах хооронд хоосон цагаан биш, эхлэх бичлэгийн эхний кадр (лого) харагдана. React эхлэхэд өөрөө арилна.
+fs.copyFileSync('assets/intro/poster.jpg', path.join(out, 'boot.jpg'));
+html = html.replace('<div id="root"></div>', `<div id="root"><div style="position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center"><img src="${base}boot.jpg" alt="Эрхэс" style="width:min(78vw,50vh,420px);height:min(78vw,50vh,420px)"/></div></div>`);
 fs.writeFileSync(idx, html);
 console.log('PWA ready, base =', base);

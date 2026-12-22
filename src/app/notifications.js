@@ -2,7 +2,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Btn, Empty } from '../components/ui';
 import { DB } from '../lib/db';
 import { ago, buildFeed, getSeen, markSeen } from '../lib/notify';
@@ -42,14 +42,16 @@ export default function Notifications() {
     setPerm(await pushPermission());
   };
 
+  // Хөтөч апп-аас утасны тохиргоог нээж чаддаггүй тул заавар харуулна
+  const blocked = perm === 'denied' && Platform.OS === 'web';
   const banner = perm === 'denied' || perm === 'undetermined' ? (
     <View style={st.banner}>
       <Ionicons name="notifications-off-outline" size={22} color={C.brand} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={st.bTitle}>Мэдэгдэл унтраалттай байна</Text>
-        <Text style={st.bText}>Захиалга замд гарах, бэлэн болох үед утсандаа мэдэгдэл авахын тулд асаана уу.</Text>
+        <Text style={st.bText}>{blocked ? 'Утасны Тохиргоо → Мэдэгдэл хэсгээс Эрхэс апп-ыг зөвшөөрнө үү.' : 'Захиалга замд гарах, бэлэн болох үед утсандаа мэдэгдэл авахын тулд асаана уу.'}</Text>
       </View>
-      <Pressable onPress={enable} style={({ pressed }) => [st.bBtn, pressed && { backgroundColor: C.brandDark }]} accessibilityRole="button"><Text style={st.bBtnTx}>{perm === 'denied' ? 'Тохиргоо' : 'Асаах'}</Text></Pressable>
+      {!blocked && <Pressable onPress={enable} style={({ pressed }) => [st.bBtn, pressed && { backgroundColor: C.brandDark }]} accessibilityRole="button"><Text style={st.bBtnTx}>{perm === 'denied' ? 'Тохиргоо' : 'Асаах'}</Text></Pressable>}
     </View>
   ) : null;
 

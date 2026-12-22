@@ -7,6 +7,9 @@ import { useOpenFromNotification } from '../lib/push';
 import { StoreProvider } from '../lib/store';
 import { C } from '../lib/theme';
 
+// Мэдэгдэл, шууд холбоосоор нээгдсэн ч ард нь нүүр хуудас байж, буцах товч гарна
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const [intro, setIntro] = useState(true); // эхлэх дэлгэц (лого бичлэг)
   // Мэдэгдэл дээр дарахад тухайн захиалгын явцыг нээнэ

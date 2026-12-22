@@ -12,7 +12,7 @@ import { useStore } from '../lib/store';
 import { C, R, SH } from '../lib/theme';
 
 export default function Checkout() {
-  const { settings: S, lines, subtotal, spot, clear } = useStore();
+  const { settings: S, lines, subtotal, spot, setSpot, clear, reload } = useStore();
   const insets = useSafeAreaInsets();
   const open = isOpen(S);
   const times = useMemo(() => slots(S), [S]);
@@ -35,6 +35,7 @@ export default function Checkout() {
     DB.profile().then((p) => {
       if (p.phone) setPhone(p.phone);
       if (p.address) setAddress(p.address);
+      if (p.spot && !spot) setSpot(p.spot); // өмнө хүргүүлсэн цэг (дарж өөрчилж болно)
     });
   }, []);
 
@@ -84,12 +85,14 @@ export default function Checkout() {
       const res = await DB.place(o);
       // Мэдэгдэл авах зөвшөөрөл асууж, token-ийг захиалгад холбоно (хүлээхгүй)
       getPushToken().then((pt) => DB.savePush(res.id, res.token, pt)).catch(() => {});
-      await DB.saveProfile({ phone, address: address.trim() });
+      const old = await DB.profile();
+      await DB.saveProfile({ phone, address: address.trim() || old.address, spot: type === 'delivery' ? spot : old.spot });
       clear();
       // Захиалгын дэлгэцийг энэ дэлгэцийн оронд нээнэ (буцахад сагс руу очно)
       router.replace({ pathname: '/order/[id]', params: { id: String(res.id), t: res.token } });
     } catch (e) {
       fail('Захиалга илгээгдсэнгүй', errText(e));
+      if (String(e?.message).includes('sold_out')) reload(); // сагсанд аль хоол дууссаныг харуулна
     } finally {
       setSending(false);
     }
@@ -119,7 +122,7 @@ export default function Checkout() {
               </View>
               <Ionicons name="chevron-forward" size={18} color={C.muted} />
             </Pressable>
-            <Field label="Дэлгэрэнгүй хаяг" value={address} onChangeText={setAddress} placeholder="Байр, орц, давхар, тоот" maxLength={200} />
+            <Field label="Дэлгэрэнгүй хаяг" value={address} onChangeText={setAddress} placeholder="Байр, орц, давхар, тоот" maxLength={200} autoComplete="street-address" />
           </Section>
         )}
 
@@ -141,7 +144,7 @@ export default function Checkout() {
         </Section>
 
         <Section title="Холбоо барих">
-          <Field label="Утасны дугаар" value={phone} onChangeText={(v) => setPhone(v.replace(/\D/g, ''))} placeholder="8 оронтой дугаар" keyboardType="number-pad" maxLength={8} />
+          <Field label="Утасны дугаар" value={phone} onChangeText={(v) => setPhone(v.replace(/\D/g, ''))} placeholder="8 оронтой дугаар" keyboardType="number-pad" autoComplete="tel" maxLength={8} />
           <Field label="Тэмдэглэл (заавал биш)" value={note} onChangeText={setNote} placeholder="Жишээ нь: ногоогүй, халуун ногоо бага" maxLength={300} multiline />
         </Section>
 

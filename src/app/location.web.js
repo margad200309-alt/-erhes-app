@@ -57,6 +57,7 @@ const shopIcon = (L, name) => L.divIcon({ className: '', iconSize: [120, 48], ic
 export default function PickLocationWeb() {
   const { settings: S, spot, setSpot } = useStore();
   const insets = useSafeAreaInsets();
+  const leave = () => (router.canGoBack() ? router.back() : router.replace('/checkout'));
   const box = useRef(null);
   const map = useRef(null);
   const tiles = useRef(null);
@@ -134,7 +135,7 @@ export default function PickLocationWeb() {
 
   const confirm = () => {
     setSpot({ lat: pt[0], lng: pt[1], label });
-    router.back();
+    leave();
   };
 
   const L = LAYERS[layer];
@@ -154,7 +155,7 @@ export default function PickLocationWeb() {
       {/* Дээд хэсэг: буцах + хайлт */}
       <View style={[st.topWrap, { top }]}>
         <View style={st.search}>
-          <Pressable onPress={() => (focused ? (Keyboard.dismiss(), setQ('')) : router.back())} hitSlop={10} accessibilityLabel="Буцах">
+          <Pressable onPress={() => (focused ? (Keyboard.dismiss(), setQ('')) : leave())} hitSlop={10} accessibilityLabel="Буцах">
             <Ionicons name="arrow-back" size={22} color={C.text} />
           </Pressable>
           <TextInput

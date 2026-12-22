@@ -1,5 +1,6 @@
 // Аппын нийтлэг төлөв: тохиргоо, цэс, сагс, хүргэх хаяг
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MENU } from '../data/menu';
 import { CONFIG } from './config';
@@ -30,6 +31,12 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     reload();
     AsyncStorage.getItem(CART_KEY).then((v) => v && setCart(JSON.parse(v))).catch(() => {});
+  }, [reload]);
+
+  // Апп руу буцаж ирэхэд цэс, үнийг шинэчилнэ (суулгасан апп удаан нээлттэй үлддэг)
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') reload(); });
+    return () => sub.remove();
   }, [reload]);
 
   useEffect(() => {

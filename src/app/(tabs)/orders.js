@@ -1,11 +1,12 @@
 // Энэ утаснаас өгсөн захиалгууд
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Btn, Empty } from '../../components/ui';
 import { money, STATUS_TEXT, whenText } from '../../lib/core';
 import { DB } from '../../lib/db';
+import { onPush } from '../../lib/push';
 import { C, R, SH } from '../../lib/theme';
 
 const COLORS = { done: C.ok, cancelled: C.danger };
@@ -16,6 +17,13 @@ export default function Orders() {
   const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(() => DB.myOrders().then(setList).catch(() => setList([])), []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  // Мэдэгдэл ирэх, апп руу буцаж ирэхэд төлөвүүдийг шинэчилнэ
+  useEffect(() => onPush(() => load()), [load]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') load(); });
+    return () => sub.remove();
+  }, [load]);
 
   if (list === null) return <View style={S.loading}><ActivityIndicator color={C.brand} /></View>;
   if (list && !list.length) {
