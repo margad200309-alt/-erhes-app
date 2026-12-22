@@ -547,3 +547,10 @@ main{flex:1 0 auto}
 /* Нэр, дугаар урт байвал зөвхөн бүртгэлийн товч агшина, бусад товч шахагдахгүй */
 .navR{min-width:0}.navR>*{flex:none}.navR>.navAcc{flex:0 1 auto;min-width:0}.navAcc span{min-width:0}
 @media(max-width:379px){.navAcc{padding-inline:10px}.navAcc svg{display:none}.navAcc span{max-width:84px}}
+
+/* Дансны мэдээлэл */
+.bank{margin:0 0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.bkRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}.bkRow+.bkRow{border-top:1px solid var(--line)}
+.bkRow span{min-width:0}.bkRow small{display:block;color:var(--muted);font-size:13px}
+.bkRow b{display:block;color:var(--ink);font:600 16px/1.4 var(--f-body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all}
+.bkRow .btn{flex:none}

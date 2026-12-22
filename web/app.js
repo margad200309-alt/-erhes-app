@@ -236,7 +236,16 @@ function renderPay(){
   $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(p.label)}</b><small>${esc(PAY_SUB[p.id]||'')}</small></span></span></label>`).join('');
   F.querySelectorAll('[name=payment]').forEach(r=>r.onchange=payNote);payNote();paint();
 }
-function payNote(){$('#payNote').textContent=val('payment')==='transfer'?(S.BANK?`Дансны мэдээлэл: ${S.BANK}. Гүйлгээний утгад захиалгын дугаараа бичнэ үү.`:'Дансны мэдээллийг ресторан захиалга баталгаажуулахдаа утсаар өгнө.'):val('payment')==='cash'?'Хоолоо хүлээн авахдаа бэлнээр төлнө.':''}
+// Данс: IBAN-тай нь болон дангаар нь тусад нь хуулна. d байвал (захиалга өгсний дараа) дүн, гүйлгээний утга нэмэгдэнэ
+function bankBox(d){const b=S.BANK,row=(l,show,copy)=>`<div class="bkRow"><span><small>${l}</small><b>${esc(show)}</b></span>${copy?`<button type="button" class="btn secondary sm" data-copy="${esc(copy)}" aria-label="${l} хуулах">${ic('copy')}Хуулах</button>`:''}</div>`;
+  return`<div class="bank">${row('IBAN-тай данс',`${b.IBAN} ${b.ACCOUNT}`,b.IBAN+b.ACCOUNT)}${row('Дансны дугаар',b.ACCOUNT,b.ACCOUNT)}${row(b.NAME+' · Данс эзэмшигч',b.HOLDER)}${d?row('Шилжүүлэх дүн',money(d.total),String(Number(d.total)))+row('Гүйлгээний утга',String(Number(d.id)),String(Number(d.id))):''}</div>`}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){
+  const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok)return toast('Хуулж чадсангүй. Дугаарыг дарж сонгоно уу.')}
+  toast('Хууллаа: '+t,'ok')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyText(b.dataset.copy)});
+function payNote(){const n=$('#payNote'),p=val('payment');
+  if(p==='transfer'&&S.BANK){n.innerHTML=bankBox()+'<span>Захиалга илгээсний дараа гарах захиалгын дугаарыг гүйлгээний утгад бичнэ үү.</span>';return paint()}
+  n.textContent=p==='transfer'?'Дансны мэдээллийг ресторан захиалга баталгаажуулахдаа утсаар өгнө.':p==='cash'?'Хоолоо хүлээн авахдаа бэлнээр төлнө.':''}
 
 F.querySelectorAll('[name=type]').forEach(r=>r.onchange=syncType);
 F.querySelectorAll('[name=when]').forEach(r=>r.onchange=syncWhen);
@@ -349,6 +358,7 @@ function renderTrack(d){
     ${cancel?'':`<div class="segBar">${all.map((x,i)=>`<i class="${i<cur||done?'done':i===cur?'now':''}"></i>`).join('')}</div>
     <div class="segLbl">${all.map((x,i)=>`<span class="${i<=cur?'on':''}">${x[1]}</span>`).join('')}</div>`}
     ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} Хугацаа нь ойролцоо тооцоо.</p>`:''}</div>
+  ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">Шилжүүлгийн мэдээлэл</div>${bankBox(d)}</div>`:''}
   ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||'Х').trim()[0])}</span><div><b>${esc(d.courier_name||'Хүргэгч')}</b><small>Таны хүргэгч</small></div>
     ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="Хүргэгч рүү залгах">${ic('phone')}</a>`:''}</div>`:''}
   ${cancel?'':`<div class="tBlock"><div class="bTitle">Захиалгын явц</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?'одоо':''}</time></li>`).join('')}</ul></div>`}
