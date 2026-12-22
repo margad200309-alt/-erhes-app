@@ -1,6 +1,8 @@
 // Өгөгдлийн давхарга: Supabase, эсвэл ДЕМО үед тухайн browser-ийн localStorage
 const DEMO=!CONFIG.SUPABASE_URL;
-const sb=DEMO?null:supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+const sb=DEMO?null:supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,
+  // Захиалагч, админ хоёрын нэвтрэлт нэг browser дээр холилдохгүй
+  document.getElementById('loginForm')?{}:{auth:{storageKey:'erkhes-customer',flowType:'pkce'}});
 const OK='erkhes_orders2',MK='erkhes_menu2',RK='erkhes_rooms3',LK='erkhes_loyalty2';
 // Демо горим: 27 өрөө (101–109, 201–209, 301–309)
 const DEMO_ROOMS=Array.from({length:27},(_,i)=>({id:i+1,number:String(i+1),type:'Стандарт',status:'free',guest_phone:null,guest_name:null,checked_in_at:null,sort:i+1}));
@@ -76,6 +78,23 @@ const DB={
     if(DEMO){const a=ls.get(OK,[]),o=a.find(x=>x.id===id);if(patch.status&&patch.status!==o.status)o.status_times={...(o.status_times||{}),[patch.status]:new Date().toISOString()};Object.assign(o,patch);ls.set(OK,a);return}
     const{error}=await sb.from('orders').update(patch).eq('id',id);if(error)throw error;
   },
+
+  /* ---------- Захиалагчийн нэвтрэлт (заавал биш, Google) ---------- */
+  // Supabase дээр 010_newtreh.sql + Google + бүртгэл гурвуулаа бэлэн үед л товч гарна
+  async loginReady(){
+    if(DEMO)return false;
+    try{const r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:CONFIG.SUPABASE_ANON_KEY}}),s=await r.json();
+      if(!r.ok||s.disable_signup||!(s.external&&s.external.google))return false;
+      const{error}=await sb.rpc('my_orders');return!error}catch(e){return false}
+  },
+  async user(){if(DEMO)return null;try{const{data}=await sb.auth.getSession();return data.session?data.session.user:null}catch(e){return null}},
+  async login(){const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error},
+  async logout(){await sb.auth.signOut({scope:'local'})},
+  async profile(){const{data,error}=await sb.from('customers').select('name,phone,address,lat,lng').maybeSingle();if(error)throw error;return data},
+  async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},
+  async myOrders(){const{data,error}=await sb.rpc('my_orders');if(error)throw error;return data||[]},
+  // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
+  async isStaff(){const{data,error}=await sb.rpc('is_staff');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 
   /* ---------- Зочид буудал ---------- */
   async rooms(){

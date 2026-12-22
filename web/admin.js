@@ -415,8 +415,12 @@ function start(){
 }
 $('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
 if(DEMO)start();else{
-  sb.auth.getSession().then(({data})=>{if(data.session)start();else{$('#login').hidden=false;paint()}});
+  const enter=async()=>{ // зөвхөн ажилтан орно; шалгаж чадаагүй (сүлжээ) бол орно — эрхийг сервер өөрөө хамгаална
+    let ok=true;try{ok=await DB.isStaff()}catch(e){}
+    if(ok)return start();
+    try{await sb.auth.signOut()}catch(e){}$('#login').hidden=false;paint();toast('Энэ хаяг админы эрхгүй байна')};
+  sb.auth.getSession().then(({data})=>{if(data.session)enter();else{$('#login').hidden=false;paint()}});
   $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-    const{error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});error?toast('Нэвтрэлт амжилтгүй'):start()};
+    const{error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});error?toast('Нэвтрэлт амжилтгүй'):enter()};
 }
 }

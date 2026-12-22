@@ -10,6 +10,7 @@ const cartList=()=>[...cart].map(([id,qty])=>({m:item(id),qty})).filter(x=>x.m);
 const subtotal=()=>cartList().reduce((s,x)=>s+x.m.price*x.qty,0);
 const count=()=>cartList().reduce((s,x)=>s+x.qty,0);
 const mine=()=>ls.get('erkhes_my',[]);
+let user=null,prof=null,loginOn=false;
 const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')}</span>${dishSrc(m)?`<img loading="lazy" alt="" src="${esc(dishSrc(m))}" onerror="this.remove()">`:''}</span>`;
 const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
 
@@ -19,8 +20,15 @@ function view(v){
   $('.foot').hidden=v==='track';
   if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':'home')));
-  updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});
+  updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});holdBack();
 }
+// Утасны "буцах" товч: эхлээд нээлттэй цонхыг хааж, дараа нь нүүр рүү буцна (сайтаас шууд гарахгүй)
+let guard=false;
+const openOv=()=>['#sheet','#cartDrawer'].find(x=>!$(x).hidden);
+function holdBack(){if(!guard&&(openOv()||current()!=='menu')){history.pushState({hold:1},'');guard=true}}
+addEventListener('popstate',()=>{guard=false;const o=openOv();
+  if(o)closeOverlay(o);else if(current()==='track'&&mine().length>1)renderOrders();else if(current()!=='menu')view('menu');
+  holdBack()});
 const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':'orders';
 
 /* ---------- Нээлттэй цаг ---------- */
@@ -99,7 +107,8 @@ function addToCart(m,n,src){
   const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
   toast(`${m.name} сагсанд нэмэгдлээ`,'ok');
 }
-function syncQty(){document.querySelectorAll('[data-q]').forEach(q=>{const n=cart.get(+q.dataset.q)||0;q.hidden=!n;q.textContent=n});updateCart()}
+const saveCart=()=>ls.set('erkhes_cart',{at:Date.now(),c:[...cart]});
+function syncQty(){saveCart();document.querySelectorAll('[data-q]').forEach(q=>{const n=cart.get(+q.dataset.q)||0;q.hidden=!n;q.textContent=n});updateCart()}
 function updateCart(){
   const n=count(),v=current();
   $('#cartCount').textContent=n;$('#bnCount').textContent=n;$('#bnCount').hidden=!n;
@@ -131,8 +140,8 @@ function openItem(m){
     else cart.delete(m.id);syncQty();closeOverlay('#sheet')};
   draw();openOverlay('#sheet');
 }
-function openOverlay(sel){lastFocus=document.activeElement;$(sel).hidden=false;document.body.style.overflow='hidden';
-  const f=$(sel).querySelector('#addBtn,#toCheckout,[data-close],#closeCart');f&&f.focus({preventScroll:true})}
+function openOverlay(sel){lastFocus=document.activeElement;$(sel).hidden=false;holdBack();document.body.style.overflow='hidden';
+  const f=$(sel).querySelector('#addBtn,#toCheckout,#gIn,[data-close],#closeCart');f&&f.focus({preventScroll:true})}
 function closeOverlay(sel){$(sel).hidden=true;if($('#sheet').hidden&&$('#cartDrawer').hidden)document.body.style.overflow='';lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]'))closeOverlay('#sheet')});
 $('#cartDrawer').addEventListener('click',e=>{if(e.target.id==='cartDrawer')closeOverlay('#cartDrawer')});
@@ -155,7 +164,7 @@ function renderDrawer(){
 }
 const openCart=()=>{renderDrawer();openOverlay('#cartDrawer')};
 $('#cartBtn').onclick=openCart;$('#cartbar').onclick=openCart;
-$('#toCheckout').onclick=()=>{if(!count())return;closeOverlay('#cartDrawer');view('checkout');renderSummary();syncType();fillSlots()};
+$('#toCheckout').onclick=()=>{if(!count())return;closeOverlay('#cartDrawer');view('checkout');renderSummary();fillMe();syncType();fillSlots()};
 $('#editCart').onclick=openCart;
 
 /* ---------- Checkout ---------- */
@@ -198,7 +207,7 @@ function setPos(ll){
 }
 function syncType(){
   const pickup=val('type')==='pickup';$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;
-  if(!pickup)initMap();totals();
+  if(!pickup){initMap();if(!pos&&prof&&prof.lat!=null)setPos(L.latLng(prof.lat,prof.lng))}totals();
 }
 function renderPay(){
   $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(p.label)}</b><small>${esc(PAY_SUB[p.id]||'')}</small></span></span></label>`).join('');
@@ -248,8 +257,8 @@ F.onsubmit=async e=>{
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
   try{
     const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};
-    ls.set('erkhes_my',[...mine(),ref].slice(-10));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
-    track(ref);
+    ls.set('erkhes_my',[...mine(),user?{...ref,u:1}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
+    rememberMe(o);track(ref);
   }catch(err){toast(errText(err));if(String(err.message).includes('sold_out'))load()}
   finally{btn.disabled=false;btn.classList.remove('loading')}
 };
@@ -267,7 +276,7 @@ async function track(ref){
   $('#trackView').innerHTML=`<div class="tLayout"><div class="tMap"><div id="tmap"></div>
       <div class="tFloat"><button type="button" class="fab" id="tBack" aria-label="Буцах">${ic('arrow-left')}</button><span class="oChip" id="oChip">Захиалга #${Number(ref.id)}</span><button type="button" class="fab" id="tFit" aria-label="Газрын зургийг төвлөрүүлэх">${ic('locate-fixed')}</button></div></div>
     <div class="tSheet" id="tSheet"><div class="tBlock"><div class="sk" style="height:18px;width:40%"></div><div class="sk" style="height:30px;width:70%;margin-top:10px"></div><div class="sk" style="height:6px;margin-top:20px"></div></div><div class="tBlock"><div class="sk" style="height:120px"></div></div></div></div>`;
-  paint();$('#tBack').onclick=()=>view(mine().length>1?'orders':'menu');
+  paint();$('#tBack').onclick=()=>mine().length>1?renderOrders():view('menu');
   let first=true,shown=false;
   // Ачаалж чадахгүй бол хоосон skeleton-оор үлдээхгүй: шалтгаан ба "Дахин оролдох" товч харуулна
   const fail=e=>{console.warn('track failed:',e);if(shown)return; // өмнө нь харагдсан бол түр алдаанд хуудсыг солихгүй
@@ -353,6 +362,65 @@ async function renderOrders(){
       <div><b>#${Number(d.id)} · ${esc(stepLabel(d))}</b><small>${esc(whenText(d.created_at))} · ${d.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(d.total)}</small></div>${ic('chevron-right')}</button>`}).join('')||'<p class="muted">Захиалга олдсонгүй.</p>';
   const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
 }
+/* ---------- Нэвтрэлт (заавал биш) ---------- */
+const G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.700-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>`;
+const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'Бүртгэл';
+function paintAcc(){
+  const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;if(!loginOn)return;
+  b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(myName().split(' ')[0]):'Нэвтрэх'}</span>`;b.setAttribute('aria-label',user?'Миний бүртгэл':'Нэвтрэх');paint();
+}
+async function signIn(b){
+  // Facebook, Instagram доторх browser-ийг Google нэвтрүүлдэггүй
+  if(/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent))return toast('Facebook дотроос нэвтрэх боломжгүй. Сайтыг Chrome эсвэл Safari дээр нээнэ үү.');
+  if(b){b.disabled=true;b.classList.add('loading')}
+  try{ls.set('erkhes_back',F.hidden?'':'checkout');await DB.login()}catch(e){toast('Нэвтэрч чадсангүй. Дахин оролдоно уу.');if(b){b.disabled=false;b.classList.remove('loading')}}
+}
+function openAcc(){
+  const p=prof||{},sh=$('#sheetIn');
+  sh.innerHTML=`<div class="dHead"><h2>${user?'Миний бүртгэл':'Нэвтрэх'}</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
+    <p class="muted">${esc(user.email||'')}</p>
+    <form id="accForm" novalidate><label class="field"><span>Нэр</span><input name="name" maxlength="80" autocomplete="name" value="${esc(p.name||(prof?'':myName()))}"></label>
+      <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" value="${esc(p.phone||'')}"></label>
+      <label class="field"><span>Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот">${esc(p.address||'')}</textarea></label>
+      <button class="btn primary lg block">Хадгалах</button></form>
+    <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}Миний захиалгууд</button>
+    <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}Гарах</button>`:`
+    <ul class="accWhy"><li>${ic('circle-check')}Утас, хаяг тань автоматаар бөглөгдөнө</li><li>${ic('circle-check')}Захиалгууд тань аль ч төхөөрөмжөөс харагдана</li></ul>
+    <button type="button" class="btn secondary lg block gBtn" id="gIn">${G}Google-ээр нэвтрэх</button>
+    <p class="hint">Нэвтрэхгүйгээр ч захиалга өгч болно.</p>`)+'</div>';
+  paint();openOverlay('#sheet');
+  if(!user){$('#gIn').onclick=e=>signIn(e.currentTarget);return}
+  $('#accForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),b=e.target.querySelector('button');
+    if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+    b.disabled=true;const ad=f.address.value.trim(),moved=ad!==(p.address||'');
+    // Хаягаа гараар өөрчилбөл хуучин газрын зургийн цэгийг хаяна (буруу газар хүргэхээс сэргийлнэ)
+    const n={name:f.name.value.trim()||null,phone:ph||null,address:ad||null,lat:moved?null:p.lat??null,lng:moved?null:p.lng??null};
+    try{await DB.saveProfile(user.id,n);prof=n;paintAcc();closeOverlay('#sheet');toast('Хадгаллаа','ok')}catch(err){b.disabled=false;toast('Хадгалж чадсангүй. Дахин оролдоно уу.')}};
+  $('#accOrders').onclick=()=>{closeOverlay('#sheet');renderOrders()};
+  $('#accOut').onclick=async()=>{await DB.logout().catch(()=>{});
+    // Нийтийн төхөөрөмж дээр бүртгэлийн мэдээлэл үлдээхгүй
+    ls.set('erkhes_my',mine().filter(x=>!x.u));ls.set('erkhes_addr','');location.reload()};
+}
+function fillMe(){if(!prof)return;const e=F.elements;if(!e.phone.value&&prof.phone)e.phone.value=prof.phone;if(!e.address.value&&prof.address)e.address.value=prof.address}
+// Захиалга өгсний дараа утас, хаягийг дараагийн удаад санана
+function rememberMe(o){if(!user)return;const d=o.type==='delivery',old=prof||{};
+  const n={name:old.name||null,phone:o.phone,address:d?o.address:old.address||null,lat:d?o.lat:old.lat??null,lng:d?o.lng:old.lng??null};
+  if(!n.name&&myName()!=='Бүртгэл')n.name=myName().slice(0,80);
+  prof=n;DB.saveProfile(user.id,n).catch(e=>console.warn('profile:',e))}
+async function initLogin(){
+  loginOn=await DB.loginReady();user=loginOn?await DB.user():null;
+  if(user){
+    const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>[])]);prof=p;
+    const m=new Map(mine().map(x=>[x.id,x]));o.forEach(x=>m.set(Number(x.id),{id:Number(x.id),token:String(x.token),u:1}));
+    ls.set('erkhes_my',[...m.values()].sort((a,b)=>a.id-b.id).slice(-15));
+    if(p&&p.address)$('#addrTx').textContent=p.address;refreshLive();
+  }
+  if(/[?&](code|error)=/.test(location.search)){if(/[?&]error=/.test(location.search))toast('Нэвтрэлт цуцлагдлаа.');history.replaceState(null,'',location.pathname)}
+  if(ls.get('erkhes_back','')&&user&&count()&&current()==='menu')$('#toCheckout').onclick();else if(!F.hidden)fillMe();
+  ls.set('erkhes_back','');paintAcc();
+}
+$('#accBtn').onclick=openAcc;$('#coLogin').onclick=openAcc;
+
 /* Доод навигаци */
 const goSearch=()=>{view('menu');setTimeout(()=>{$('#menuTop').scrollIntoView({behavior:'smooth'});$('#q').focus({preventScroll:true})},50)};
 $('#bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
@@ -368,6 +436,8 @@ async function load(){
   renderMenu();if(!F.hidden)renderSummary();
 }
 (async()=>{
+  // Хуудас дахин ачаалагдахад сагс алга болохгүй (6 цаг)
+  const kept=ls.get('erkhes_cart',null);if(kept&&Date.now()-kept.at<216e5)for(const[id,q]of kept.c||[])cart.set(Number(id),Math.min(50,Number(q)||1));
   $('#demo').hidden=!DEMO;
   try{S=await DB.settings()}catch(e){}
   const hrs=`${S.OPEN}–${S.CLOSE}`;
@@ -383,6 +453,6 @@ async function load(){
   const sa=ls.get('erkhes_addr','');if(sa)$('#addrTx').textContent=sa;$('#ahCall').href='tel:'+S.PHONE;
   $('#promoSub').textContent=`Хүргэлт ${money(S.ZONES[0].fee)}-аас · Очиж авбал үнэгүй`;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
-  await load();refreshLive();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+  await load();refreshLive();initLogin();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
 })();
 }

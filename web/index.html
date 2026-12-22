@@ -15,6 +15,7 @@
   <div class="navR">
     <span class="status" id="openBadge"></span>
     <button class="btn ghost navTrack" id="trackBtn" hidden><i data-lucide="package"></i><span>Миний захиалга</span></button>
+    <button class="btn ghost navAcc" id="accBtn" hidden></button>
     <button class="btn dark cartBtn" id="cartBtn" aria-label="Сагс"><i data-lucide="shopping-bag"></i><span class="lbl">Сагс</span><span class="count" id="cartCount">0</span></button>
   </div>
 </div></header>
@@ -104,6 +105,7 @@
 
       <fieldset class="panel step">
         <legend><span class="num">3</span>Холбоо барих</legend>
+        <button type="button" class="accHint" id="coLogin" hidden><i data-lucide="user"></i><span>Нэвтэрвэл утас, хаяг тань автоматаар бөглөгдөнө</span><b>Нэвтрэх</b></button>
         <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel"></label>
         <label class="field"><span>Тэмдэглэл <small class="muted">(заавал биш)</small></span><textarea name="note" maxlength="300" rows="2" placeholder="Жишээ нь: ногоогүй, халуун ногоо бага"></textarea></label>
       </fieldset>

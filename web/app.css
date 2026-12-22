@@ -619,3 +619,15 @@ h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;lette
 /* Хянах зураг: давхаргын товч "төвлөрүүлэх" товчийг халхалдаг байсан */
 .tMap .leaflet-top.leaflet-right{top:58px}
 @media(max-width:719px){html{scroll-padding-top:160px}}
+
+/* Нэвтрэлт */
+.nav .navAcc{--bg:transparent;border-color:transparent;padding:0 10px}
+@media(max-width:639px){.nav .navAcc{--bg:rgb(255 255 255/.12);min-height:40px}}
+.navAcc span{max-width:110px;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.accBody{display:grid;gap:12px;padding-bottom:28px}.accBody .btn.primary{margin-top:var(--s4)}
+.accBody .field{margin-top:10px}
+.accWhy{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:10px}.accWhy li{display:flex;gap:10px;align-items:center}.accWhy svg{color:var(--ok)}
+.accBody .hint{text-align:center;margin:0}.gBtn{--bg:#fff}.gBtn.loading::after{border-color:var(--navy);border-right-color:transparent}
+.accHint{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;border-radius:4px;background:var(--brand-50);color:var(--ink-2);font:500 14px/1.4 var(--f-body);text-align:left;cursor:pointer}
+.accHint span{flex:1}.accHint b{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:639px){.overlay.center .sheetIn .dHead{position:sticky;top:0;z-index:3}}
