@@ -3,6 +3,7 @@ const LANG_EN={
   // Ерөнхий
   title:'Erkhes Restaurant — Delivery & Pickup',
   rest:'Erkhes Restaurant',
+  hero_h:'Erkhes Restaurant & Hotel',
   brand:'Erkhes',
   city:'Dalanzadgad',
   lang_label:'Choose language',

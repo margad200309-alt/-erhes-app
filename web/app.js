@@ -626,7 +626,7 @@ function setLang(l){
   if(l===LANG)return;const city=[LANG_MN.city,LANG_EN.city],A=$('#addrTx');
   LANG=l;ls.set('erkhes_lang',l);applyLang();paintInfo();if(city.includes(A.textContent))A.textContent=tx('city');
   if(MENU_NOW.length){const on=$('#tabs .on'),i=on&&on.dataset.i;renderMenu();if(i&&!$('#tabs .on'))markCat('cat'+i);if($('#q').value)$('#q').oninput()}
-  const pay=val('payment');renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
+  const pc=F.querySelector('[name=payment]:checked'),pay=pc&&pc.value;if(pc)renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
   refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');PL.hidden=true;
   if(!F.hidden&&count())renderSummary();
   if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('sat'),tx('plain')][i]);
