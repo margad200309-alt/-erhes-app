@@ -52,6 +52,7 @@ function card(o){
     <ul class="ocItems">${o.items.map(i=>`<li><b>${Number(i.qty)}×</b><span>${esc(i.name)}</span></li>`).join('')}</ul>
     ${noteOf(o)?`<div class="ocNote">${ic('info')}<span>${esc(noteOf(o))}</span></div>`:''}
     <div class="ocMeta">
+      ${o.customer_name?`<div>${ic('user')}<span><b>${esc(o.customer_name)}</b></span></div>`:''}
       <div>${ic('phone')}<span>${esc(o.phone)}</span></div>
       ${o.type==='delivery'?`<div>${ic('map-pin')}<span>${esc(o.address)}${o.distance_km!=null?` · ${Number(o.distance_km).toFixed(1)} км`:''}${o.lat!=null&&nearest(o.lat,o.lng)?` · ойр: ${esc(nearest(o.lat,o.lng).l[0])}`:''}</span></div>`:''}
       ${o.courier_name||o.courier_phone?`<div>${ic('bike')}<span>Хүргэгч: ${esc(o.courier_name||'')} ${esc(o.courier_phone||'')}</span></div>`:''}
@@ -98,7 +99,7 @@ function hFiltered(){
     if(st==='live'&&!live(o))return false;if(st==='unpaid'&&(o.payment_status==='paid'||o.status==='cancelled'))return false;
     if(st&&!['live','unpaid'].includes(st)&&o.status!==st)return false;
     if(!q)return true;
-    return String(o.id).includes(q)||String(o.phone||'').includes(q)||o.items.some(i=>String(i.name).toLowerCase().includes(q));
+    return String(o.id).includes(q)||String(o.phone||'').includes(q)||String(o.customer_name||'').toLowerCase().includes(q)||o.items.some(i=>String(i.name).toLowerCase().includes(q));
   });
 }
 function renderHistory(){
@@ -124,9 +125,9 @@ $('#hRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{hDays=+b.datas
 $('#hq').addEventListener('input',renderHistory);$('#hStatus').addEventListener('change',renderHistory);
 // Excel-д нээгдэх CSV (кирилл зөв харагдахын тулд BOM-тэй)
 $('#hCsv').onclick=()=>{const list=hFiltered();if(!list.length)return toast('Татах захиалга алга');
-  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const rows=[['Дугаар','Огноо','Цаг','Төрөл','Утас','Хаяг','Хоол','Хоолны дүн','Хүргэлт','Сав','Нийт','Төлбөр','Төлсөн эсэх','Төлөв','НӨАТ','Регистр']]
-    .concat(list.map(o=>{const p=ubParts(new Date(o.created_at));return[o.id,p.date,p.hm,typeName(o)+(dine(o)?` (${dineN(o)} хүн)`:''),o.phone,o.address||'',
+  const q=v=>`"${String(v??'').replace(/^(?=[=+\-@\t\r])/,"'").replace(/"/g,'""')}"`; // = + - @ -ээр эхэлсэн бичвэрийг Excel томьёо гэж уншихаас сэргийлнэ
+  const rows=[['Дугаар','Огноо','Цаг','Төрөл','Нэр','Утас','Хаяг','Хоол','Хоолны дүн','Хүргэлт','Сав','Нийт','Төлбөр','Төлсөн эсэх','Төлөв','НӨАТ','Регистр']]
+    .concat(list.map(o=>{const p=ubParts(new Date(o.created_at));return[o.id,p.date,p.hm,typeName(o)+(dine(o)?` (${dineN(o)} хүн)`:''),o.customer_name||'',o.phone,o.address||'',
       o.items.map(i=>`${i.qty}x ${i.name}`).join('; '),o.subtotal,o.delivery_fee,o.pack_fee||0,o.total,PAY[o.payment]||o.payment,o.payment_status==='paid'?'Тийм':'Үгүй',LABEL[o.status]||o.status,
       o.vat_type==='org'?'Байгууллага':'Хувь хүн',o.vat_reg||'']}));
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -222,7 +223,7 @@ function renderMap(){
   list.forEach(o=>{const nb=nearest(o.lat,o.lng);
     L.marker([o.lat,o.lng],{icon:L.divIcon({className:'',html:`<span class="oPin" style="background:${PIN[o.status]}">${Number(o.id)}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(aLayer)
      .bindTooltip(`<b>#${Number(o.id)}</b> ${esc(o.address||'Хаяггүй')}`,{permanent:true,direction:'right',offset:[16,0],className:'addrTip'})
-     .bindPopup(`<div class="pop"><b>#${Number(o.id)} · ${LABEL[o.status]}</b><p>${esc(o.address)}</p>${nb?`<p class="muted">Ойролцоо: ${esc(nb.l[0])}</p>`:''}<p>${o.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(o.total)} · ${esc(o.phone)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">Google Maps-ээр зам заах</a></div>`)});
+     .bindPopup(`<div class="pop"><b>#${Number(o.id)} · ${LABEL[o.status]}</b><p>${esc(o.address)}</p>${nb?`<p class="muted">Ойролцоо: ${esc(nb.l[0])}</p>`:''}<p>${o.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(o.total)} · ${o.customer_name?esc(o.customer_name)+' · ':''}${esc(o.phone)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">Google Maps-ээр зам заах</a></div>`)});
   $('#mapList').innerHTML=list.length?list.map((o,i)=>{const nb=nearest(o.lat,o.lng);return`<button type="button" class="mo" data-i="${i}"><span class="oPin" style="background:${PIN[o.status]}">${Number(o.id)}</span><div><b>${LABEL[o.status]} · ${o.distance_km!=null?Number(o.distance_km).toFixed(1)+' км':''}</b><small>${esc(o.address)}</small>${nb?`<small>Ойролцоо: ${esc(nb.l[0])}</small>`:''}${o.scheduled_for?`<small>Урьдчилсан: ${esc(whenText(o.scheduled_for))}</small>`:''}</div></button>`}).join('')
     :`<div class="empty" style="padding:24px 8px"><span class="ei">${ic('map')}</span><span>Хүргэх идэвхтэй захиалга алга</span></div>`;
   $('#mapList').querySelectorAll('.mo').forEach(b=>b.onclick=()=>{const o=list[+b.dataset.i];amap.setView([o.lat,o.lng],17);aLayer.eachLayer(m=>{const p=m.getLatLng();if(p.lat===o.lat&&p.lng===o.lng)m.openPopup()})});
