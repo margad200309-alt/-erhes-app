@@ -5,13 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { router, Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import MapView, { Circle, Marker, UrlTile } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn } from '../components/ui';
 import { findPlaces, km, money, nearest, zoneOf } from '../lib/core';
 import { useStore } from '../lib/store';
-import { C, R } from '../lib/theme';
+import { C, R, F } from '../lib/theme';
 
 // Газрын зургийн давхаргууд (түлхүүр шаардахгүй). Хиймэл дагуул дээр зам, газрын нэрийг давхарлана.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
@@ -251,33 +252,33 @@ const shadow = { shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shad
 
 const st = StyleSheet.create({
   topWrap: { position: 'absolute', left: 12, right: 12, gap: 6 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 28, paddingHorizontal: 16, height: 52, ...shadow },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 4, paddingHorizontal: 16, height: 52, ...shadow },
   input: { flex: 1, fontSize: 16, color: C.text, height: '100%' },
-  results: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', ...shadow },
+  results: { backgroundColor: '#fff', borderRadius: 4, overflow: 'hidden', ...shadow },
   res: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
-  resIc: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  resIc: { width: 32, height: 32, borderRadius: 4, backgroundColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   resName: { fontSize: 15, fontWeight: '600', color: C.text },
   resSub: { fontSize: 13, color: C.muted },
   side: { position: 'absolute', right: 12, alignItems: 'flex-end', gap: 8 },
   sideBottom: { position: 'absolute', right: 12, gap: 10 },
-  fab: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
-  layers: { backgroundColor: '#fff', borderRadius: 16, padding: 14, gap: 10, ...shadow },
+  fab: { width: 44, height: 44, borderRadius: 4, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
+  layers: { backgroundColor: '#fff', borderRadius: 4, padding: 14, gap: 10, ...shadow },
   layersTitle: { fontSize: 14, fontWeight: '700', color: C.text },
   layerOpt: { alignItems: 'center', gap: 6, width: 78 },
-  layerIc: { width: 56, height: 56, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.soft },
+  layerIc: { width: 56, height: 56, borderRadius: 4, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: C.soft },
   layerTx: { fontSize: 12, color: C.text, textAlign: 'center' },
   credit: { position: 'absolute', left: 8, fontSize: 10, color: C.text, backgroundColor: 'rgba(255,255,255,.75)', paddingHorizontal: 4, borderRadius: 3 },
   shopWrap: { alignItems: 'center' },
   shop: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.brand, borderWidth: 2.5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow },
   shopName: { marginTop: 2, fontSize: 12, fontWeight: '800', color: C.brand, textShadowColor: '#fff', textShadowRadius: 3, maxWidth: 120 },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 8, gap: 12,
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#fff', borderTopLeftRadius: 0, borderTopRightRadius: 0, paddingHorizontal: 18, paddingTop: 8, gap: 12,
     shadowColor: C.brandDark, shadowOpacity: 0.15, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 12 },
   grab: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: '#C9CED6', marginBottom: 2 },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  placeIc: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.dangerSoft, alignItems: 'center', justifyContent: 'center' },
-  place: { fontSize: 18, fontWeight: '700', color: C.text },
+  placeIc: { width: 42, height: 42, borderRadius: 4, backgroundColor: C.dangerSoft, alignItems: 'center', justifyContent: 'center' },
+  place: { fontFamily: F.head, fontSize: 22, lineHeight: 31, color: C.text },
   meta: { fontSize: 14, color: C.muted },
-  fee: { backgroundColor: C.okSoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+  fee: { backgroundColor: C.okSoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 4 },
   feeTx: { color: C.ok, fontWeight: '800', fontSize: 15 },
   zones: { flexDirection: 'row', gap: 6 },
   zone: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6, borderRadius: R.sm },

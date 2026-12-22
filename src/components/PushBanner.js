@@ -2,7 +2,8 @@
 // Дарахад зөвшөөрөл асууж, мэдэгдлийг энэ захиалгад холбоно (iPhone вэб апп-д товч дарах шаардлагатай).
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { DB } from '../lib/db';
 import { getPushToken, pushPermission } from '../lib/push';
 import { C, R } from '../lib/theme';
@@ -36,9 +37,9 @@ export function PushBanner({ id, token }) {
 }
 
 const st = StyleSheet.create({
-  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 22, backgroundColor: C.sand },
+  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, backgroundColor: C.card },
   title: { fontSize: 15, fontWeight: '700', color: C.text },
   text: { fontSize: 13, color: C.text, lineHeight: 18 },
-  btn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 999, justifyContent: 'center' },
+  btn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 4, justifyContent: 'center' },
   btnTx: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });

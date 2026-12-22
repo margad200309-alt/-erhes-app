@@ -1,7 +1,8 @@
 // Нэг ангиллын хоолнууд тусдаа цонхонд. Дээд талын товчнуудаар өөр ангилал руу шууд шилжинэ.
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../../../components/Text';
 import { CartBar } from '../../../../components/CartBar';
 import { DishRow } from '../../../../components/DishRow';
 import { Empty } from '../../../../components/ui';
@@ -58,7 +59,7 @@ export default function Category() {
 const st = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, backgroundColor: C.bg },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
-  chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
+  chip: { paddingHorizontal: 16, height: 44, borderRadius: 4, backgroundColor: C.soft, justifyContent: 'center' },
   chipOn: { backgroundColor: C.brandDark },
   chipPressed: { backgroundColor: C.line },
   chipTx: { fontSize: 14, fontWeight: '600', color: C.text, letterSpacing: -0.1 },

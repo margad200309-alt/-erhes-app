@@ -19,7 +19,7 @@ fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({
   scope: base,
   display: 'standalone',
   orientation: 'portrait',
-  theme_color: '#0B1F3A',
+  theme_color: '#10294D',
   background_color: '#FFFFFF',
   icons: [
     { src: base + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -57,7 +57,7 @@ self.addEventListener('notificationclick',e=>{
 
 const head = [
   `<link rel="manifest" href="${base}manifest.webmanifest"/>`,
-  `<meta name="theme-color" content="#0B1F3A"/>`,
+  `<meta name="theme-color" content="#10294D"/>`,
   `<link rel="apple-touch-icon" href="${base}apple-touch-icon.png"/>`,
   `<meta name="apple-mobile-web-app-capable" content="yes"/>`,
   `<meta name="mobile-web-app-capable" content="yes"/>`,

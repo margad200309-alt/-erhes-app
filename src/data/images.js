@@ -55,6 +55,8 @@ const IMG = {
   52: require('../../assets/menu/52.jpg'),
 };
 
+export const BEAR = require('../../assets/brand/bear.png'); // хөх дэвсгэр дээр
+export const BEAR_DISC = require('../../assets/brand/bear-disc.png'); // цагаан дэвсгэр дээр
 export const LOGO = require('../../assets/brand/logo.png');
 export const HALL = require('../../assets/brand/hall.jpg');
 

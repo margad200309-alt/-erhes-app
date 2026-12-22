@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { TextInput } from '../../components/Text';
 import { CartBar } from '../../components/CartBar';
 import { DishRow } from '../../components/DishRow';
 import { Empty } from '../../components/ui';
@@ -46,6 +47,6 @@ export default function Search() {
 }
 
 const S = StyleSheet.create({
-  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.soft, marginHorizontal: 16, marginTop: 12, marginBottom: 4, borderRadius: 999, paddingHorizontal: 18, height: 50, borderWidth: 1, borderColor: C.line },
-  input: { flex: 1, fontSize: 16, color: C.text, height: '100%', outlineWidth: 0 },
+  box: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.bg, marginHorizontal: 20, marginTop: 12, marginBottom: 4, borderRadius: R.sm, paddingHorizontal: 16, height: 52, borderWidth: 1.5, borderColor: C.brandDark },
+  input: { flex: 1, fontSize: 16, color: C.text, height: '100%', outlineStyle: 'none' },
 });

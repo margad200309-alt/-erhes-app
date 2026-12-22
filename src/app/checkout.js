@@ -2,14 +2,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, Empty, Section, Segment } from '../components/ui';
+import { Btn, Dots, Empty, Section, Segment } from '../components/ui';
 import { errText, isOpen, km, money, slots, zoneOf } from '../lib/core';
 import { DB } from '../lib/db';
 import { getPushToken } from '../lib/push';
 import { useStore } from '../lib/store';
-import { C, R, SH } from '../lib/theme';
+import { C, R } from '../lib/theme';
 
 export default function Checkout() {
   const { settings: S, lines, subtotal, spot, setSpot, clear, reload } = useStore();
@@ -165,8 +166,9 @@ export default function Checkout() {
 
         <Section title="Таны захиалга" last>
           {lines.map(({ item, qty }) => (
-            <View key={item.id} style={S_.row}>
-              <Text style={{ flex: 1, color: C.text }}>{qty} × {item.name}</Text>
+            <View key={item.id} style={[S_.row, { gap: 0 }]}>
+              <Text style={{ flexShrink: 1, color: C.text }}>{qty} × {item.name}</Text>
+              <Dots />
               <Text style={{ color: C.text }}>{money(item.price * qty)}</Text>
             </View>
           ))}
@@ -213,8 +215,8 @@ const S_ = StyleSheet.create({
   pick: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, paddingVertical: 14, paddingHorizontal: 12, minHeight: 64, borderRadius: R.md, borderWidth: 1, borderColor: C.line },
   pickOn: { backgroundColor: C.sand, borderColor: C.sandLine },
   pickPressed: { opacity: 0.85 },
-  input: { borderRadius: R.sm, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.text, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line },
-  chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
+  input: { borderRadius: R.sm, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.text, backgroundColor: C.bg, borderWidth: 1, borderColor: '#9AA6B5' },
+  chip: { paddingHorizontal: 16, height: 44, borderRadius: R.sm, backgroundColor: C.soft, justifyContent: 'center' },
   chipOn: { backgroundColor: C.brandDark },
   chipPressed: { backgroundColor: C.line },
   chipTx: { fontWeight: '600', color: C.text },
@@ -224,6 +226,5 @@ const S_ = StyleSheet.create({
   num: { color: C.text, fontVariant: ['tabular-nums'] },
   err: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: C.dangerSoft, paddingHorizontal: 20, paddingVertical: 12 },
   errTx: { flex: 1, color: C.danger, fontWeight: '600', lineHeight: 20 },
-  foot: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 12, backgroundColor: C.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
-    ...SH.bar },
+  foot: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, backgroundColor: C.brandDark },
 });

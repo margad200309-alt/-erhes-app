@@ -2,9 +2,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { money } from '../lib/core';
-import { C, R, T } from '../lib/theme';
+import { C, F, R, T } from '../lib/theme';
 
 function Row({ label, value, copy, strong }) {
   const [done, setDone] = useState(false);
@@ -61,13 +62,13 @@ export function TransferCard({ order, bank, phone }) {
 }
 
 const st = StyleSheet.create({
-  box: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: C.card },
+  box: { paddingHorizontal: 20, paddingVertical: 20, gap: 12, backgroundColor: C.card },
   title: { ...T.h2, color: C.brandDark },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lbl: { fontSize: 12, color: C.muted },
   val: { fontSize: 16, color: C.text, fontWeight: '600', marginTop: 2, fontVariant: ['tabular-nums'] },
-  strong: { fontSize: 22, fontWeight: '800', color: C.brand, letterSpacing: 1 },
-  copy: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.soft, paddingHorizontal: 14, height: 40, borderRadius: 999 },
+  strong: { fontFamily: F.head, fontSize: 26, lineHeight: 37, color: C.brandDark },
+  copy: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.soft, paddingHorizontal: 14, height: 40, borderRadius: R.sm },
   copyPressed: { backgroundColor: C.line },
   copyTx: { fontSize: 13, fontWeight: '600', color: C.text },
   note: { flexDirection: 'row', gap: 10, backgroundColor: C.sand, borderRadius: R.md, padding: 14, marginTop: 2 },

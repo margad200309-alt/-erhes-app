@@ -1,6 +1,7 @@
 // Апп нээгдэхэд гарах эхлэх дэлгэц: лого бичлэг + доод хэсэгт "Developed by EM Software"
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Image, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Text } from './Text';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView } from 'expo-video';

@@ -1,9 +1,10 @@
 // Сагсанд хоол байхад доор гарах "Сагс" мөр
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { money } from '../lib/core';
 import { useStore } from '../lib/store';
-import { C, SH } from '../lib/theme';
+import { C, F } from '../lib/theme';
 
 export function CartBar() {
   const { count, subtotal } = useStore();
@@ -20,11 +21,10 @@ export function CartBar() {
 }
 
 const S = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingBottom: 12 },
-  bar: { height: 56, borderRadius: 999, backgroundColor: C.brandDark, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 12,
-    ...SH.pop },
-  barPressed: { backgroundColor: '#06142A', transform: [{ scale: 0.99 }] },
-  count: { color: C.brandDark, fontWeight: '800', fontSize: 15, minWidth: 26, height: 26, lineHeight: 26, textAlign: 'center', borderRadius: 13, backgroundColor: C.star, overflow: 'hidden' },
-  tx: { flex: 1, color: '#fff', fontWeight: '700', fontSize: 16 },
-  sum: { color: '#fff', fontWeight: '700', fontSize: 16, fontVariant: ['tabular-nums'] },
+  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, },
+  bar: { height: 56, backgroundColor: C.star, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, gap: 12 },
+  barPressed: { backgroundColor: '#C68640' },
+  count: { color: '#fff', fontWeight: '700', fontSize: 14, minWidth: 28, height: 28, lineHeight: 28, textAlign: 'center', borderRadius: 4, backgroundColor: C.brandDark, overflow: 'hidden' },
+  tx: { flex: 1, color: C.brandDark, fontFamily: F.head, fontSize: 19, lineHeight: 28 },
+  sum: { color: C.brandDark, fontFamily: F.head, fontSize: 19, lineHeight: 28, fontVariant: ['tabular-nums'] },
 });

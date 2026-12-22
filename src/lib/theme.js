@@ -1,33 +1,35 @@
-// Өнгө: Эрхэсийн логоны хөх ба шар од. Дэвсгэр цагаан, хоолны зураг гол дүр.
+// Өнгө: Эрхэсийн логоноос. Хөх (мазаалай), нарны алтан, цагаан.
 export const C = {
-  brand: '#17375E', // логоны хар хөх — товч, толгой, идэвхтэй төлөв
-  brandDark: '#0B1F3A',
-  brandSoft: '#EAF0F7',
-  goldInk: '#7A5B22', // алтан дэвсгэр дээрх бичвэр, икон
-  canvas: '#F1F2F5', // картын ард орших саарал
-  sand: '#FBF4E8', // дулаан цайвар дэвсгэр
-  sandLine: '#EBDCC1',
-  star: '#D4AC6E', // логоны алтан шар — "онцлох"
+  brand: '#1B4475', // холбоос, идэвхтэй төлөв
+  brandDark: '#10294D', // логоны хөх: толгой, доод цэс, гарчиг
+  brandSoft: '#E7EDF5',
+  goldInk: '#10294D', // цайвар дэвсгэр дээрх икон
+  canvas: '#E9EDF2', // хэсгүүдийн хоорондох зай
+  sand: '#EEF2F7', // тодруулсан дэвсгэр
+  sandLine: '#C9D4E2',
+  star: '#D89A55', // нарны алтан: үндсэн товч, идэвхтэй
   bg: '#FFFFFF',
-  soft: '#F5F6F8', // талбар, хоосон зай
+  soft: '#F1F4F7',
   card: '#FFFFFF',
-  text: '#15171C',
-  muted: '#5F6472',
-  line: '#ECEDF1',
+  text: '#14181F',
+  muted: '#566070',
+  line: '#D5DBE3',
   ok: '#17773F',
   okSoft: '#E6F4EC',
   danger: '#C8372D',
   dangerSoft: '#FBEAE8',
 };
-export const R = { sm: 10, md: 14, lg: 18, pill: 999 };
+// Фонт: assets/fonts (гарчиг, үнэ = head)
+export const F = { head: 'ErhesHead', text: 'ErhesText', semi: 'ErhesTextSemi', bold: 'ErhesTextBold' };
+export const R = { sm: 4, md: 4, lg: 4, pill: 4 };
 // Зай: 4-ийн шкал
 export const SP = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 };
 // Текстийн шкал (хэмжээ/мөрийн өндөр/жин) — нэг үүрэгтэй текст нэг хэмжээтэй
 export const T = {
-  display: { fontSize: 26, lineHeight: 31, fontWeight: '800', letterSpacing: -0.4 },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '800', letterSpacing: -0.2 },
-  h2: { fontSize: 20, lineHeight: 26, fontWeight: '800', letterSpacing: -0.2 },
-  h3: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  display: { fontFamily: F.head, fontSize: 32, lineHeight: 42 },
+  title: { fontFamily: F.head, fontSize: 28, lineHeight: 38 },
+  h2: { fontFamily: F.head, fontSize: 23, lineHeight: 32 },
+  h3: { fontFamily: F.head, fontSize: 21, lineHeight: 30 },
   body: { fontSize: 16, lineHeight: 22 },
   callout: { fontSize: 15, lineHeight: 20 },
   sub: { fontSize: 14, lineHeight: 20 },
@@ -36,9 +38,9 @@ export const T = {
 };
 // Сүүдэр: үргэлж доош чиглэсэн зөөлөн, хөх өнгөтэй
 export const SH = {
-  card: { shadowColor: '#0B1F3A', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
-  chip: { shadowColor: '#0B1F3A', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
-  float: { shadowColor: '#0B1F3A', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
-  pop: { shadowColor: '#0B1F3A', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
-  bar: { shadowColor: '#0B1F3A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
+  card: { shadowColor: '#10294D', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
+  chip: { shadowColor: '#10294D', shadowOpacity: 0.1, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
+  float: { shadowColor: '#10294D', shadowOpacity: 0.18, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 },
+  pop: { shadowColor: '#10294D', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+  bar: { shadowColor: '#10294D', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -4 }, elevation: 8 },
 };

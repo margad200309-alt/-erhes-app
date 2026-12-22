@@ -2,7 +2,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { Btn, Empty } from '../components/ui';
 import { DB } from '../lib/db';
 import { ago, buildFeed, getSeen, markSeen } from '../lib/notify';
@@ -59,7 +60,7 @@ export default function Notifications() {
   if (feed && !feed.length) {
     return (
       <View style={{ flex: 1 }}>
-        {banner && <View style={{ padding: 16, paddingBottom: 0 }}>{banner}</View>}
+        {banner && <View style={{}}>{banner}</View>}
         <Empty icon="notifications-outline" title="Мэдэгдэл алга" text="Захиалга өгөхөд явцын мэдэгдлүүд энд харагдана.">
           <Btn title="Цэс үзэх" icon="restaurant-outline" onPress={() => router.navigate('/')} style={{ marginTop: 8, alignSelf: 'stretch' }} />
         </Empty>
@@ -72,7 +73,7 @@ export default function Notifications() {
       data={feed || []}
       keyExtractor={(f) => f.key}
       ListHeaderComponent={banner && <View style={{ marginBottom: 6 }}>{banner}</View>}
-      contentContainerStyle={{ padding: 16, gap: 8 }}
+      contentContainerStyle={{ paddingBottom: 16, gap: 1 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       renderItem={({ item: f }) => {
         const fresh = Date.parse(f.at) > seenRef.current;
@@ -100,17 +101,17 @@ export default function Notifications() {
 
 const st = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg },
-  row: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: 20, backgroundColor: C.card, alignItems: 'flex-start', overflow: 'hidden' },
-  fresh: { backgroundColor: C.sand },
+  row: { flexDirection: 'row', gap: 14, paddingHorizontal: 20, paddingVertical: 15, backgroundColor: C.card, alignItems: 'flex-start' },
+  fresh: { backgroundColor: C.card },
   pressed: { opacity: 0.85 },
-  ic: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  ic: { width: 40, height: 40, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 15, fontWeight: '700', color: C.text },
   time: { fontSize: 12, color: C.muted, marginTop: 2 },
   body: { fontSize: 14, color: C.text, lineHeight: 20 },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.star, marginTop: 6 },
-  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: C.sand },
+  dot: { width: 9, height: 9, borderRadius: 2, backgroundColor: C.star, marginTop: 6 },
+  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 20, paddingVertical: 16, backgroundColor: C.sand },
   bTitle: { fontSize: 15, fontWeight: '700', color: C.text },
   bText: { fontSize: 13, color: C.text, lineHeight: 18 },
-  bBtn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 999, justifyContent: 'center' },
+  bBtn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 4, justifyContent: 'center' },
   bBtnTx: { color: '#fff', fontWeight: '700', fontSize: 14 },
 });

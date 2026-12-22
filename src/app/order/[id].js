@@ -2,15 +2,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/Text';
 import { onPush } from '../../lib/push';
 import { PushBanner } from '../../components/PushBanner';
 import { TransferCard } from '../../components/TransferCard';
-import { Btn, Card, Empty } from '../../components/ui';
+import { Btn, Card, Dots, Empty } from '../../components/ui';
+import { BEAR } from '../../data/images';
 import { eta, money, STEPS, whenText } from '../../lib/core';
 import { DB } from '../../lib/db';
 import { useStore } from '../../lib/store';
-import { C, T } from '../../lib/theme';
+import { C, F, T } from '../../lib/theme';
 
 export default function Track() {
   const { id, t } = useLocalSearchParams();
@@ -40,10 +42,11 @@ export default function Track() {
 
   return (
     <ScrollView
-      contentContainerStyle={{ padding: 16, gap: 12 }}
+      contentContainerStyle={{ paddingBottom: 24, gap: 8 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
     >
       <Card style={S_.hero}>
+        <Image source={BEAR} style={S_.bear} resizeMode="contain" accessibilityElementsHidden />
         <Text style={S_.no}>Захиалга №{o.id}</Text>
         {cancelled ? (
           <Text style={[S_.big, { color: '#FF9C8E' }]}>Цуцлагдсан</Text>
@@ -88,21 +91,22 @@ export default function Track() {
         <Text style={S_.h3}>{o.type === 'delivery' ? 'Хүргэлт' : 'Очиж авах'}</Text>
         {o.address && <Text style={S_.muted}>{o.address}</Text>}
         {o.items.map((i) => (
-          <View key={i.id} style={S_.row}><Text style={S_.item}>{i.qty} × {i.name}</Text><Text style={S_.num}>{money(i.price * i.qty)}</Text></View>
+          <View key={i.id} style={[S_.row, { gap: 0 }]}><Text style={S_.item}>{i.qty} × {i.name}</Text><Dots /><Text style={S_.num}>{money(i.price * i.qty)}</Text></View>
         ))}
         {o.delivery_fee > 0 && <View style={S_.row}><Text style={S_.muted}>Хүргэлт</Text><Text style={S_.num}>{money(o.delivery_fee)}</Text></View>}
-        <View style={[S_.row, S_.totalRow]}><Text style={S_.total}>Нийт</Text><Text style={[S_.total, S_.num]}>{money(o.total)}</Text></View>
+        <View style={[S_.row, S_.totalRow]}><Text style={S_.total}>Нийт</Text><Text style={[S_.num, S_.total]}>{money(o.total)}</Text></View>
       </Card>
 
-      <Btn title={`Ресторан руу залгах · ${S.PHONE}`} icon="call" kind="secondary" onPress={() => Linking.openURL(`tel:${S.PHONE}`)} />
+      <Btn title={`Ресторан руу залгах · ${S.PHONE}`} icon="call" kind="secondary" style={{ marginHorizontal: 20, marginTop: 8, backgroundColor: C.bg }} onPress={() => Linking.openURL(`tel:${S.PHONE}`)} />
     </ScrollView>
   );
 }
 
 const S_ = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 12, paddingVertical: 28, backgroundColor: C.brandDark },
-  no: { color: C.brandDark, fontWeight: '800', fontSize: 14, backgroundColor: C.star, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', fontVariant: ['tabular-nums'] },
-  big: { ...T.display, color: '#fff', textAlign: 'center' },
+  hero: { gap: 4, minHeight: 150, justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: C.brandDark },
+  bear: { position: 'absolute', right: -56, top: 8, width: 190, height: 155 },
+  no: { color: C.star, fontWeight: '600', fontSize: 15, lineHeight: 21, fontVariant: ['tabular-nums'] },
+  big: { ...T.display, fontSize: 30, lineHeight: 39, color: '#fff', maxWidth: '64%' },
   muted: { color: C.muted, fontSize: 14, lineHeight: 20 },
   small: { color: C.muted, fontSize: 12, marginTop: 2 },
   step: { flexDirection: 'row', gap: 12 },
@@ -112,12 +116,12 @@ const S_ = StyleSheet.create({
   stepTxOn: { fontWeight: '700', color: C.text },
   courier: { color: C.muted, fontSize: 13, marginTop: 2 },
   h3: { ...T.h2, color: C.brandDark },
-  item: { flex: 1, color: C.text, fontSize: 15, lineHeight: 20 },
+  item: { flexShrink: 1, color: C.text, fontSize: 15, lineHeight: 20 },
   num: { color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
-  totalRow: { backgroundColor: C.sand, borderRadius: 14, padding: 14, marginTop: 4 },
-  total: { fontWeight: '800', color: C.text, fontSize: 16 },
-  dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  totalRow: { borderTopWidth: 2, borderTopColor: C.brandDark, paddingTop: 10, marginTop: 4 },
+  total: { fontFamily: F.head, color: C.brandDark, fontSize: 21, lineHeight: 30 },
+  dot: { width: 28, height: 28, borderRadius: 4, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
   dotOn: { backgroundColor: C.brandDark, borderColor: C.brandDark },
-  bar: { width: 3, borderRadius: 2, flex: 1, backgroundColor: C.line, marginVertical: 2 },
+  bar: { width: 3, flex: 1, backgroundColor: C.line, marginVertical: 2 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
 });
