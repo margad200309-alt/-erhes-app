@@ -133,6 +133,9 @@ grant execute on function my_orders() to anon, authenticated;   -- anon-д үр�
 -- 5. Үнэ: 3 км хүртэл 3,000₮, 3–6 км 8,000₮. Хоолны сав захиалга бүрд нэг удаа 3,000₮ (очиж авахад ч)
 alter table settings add column if not exists pack_fee int not null default 3000 check (pack_fee >= 0);
 alter table orders add column if not exists pack_fee int not null default 0;
+-- Ирж идэх: урьдчилж захиалаад ресторанд иднэ (type = 'pickup'). Савны төлбөр авахгүй
+alter table orders add column if not exists dine_in boolean not null default false;
+alter table orders add column if not exists guests int check (guests between 1 and 30);
 update settings set zones = '[{"km":3,"fee":3000},{"km":6,"fee":8000}]' where id = 1;
 
 create or replace function place_order(p jsonb) returns jsonb
@@ -146,6 +149,8 @@ declare
   v_items jsonb := '[]';
   v_sub int := 0;
   v_fee int := 0;
+  v_pack int := 0;
+  v_dine boolean := p->>'type' = 'pickup' and coalesce((p->>'dine_in')::boolean, false);
   v_dist numeric;
   v_zone jsonb;
   it jsonb;
@@ -191,14 +196,16 @@ begin
     v_fee := (v_zone->>'fee')::int;
   end if;
 
+  v_pack := case when v_dine then 0 else s.pack_fee end;
   insert into orders (type, phone, address, lat, lng, distance_km, note, payment, vat_type, vat_reg, vat_name,
-                      items, subtotal, delivery_fee, pack_fee, total, scheduled_for)
+                      items, subtotal, delivery_fee, pack_fee, total, scheduled_for, dine_in, guests)
   values (v_type, v_phone, left(p->>'address', 300),
           case when v_type = 'delivery' then (p->>'lat')::float8 end,
           case when v_type = 'delivery' then (p->>'lng')::float8 end,
           v_dist, left(p->>'note', 300), coalesce(p->>'payment','cash'),
           coalesce(p->>'vat_type','person'), p->>'vat_reg', left(p->>'vat_name', 120),
-          v_items, v_sub, v_fee, s.pack_fee, v_sub + v_fee + s.pack_fee, v_sched)
+          v_items, v_sub, v_fee, v_pack, v_sub + v_fee + v_pack, v_sched, v_dine,
+          case when v_dine then least(30, greatest(1, coalesce((p->>'guests')::int, 1))) end)
   returning * into r;
 
   return jsonb_build_object('id', r.id, 'token', r.token);
@@ -215,7 +222,8 @@ language sql security definer set search_path = public as $$
     'created_at', created_at, 'payment', payment, 'payment_status', payment_status, 'paid_at', paid_at,
     'address', address, 'lat', lat, 'lng', lng,
     'distance_km', distance_km, 'status_times', status_times,
-    'courier_name', courier_name, 'courier_phone', courier_phone)
+    'courier_name', courier_name, 'courier_phone', courier_phone,
+    'dine_in', dine_in, 'guests', guests)
   from orders where id = p_id and token = p_token;
 $$;
 revoke all on function get_order(bigint, text) from public;
