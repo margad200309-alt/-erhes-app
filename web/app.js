@@ -289,6 +289,7 @@ F.onsubmit=async e=>{
     address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'?pos.lat:null,lng:type==='delivery'?pos.lng:null,
     vat_type:val('vat'),vat_reg:val('vat')==='org'?reg:'',vat_name:val('vat')==='org'?F.elements.vatName.value.trim():'',
     payment:val('payment'),items:cartList().map(x=>({id:x.m.id,qty:x.qty}))};
+  pushAuto();
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
   try{
     const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
@@ -496,7 +497,7 @@ const canPush=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' i
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const keyBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const sameKey=s=>{const a=s.options&&s.options.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=keyBytes(pushK);return x.length===y.length&&x.every((v,i)=>v===y[i])};
-const PUSH_TX={off:'Захиалгын явцыг утсанд тань мэдэгдэнэ.',on:'Захиалгын төлөв өөрчлөгдөх бүрд мэдэгдэнэ.',denied:'Хөтөч дээр хаасан байна. Сайтын тохиргооноос мэдэгдлийг зөвшөөрнө үү.',ios:'iPhone дээр: Safari-гийн “Хуваалцах” товч → “Нүүр дэлгэцэнд нэмэх” (Add to Home Screen). Дараа нь шинэ Эрхэс дүрсээр орж нэвтрээд асаана.'};
+const PUSH_TX={off:'Захиалгын явцыг утсанд тань мэдэгдэнэ.',on:'Захиалгын төлөв өөрчлөгдөх бүрд мэдэгдэнэ.',denied:'Хөтөч дээр хаасан байна. Сайтын тохиргооноос мэдэгдлийг зөвшөөрнө үү.',ios:'iPhone дээр нэг удаа:<br>1. Safari-гийн доод талын ••• → Share (Хуваалцах)<br>2. Add to Home Screen (Нүүр дэлгэцэнд нэмэх) → Add<br>3. Дэлгэц дээрх шинэ Эрхэс дүрсээр орж нэвтэрнэ. Захиалга өгөхөд “Allow” дарна.'};
 const pushBox=(cls,btn)=>`<div class="${cls} pushBox">${ic(PUSH==='on'?'bell-ring':PUSH==='denied'?'bell-off':'bell')}<div><b>Захиалгын мэдэгдэл</b><small>${PUSH_TX[PUSH]}</small></div>${btn}</div>`;
 const pushRow=()=>!PUSH?'':pushBox('pushRow',PUSH==='off'||PUSH==='on'?`<button type="button" class="btn ${PUSH==='on'?'secondary':'primary'} sm" data-push="${PUSH==='on'?'off':'on'}">${PUSH==='on'?'Унтраах':'Асаах'}</button>`:'');
 const pushCard=()=>!user?'':PUSH==='off'?pushBox('tBlock','<button type="button" class="btn primary sm" data-push="on">Асаах</button>'):PUSH==='ios'?pushBox('tBlock',''):'';
@@ -510,20 +511,27 @@ async function initPush(){
     pushReg=await navigator.serviceWorker.register('sw.js');let s=await pushReg.pushManager.getSubscription();
     if(s&&!sameKey(s)){await s.unsubscribe();s=null}
     if(Notification.permission==='denied')PUSH='denied';
-    else if(s&&Notification.permission==='granted'){await DB.savePush(s.toJSON());PUSH='on'}else PUSH='off';
+    else if(Notification.permission==='granted'&&!ls.get('erkhes_push_off',0)){PUSH='off';await pushSub()}else PUSH='off'; // өмнө зөвшөөрсөн бол дахин асуулгүй асаана
     paintPush();
   }catch(e){console.warn('push:',e&&e.message)} // SQL ажиллаагүй бол чимээгүй нууна
 }
+async function pushSub(){
+  await navigator.serviceWorker.ready;
+  const s=await pushReg.pushManager.getSubscription()||await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(pushK)});
+  await DB.savePush(s.toJSON());PUSH='on'}
+// Захиалга илгээх товч дарахад утас өөрөө нэг удаа асууна. Захиалгыг хүлээлгэхгүй; өөрөө унтраасан хүнээс дахин асуухгүй
+async function pushAuto(){
+  if(!user||PUSH!=='off'||pushBusy||ls.get('erkhes_push_off',0))return;pushBusy=true;
+  try{const p=await Notification.requestPermission();if(p==='granted')await pushSub();else if(p==='denied')PUSH='denied'}
+  catch(e){console.warn('push:',e&&e.message)}finally{pushBusy=false;paintPush()}}
 async function pushOn(){
   const p=await Notification.requestPermission(); // iPhone: товч дарсан даруйд дуудах ёстой
   if(p!=='granted'){PUSH=p==='denied'?'denied':'off';return toast('Мэдэгдлийг зөвшөөрөөгүй байна.')}
-  await navigator.serviceWorker.ready;
-  const s=await pushReg.pushManager.getSubscription()||await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(pushK)});
-  await DB.savePush(s.toJSON());PUSH='on';toast('Мэдэгдэл асаалттай боллоо','ok')}
+  await pushSub();ls.set('erkhes_push_off',0);toast('Мэдэгдэл асаалттай боллоо','ok')}
 // Унтраах, гарах үед: энэ төхөөрөмжид өөр мэдэгдэл ирэхгүй
 async function pushDrop(){const s=pushReg&&await pushReg.pushManager.getSubscription();if(!s)return;await Promise.allSettled([DB.deletePush(s.endpoint),s.unsubscribe()])}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b||pushBusy)return;pushBusy=true;b.disabled=true;
-  try{if(b.dataset.push==='on')await pushOn();else{await pushDrop();PUSH='off';toast('Мэдэгдэл унтарлаа','ok')}}
+  try{if(b.dataset.push==='on')await pushOn();else{ls.set('erkhes_push_off',1);await pushDrop();PUSH='off';toast('Мэдэгдэл унтарлаа','ok')}}
   catch(err){console.warn('push:',err);toast('Мэдэгдэл асааж чадсангүй. Дахин оролдоно уу.')}finally{pushBusy=false;paintPush()}});
 function openMine(id){const r=mine().find(x=>x.id===id);['#sheet','#cartDrawer'].forEach(x=>{if(!$(x).hidden)closeOverlay(x)});if(r)track(r);else renderOrders()}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open')d.id?openMine(d.id):view('menu');else if(d.type==='push')refreshLive()});
