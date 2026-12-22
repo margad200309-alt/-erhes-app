@@ -370,7 +370,7 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
    "МАЗААЛАЙ" ЗАГВАР — апп-тай ижил: логоны мазаалай, шулуун булан, Oswald гарчиг
    Зөвхөн харагдах байдал. Энэ хэсгийг устгавал өмнөх загвар руугаа буцна.
    ===================================================================== */
-body.adm{--navy:#10294d;--gold:#d89a55;--gold-ink:#10294d;--surface:#e9edf2;--sand:#eef2f7;--sand-line:#c9d4e2;--r-sm:4px;--r:4px;--r-lg:4px;--r-xl:4px;--r-pill:4px;--f-head:ErhesHead,sans-serif;--f-body:ErhesText,sans-serif;--band:226px}
+body.adm{--navy:#10294d;--gold:#d89a55;--gold-ink:#10294d;--surface:#e9edf2;--sand:#eef2f7;--sand-line:#c9d4e2;--r-sm:4px;--r:4px;--r-lg:4px;--r-xl:4px;--r-pill:4px;--f-head:ErhesHead,sans-serif;--f-body:ErhesText,sans-serif}
 body.adm .panel{border:0;box-shadow:none}
 body.adm .pTitle{font-size:19px;color:var(--navy)}
 body.adm .btn,body.adm .btn.sm{border-radius:4px}
@@ -388,8 +388,12 @@ body.adm .sNav button.on svg{color:var(--navy)}
 body.adm .sNav button.on::before{display:none}
 body.adm .sFoot .btn{border-radius:4px}
 
-/* Хөх толгой: доторх картууд түүн дээр давхцана */
-body.adm .mainCol{background:linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
+/* Хөх толгой: ирмэгээс ирмэг хүртэл тусдаа зурвас, картууд доороос нь эхэлнэ */
+body.adm .mainCol{background:none}
+body.adm .top{margin:calc(var(--s5)*-1) calc(var(--s4)*-1) var(--s5);padding:var(--s5) var(--s4) var(--s4);background:var(--navy)}
+@media(min-width:960px){body.adm .top{margin:calc(var(--s6)*-1) calc(var(--s8)*-1) var(--s6);padding:var(--s6) var(--s8) var(--s5)}}
+/* Мазаалай: нарийн цонхонд гарчигтай давхцдаг тул зөвхөн өргөн дэлгэцэнд */
+@media(min-width:1200px){body.adm .top{background:url(bear.png) right 200px top -34px/300px auto no-repeat,var(--navy)}}
 body.adm .top h1{color:#fff;font-size:32px;}
 body.adm #sync{color:rgb(255 255 255/.74)}
 body.adm .top .btn.secondary{--bg:rgb(255 255 255/.14);--fg:#fff;border-color:transparent;box-shadow:none}
@@ -457,7 +461,6 @@ body.adm #newItem{--bg:var(--gold);--fg:var(--navy)}body.adm #newItem:hover{--bg
 /* Мазаалай: толгойн баруун талд, нэвтрэх хуудсанд */
 body.adm,body.adm :is(button,input,select,textarea){font-family:var(--f-body)}
 body.adm :is(h1,h2,h3,.pTitle,.colHead,.catSep,.ocNo,.v,.mPrice,.rNo,.sBrand b,.lgBrand b,.alert,.ocTotal strong,.ocAct .main,.lStats b){font-family:var(--f-head);font-weight:600;letter-spacing:0;line-height:1.4}
-body.adm .mainCol{background:url(bear.png) right 200px top -34px/300px auto no-repeat,linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
 body.adm .mainCol>.alert{position:relative}
 body.adm .top h1{font-size:38px;line-height:1.3}
 body.adm .pTitle{font-size:22px}body.adm .colHead{font-size:21px}body.adm .catSep{font-size:21px}
@@ -479,7 +482,6 @@ body.adm .loginCard{border-radius:4px}
 
 /* Утас: доод цэс (апп-тай ижил), дуу/гарах товч толгойд, статистик хоёр баганаар */
 @media(max-width:700px){
-  body.adm{--band:250px}
   body.adm .shell{position:relative}
   body.adm .side{position:static;padding:0;background:none;box-shadow:none;border:0;overflow:visible}
   body.adm .sNav{position:fixed;z-index:600;left:0;right:0;bottom:0;gap:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:var(--navy);border-top:1px solid rgb(212 172 110/.24)}
@@ -495,7 +497,7 @@ body.adm .loginCard{border-radius:4px}
   body.adm .top{align-items:flex-start}
   body.adm .top>div:first-child{padding-right:98px}
   body.adm .top h1{font-size:30px}
-  body.adm .mainCol{padding-bottom:110px;background:linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
+  body.adm .mainCol{padding-bottom:110px}
   body.adm .stats{grid-template-columns:1fr 1fr}
   body.adm .stat{padding:16px}
   body.adm .stat .v{font-size:28px}
@@ -507,7 +509,7 @@ body.adm .loginCard{border-radius:4px}
    ГАЗРЫН ЗУРАГ — ирмэгээс ирмэг хүртэл, толгойн доороос эхэлнэ
    ===================================================================== */
 body.adm .mainCol:has(#v-map:not([hidden])){padding:0;background:none;display:flex;flex-direction:column}
-body.adm .mainCol:has(#v-map:not([hidden])) .top{margin:0;padding:var(--s5) var(--s4) var(--s4);background:var(--navy)}
+body.adm .mainCol:has(#v-map:not([hidden])) .top{margin:0}
 body.adm .mainCol:has(#v-map:not([hidden]))>.alert{margin:0;border-radius:0}
 body.adm #v-map:not([hidden]){flex:1;display:flex;min-height:0;margin:0}
 body.adm #v-map .mapGrid{flex:1;gap:0;min-width:0;min-height:0}
@@ -516,17 +518,9 @@ body.adm #v-map .mapPanel{display:flex;flex-direction:column}
 body.adm #amap{flex:1;height:auto;min-height:56vh}
 body.adm .mapSide{background:#fff;border-top:1px solid var(--line)}
 @media(max-width:700px){body.adm .mainCol:has(#v-map:not([hidden])){padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
-@media(min-width:960px){
-  body.adm .mainCol:has(#v-map:not([hidden])) .top{padding:var(--s6) var(--s8) var(--s5);background:url(bear.png) right 200px top -34px/300px auto no-repeat,var(--navy)}
-}
 @media(min-width:1100px){
   body.adm .mainCol:has(#v-map:not([hidden])){height:100vh;min-height:520px}
   body.adm #v-map .mapGrid{grid-template:minmax(0,1fr)/minmax(0,1fr) 320px}
   body.adm #amap{min-height:0}
   body.adm .mapSide{overflow:auto;border:0;border-left:1px solid var(--line)}
-}
-/* Нарийн цонхонд мазаалай гарчигтай давхцахгүй */
-@media(min-width:701px) and (max-width:1199px){
-  body.adm .mainCol{background:linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
-  body.adm .mainCol:has(#v-map:not([hidden])) .top{background:var(--navy)}
 }
