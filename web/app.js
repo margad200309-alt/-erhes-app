@@ -413,7 +413,6 @@ let regMode=false;
 function openAcc(){
   const p=prof||{},sh=$('#sheetIn');
   sh.innerHTML=`<div class="dHead"><h2>${user?'Миний бүртгэл':'Нэвтрэх'}</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
-    <p class="muted">${esc((user.email||'').split('@')[0])}</p>
     <form id="accForm" novalidate><label class="field"><span>Нэр</span><input name="name" maxlength="80" autocomplete="name" value="${esc(p.name||(prof?'':myName()))}"></label>
       <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" value="${esc(p.phone||'')}"></label>
       <label class="field"><span>Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот">${esc(p.address||'')}</textarea></label>
