@@ -1,0 +1,62 @@
+-- 016: 52 ХООЛНЫ АНГЛИ НЭРНИЙ САНАЛ (заавал биш)
+-- 015_angli.sql-ийн ДАРАА ажиллуулна. Ажиллуулахаас өмнө баруун талын англи нэрсийг уншиж, засаж болно.
+-- * Зөвхөн шинэ name_en баганыг, зөвхөн хоосон үед нь бөглөнө. Монгол нэр, үнэ, бусад зүйл өөрчлөгдөхгүй.
+-- * Монгол нэр нь өөрчлөгдсөн хоолыг алгасна. Дараа нь админаас засаж болно.
+update menu_items m set name_en = v.en
+from (values
+  (1, 'Тахиан махан салат', 'Chicken salad'),
+  (2, 'Шинэ ногооны салат', 'Fresh vegetable salad'),
+  (3, 'Шарсан төмс', 'French fries'),
+  (4, 'Баавар банштай цай', 'Milk tea with dumplings and ribs'),
+  (5, 'Монгол өег шөл', 'Mongolian nourishing soup'),
+  (6, 'Тахиан махан шөл', 'Chicken soup'),
+  (7, 'Рамен шөл', 'Ramen'),
+  (8, 'Жигнэсэн гурилтай шөл', 'Soup with steamed noodles'),
+  (9, 'Жимбий', 'Gobi jimbii'),
+  (10, 'Үхрийн шарсан хавирга', 'Fried beef ribs'),
+  (11, 'Үхрийн жигнэсэн мах', 'Steamed beef'),
+  (12, 'Шпагетти болоньезе', 'Spaghetti Bolognese'),
+  (13, 'Ананастай тахиа', 'Pineapple chicken'),
+  (14, 'Удон гоймонтой хуурга', 'Stir-fried udon noodles'),
+  (15, 'Шарсан мах', 'Fried mutton'),
+  (16, 'Баавар цуйван /2-3 хүн/', 'Baavar tsuivan (2-3 people)'),
+  (17, 'Өвчүүтэй цуйван', 'Brisket tsuivan'),
+  (18, 'Борцтой цуйван', 'Dried beef (borts) tsuivan'),
+  (19, 'Хавиргатай цуйван', 'Rib tsuivan'),
+  (20, 'Гахайн махтай цуйван', 'Pork tsuivan'),
+  (21, 'Цуйван', 'Tsuivan (fried noodles)'),
+  (22, 'Салями пицца', 'Salami pizza'),
+  (23, 'Хавай пицца', 'Hawaiian pizza'),
+  (24, 'Мантуутай гахайн мах', 'Pork with mantou buns'),
+  (25, 'Тахиан махан сет /хагас 2 хүн/', 'Chicken set (half, 2 people)'),
+  (26, 'Тахиан махан сет /бүтэн 4 хүн/', 'Chicken set (whole, 4 people)'),
+  (27, 'Махан цуглуулга /хагас/', 'Meat platter (half)'),
+  (28, 'Махан цуглуулга /бүтэн/', 'Meat platter (full)'),
+  (29, 'Тактуритан /бүтэн/', 'Dak-dori-tang, spicy chicken stew (full)'),
+  (30, 'Тактуритан /хагас/', 'Dak-dori-tang, spicy chicken stew (half)'),
+  (31, 'Жэюгбуггим /бүтэн/', 'Jeyuk-bokkeum, spicy pork (full)'),
+  (32, 'Жэюгбуггим /хагас/', 'Jeyuk-bokkeum, spicy pork (half)'),
+  (33, 'Бяслагтай Дакгалби /бүтэн/', 'Cheese dakgalbi, spicy chicken (full)'),
+  (34, 'Бяслагтай Дакгалби /хагас/', 'Cheese dakgalbi, spicy chicken (half)'),
+  (35, 'Бяслагтай Жэюгбуггим /бүтэн/', 'Cheese jeyuk-bokkeum, spicy pork (full)'),
+  (36, 'Бяслагтай Жэюгбуггим /хагас/', 'Cheese jeyuk-bokkeum, spicy pork (half)'),
+  (37, 'Сэргээнээ', 'Sergeenee drink'),
+  (38, 'Sprite', 'Sprite'),
+  (39, 'Coca cola', 'Coca-Cola'),
+  (40, 'Жүржийн талст', 'Orange Crystal drink'),
+  (41, 'Fuze tea', 'Fuze Tea'),
+  (42, 'MCS', 'MCS drink'),
+  (43, 'Цэвэр ус', 'Still water'),
+  (44, 'Гүцтэй 9 эрдэнийн цай', 'Nine-treasure tea (pot)'),
+  (45, 'Будаатай ногоон цай', 'Green tea with rice'),
+  (46, 'Гүцтэй ногоон цай', 'Green tea (pot)'),
+  (47, 'Алим жимсний цай', 'Apple tea'),
+  (48, 'Гүзээлзгэнэ жимсний цай', 'Strawberry tea'),
+  (49, 'Ялам жимстэй цай', 'Yalam berry tea'),
+  (50, 'Ногоон цай', 'Green tea'),
+  (51, 'Гүцтэй Жасмин цай', 'Jasmine tea (pot)'),
+  (52, 'Агшаасан будаа', 'Steamed rice')
+) as v(id, mn, en)
+where m.id = v.id and m.name = v.mn and m.name_en is null;
+
+select count(*) filter (where name_en is not null) as "Англи нэртэй", count(*) as "Нийт хоол" from menu_items;

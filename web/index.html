@@ -6,62 +6,63 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="app.css">
 </head><body>
-<p class="demo" id="demo" hidden>Туршилтын горим: захиалга зөвхөн энэ төхөөрөмж дээр хадгалагдана · <a href="admin.html">Рестораны самбар</a></p>
+<p class="demo" id="demo" hidden data-i18n="demo_note">Туршилтын горим: захиалга зөвхөн энэ төхөөрөмж дээр хадгалагдана · <a href="admin.html" data-i18n="demo_link">Рестораны самбар</a></p>
 
 <header class="nav"><div class="wrap navIn">
-  <a class="brand" href="#" id="home-link" aria-label="Эрхэс ресторан — нүүр">
+  <a class="brand" href="#" id="home-link" aria-label="Эрхэс ресторан — нүүр" data-i18n-aria="home_aria">
     <span class="logo"><img id="logo" alt=""><span class="logoFb" aria-hidden="true">Э</span></span>
-    <span class="brandTx"><b>Эрхэс</b><small id="brandSub">Даланзадгад</small></span>
+    <span class="brandTx"><b data-i18n="brand">Эрхэс</b><small id="brandSub" data-i18n="city">Даланзадгад</small></span>
   </a>
-  <div class="place" data-hotel hidden role="group" aria-label="Ресторан эсвэл буудал"><button type="button" data-place="menu" class="on">Ресторан</button><button type="button" data-place="hotel">Буудал</button></div>
+  <div class="place" data-hotel hidden role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="hotel">Буудал</button></div>
   <div class="navR">
+    <div class="langSw" role="group" aria-label="Хэл сонгох" data-i18n-aria="lang_label"><button type="button" data-lang="mn" class="on" aria-pressed="true" aria-label="Монгол" title="Монгол"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#da2032" d="M0 0h24v16H0z"/><path fill="#0066b3" d="M8 0h8v16H8z"/><path fill="#ffd900" d="M2.4 7h.9v6.4h-.9zM4.7 7h.9v6.4h-.9zM3.35 11.3h1.3v.6h-1.3zM3.35 7.6h1.3v.6h-1.3z"/><circle cx="4" cy="4.6" r="1.1" fill="#ffd900"/><circle cx="4" cy="9.7" r=".85" fill="#ffd900"/></svg></button><button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg></button></div>
     <span class="status" id="openBadge"></span>
-    <button class="btn ghost navTrack" id="trackBtn" hidden><i data-lucide="package"></i><span>Миний захиалга</span></button>
+    <button class="btn ghost navTrack" id="trackBtn" hidden><i data-lucide="package"></i><span data-i18n="my_order">Миний захиалга</span></button>
     <button class="btn ghost navAcc" id="accBtn" hidden></button>
-    <button class="btn dark cartBtn" id="cartBtn" aria-label="Сагс"><i data-lucide="shopping-bag"></i><span class="lbl">Сагс</span><span class="count" id="cartCount">0</span></button>
+    <button class="btn dark cartBtn" id="cartBtn" aria-label="Сагс" data-i18n-aria="cart"><i data-lucide="shopping-bag"></i><span class="lbl" data-i18n="cart">Сагс</span><span class="count" id="cartCount">0</span></button>
   </div>
 </div></header>
 <div class="closed" id="closedNote" hidden></div>
 
-<div class="placeBar" data-hotel hidden><div class="place" role="group" aria-label="Ресторан эсвэл буудал"><button type="button" data-place="menu" class="on">Ресторан</button><button type="button" data-place="hotel">Буудал</button></div></div>
+<div class="placeBar" data-hotel hidden><div class="place" role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="hotel">Буудал</button></div></div>
 <main id="main">
 <div id="homeView">
   <section class="appHead"><div class="wrap">
-    <div class="ahTop"><button type="button" class="addr" id="addrBtn"><span class="ai"><i data-lucide="map-pin"></i></span><span><small>Хүргэх хаяг</small><b id="addrTx">Даланзадгад</b></span><i data-lucide="chevron-down"></i></button>
-      <a class="ahCall" id="ahCall" href="tel:88443608" aria-label="Ресторан руу залгах"><i data-lucide="phone"></i></a></div>
-    <button type="button" class="fakeSearch" id="fakeSearch"><i data-lucide="search"></i><span>Хоол хайх…</span></button>
+    <div class="ahTop"><button type="button" class="addr" id="addrBtn"><span class="ai"><i data-lucide="map-pin"></i></span><span><small data-i18n="deliver_to">Хүргэх хаяг</small><b id="addrTx">Даланзадгад</b></span><i data-lucide="chevron-down"></i></button>
+      <a class="ahCall" id="ahCall" href="tel:88443608" aria-label="Ресторан руу залгах" data-i18n-aria="call_rest_aria"><i data-lucide="phone"></i></a></div>
+    <button type="button" class="fakeSearch" id="fakeSearch"><i data-lucide="search"></i><span data-i18n="search_dish_dots">Хоол хайх…</span></button>
   </div></section>
   <section class="wrap promoWrap"><div class="promo">
-    <div class="promoTx"><span class="pTag"><i data-lucide="bike"></i>Эрхэс хүргэлт</span><h2>Халуун хоол<br>гэрт тань</h2><p id="promoSub">Хүргэлт 3,000₮-аас · Очиж авбал үнэгүй</p>
-      <a class="btn lg promoBtn" href="#menuTop">Захиалах<i data-lucide="chevron-right"></i></a></div>
+    <div class="promoTx"><span class="pTag" data-i18n="promo_tag"><i data-lucide="bike"></i>Эрхэс хүргэлт</span><h2 data-i18n-html="promo_h">Халуун хоол<br>гэрт тань</h2><p id="promoSub">Хүргэлт 3,000₮-аас · Очиж авбал үнэгүй</p>
+      <a class="btn lg promoBtn" href="#menuTop" data-i18n="order_btn">Захиалах<i data-lucide="chevron-right"></i></a></div>
     <div class="promoImg"><img id="promoImg" alt=""><span class="promoFb"><i data-lucide="utensils-crossed"></i></span></div>
   </div></section>
   <section class="hero wrap">
     <div class="heroTx">
-      <p class="eyebrow" id="tagline">Зоогийн газар · Даланзадгад</p>
-      <h1>Эрхэс ресторан</h1>
-      <p class="lead">Цэснээсээ сонгоод гэртээ хүргүүлэх эсвэл очиж авах захиалгаа хэдхэн алхмаар өгнө үү.</p>
+      <p class="eyebrow" id="tagline" data-i18n="tagline">Зоогийн газар · Даланзадгад</p>
+      <h1 data-i18n="rest">Эрхэс ресторан</h1>
+      <p class="lead" data-i18n="lead">Цэснээсээ сонгоод гэртээ хүргүүлэх эсвэл очиж авах захиалгаа хэдхэн алхмаар өгнө үү.</p>
       <ul class="facts">
-        <li><i data-lucide="clock"></i><span><b id="hours">11:00–21:30</b><small>Ажлын цаг</small></span></li>
-        <li><i data-lucide="bike"></i><span><b id="feeFact">—</b><small>Хүргэлт</small></span></li>
-        <li><i data-lucide="store"></i><span><b>Үнэгүй</b><small>Очиж авбал</small></span></li>
+        <li><i data-lucide="clock"></i><span><b id="hours">11:00–21:30</b><small data-i18n="hours">Ажлын цаг</small></span></li>
+        <li><i data-lucide="bike"></i><span><b id="feeFact">—</b><small data-i18n="delivery">Хүргэлт</small></span></li>
+        <li><i data-lucide="store"></i><span><b data-i18n="free">Үнэгүй</b><small data-i18n="if_pickup">Очиж авбал</small></span></li>
       </ul>
-      <div class="ctas"><a class="btn primary lg" href="#menuTop"><i data-lucide="utensils"></i>Цэс үзэх</a>
+      <div class="ctas"><a class="btn primary lg" href="#menuTop" data-i18n="see_menu"><i data-lucide="utensils"></i>Цэс үзэх</a>
         <a class="btn secondary lg" id="callBtn" href="tel:88443608"><i data-lucide="phone"></i><span id="callTx">88443608</span></a></div>
     </div>
-    <figure class="heroMedia"><img id="heroImg" alt="Эрхэс ресторанын танхим"><span class="heroFb" aria-hidden="true"><i data-lucide="utensils-crossed"></i></span></figure>
+    <figure class="heroMedia"><img id="heroImg" alt="Эрхэс ресторанын танхим" data-i18n-alt="hall_alt"><span class="heroFb" aria-hidden="true"><i data-lucide="utensils-crossed"></i></span></figure>
   </section>
 
-  <section class="wrap catSec"><div class="secHead"><h2>Ангилал</h2></div><div class="catRow" id="catRow"></div></section>
+  <section class="wrap catSec"><div class="secHead"><h2 data-i18n="categories">Ангилал</h2></div><div class="catRow" id="catRow"></div></section>
   <section class="wrap featured" id="featuredSec" hidden>
-    <div class="secHead"><h2>Санал болгох хоол</h2></div>
+    <div class="secHead"><h2 data-i18n="featured">Санал болгох хоол</h2></div>
     <div class="rail" id="featured"></div>
   </section>
   <section class="wrap htSec" data-hotel hidden><button type="button" class="htCard" id="htCard"></button></section>
 
   <div class="tabbar" id="menuTop"><div class="wrap tabIn">
-    <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Хоол хайх" aria-label="Хоол хайх" autocomplete="off"></label>
-    <nav class="tabs" id="tabs" aria-label="Цэсний ангилал"></nav>
+    <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Хоол хайх" aria-label="Хоол хайх" autocomplete="off" data-i18n-aria="search_dish" data-i18n-ph="search_dish"></label>
+    <nav class="tabs" id="tabs" aria-label="Цэсний ангилал" data-i18n-aria="menu_aria"></nav>
   </div></div>
 
   <div class="wrap menuWrap">
@@ -72,75 +73,75 @@
         <div class="skRow"><div><div class="sk" style="height:18px;width:65%"></div><div class="sk" style="height:12px;width:75%;margin-top:10px"></div><div class="sk" style="height:16px;width:28%;margin-top:14px"></div></div><div class="sk skPic"></div></div>
       </div>
     </div>
-    <div class="empty" id="noResults" hidden><span class="ei"><i data-lucide="search"></i></span><b>Хоол олдсонгүй</b><span>Өөр үгээр хайж үзнэ үү.</span></div>
+    <div class="empty" id="noResults" hidden><span class="ei"><i data-lucide="search"></i></span><b data-i18n="no_dish">Хоол олдсонгүй</b><span data-i18n="no_dish_tip">Өөр үгээр хайж үзнэ үү.</span></div>
   </div>
 </div>
 
 <form id="checkoutView" class="wrap checkout" hidden novalidate>
-  <div class="coHead"><button type="button" class="btn ghost" id="back"><i data-lucide="arrow-left"></i>Цэс рүү буцах</button><h1>Захиалга баталгаажуулах</h1></div>
+  <div class="coHead"><button type="button" class="btn ghost" id="back" data-i18n="to_menu"><i data-lucide="arrow-left"></i>Цэс рүү буцах</button><h1 data-i18n="co_title">Захиалга баталгаажуулах</h1></div>
   <div class="coGrid">
     <div class="coMain">
       <fieldset class="panel step">
-        <legend><span class="num">1</span>Хүлээн авах арга</legend>
+        <legend data-i18n="how"><span class="num">1</span>Хүлээн авах арга</legend>
         <div class="opts">
-          <label class="opt"><input type="radio" name="type" value="delivery" checked><span class="optBox"><span class="oi"><i data-lucide="bike"></i></span><span><b>Хүргэлтээр</b><small id="optFee">Хаягаас хамаарна</small></span></span></label>
-          <label class="opt"><input type="radio" name="type" value="pickup"><span class="optBox"><span class="oi"><i data-lucide="store"></i></span><span><b>Очиж авах</b><small>Хүргэлтийн төлбөргүй</small></span></span></label>
-          <label class="opt"><input type="radio" name="type" value="dinein"><span class="optBox"><span class="oi"><i data-lucide="utensils"></i></span><span><b>Ирж идэх</b><small>Урьдчилж захиалаад цагтаа ирнэ</small></span></span></label>
+          <label class="opt"><input type="radio" name="type" value="delivery" checked><span class="optBox"><span class="oi"><i data-lucide="bike"></i></span><span><b data-i18n="by_delivery">Хүргэлтээр</b><small id="optFee" data-i18n="by_addr">Хаягаас хамаарна</small></span></span></label>
+          <label class="opt"><input type="radio" name="type" value="pickup"><span class="optBox"><span class="oi"><i data-lucide="store"></i></span><span><b data-i18n="pickup">Очиж авах</b><small data-i18n="no_fee">Хүргэлтийн төлбөргүй</small></span></span></label>
+          <label class="opt"><input type="radio" name="type" value="dinein"><span class="optBox"><span class="oi"><i data-lucide="utensils"></i></span><span><b data-i18n="dinein">Ирж идэх</b><small data-i18n="dinein_sub">Урьдчилж захиалаад цагтаа ирнэ</small></span></span></label>
         </div>
         <div id="deliveryBox" class="sub">
-          <div class="mapHead"><span><b>Хүргэх цэг</b><small class="muted">Газрын зураг дээр дарж тэмдэглэнэ үү</small></span>
-            <button type="button" class="btn secondary sm" id="gps"><i data-lucide="locate-fixed"></i>Миний байршил</button></div>
-          <div class="placeSearch"><i data-lucide="search"></i><input id="placeQ" type="search" autocomplete="off" placeholder="Ойролцоох газар хайх: 21-р байр, 1-р сургууль, Номин…" aria-label="Ойролцоох газар хайх" aria-controls="placeList"><ul class="placeList" id="placeList" role="listbox" hidden></ul></div>
+          <div class="mapHead"><span><b data-i18n="drop_point">Хүргэх цэг</b><small class="muted" data-i18n="drop_tip">Газрын зураг дээр дарж тэмдэглэнэ үү</small></span>
+            <button type="button" class="btn secondary sm" id="gps" data-i18n="my_loc"><i data-lucide="locate-fixed"></i>Миний байршил</button></div>
+          <div class="placeSearch"><i data-lucide="search"></i><input id="placeQ" type="search" autocomplete="off" placeholder="Ойролцоох газар хайх: 21-р байр, 1-р сургууль, Номин…" aria-label="Ойролцоох газар хайх" aria-controls="placeList" data-i18n-aria="place_find" data-i18n-ph="place_ph"><ul class="placeList" id="placeList" role="listbox" hidden></ul></div>
           <div class="mapBox"><div id="map"></div></div>
           <div class="legend" id="legend"></div>
-          <div class="zone" id="zoneInfo"><i data-lucide="map-pin"></i><span>Хүргэх цэгээ сонгоогүй байна</span></div>
-          <label class="field"><span>Дэлгэрэнгүй хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот"></textarea></label>
+          <div class="zone" id="zoneInfo"><i data-lucide="map-pin"></i><span data-i18n="zone_none">Хүргэх цэгээ сонгоогүй байна</span></div>
+          <label class="field"><span data-i18n="addr_full">Дэлгэрэнгүй хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот" data-i18n-ph="addr_ph"></textarea></label>
         </div>
-        <div id="dineBox" class="sub dine" hidden><span><b>Хэдэн хүн ирэх вэ</b><small class="muted">Ширээ бэлдэхэд хэрэгтэй</small></span>
-          <div class="stepper" id="guests"><button type="button" data-g="-1" aria-label="Хасах"><i data-lucide="minus"></i></button><output id="gN" aria-live="polite">2</output><button type="button" data-g="1" aria-label="Нэмэх"><i data-lucide="plus"></i></button></div></div>
+        <div id="dineBox" class="sub dine" hidden><span><b data-i18n="guests_q">Хэдэн хүн ирэх вэ</b><small class="muted" data-i18n="guests_tip">Ширээ бэлдэхэд хэрэгтэй</small></span>
+          <div class="stepper" id="guests"><button type="button" data-g="-1" aria-label="Хасах" data-i18n-aria="minus"><i data-lucide="minus"></i></button><output id="gN" aria-live="polite">2</output><button type="button" data-g="1" aria-label="Нэмэх" data-i18n-aria="plus"><i data-lucide="plus"></i></button></div></div>
         <div id="pickupBox" class="sub pickup" hidden></div>
       </fieldset>
 
       <fieldset class="panel step">
-        <legend><span class="num">2</span><span id="whenTitle">Хүлээн авах цаг</span></legend>
+        <legend><span class="num">2</span><span id="whenTitle" data-i18n="when_get">Хүлээн авах цаг</span></legend>
         <div class="opts">
-          <label class="opt"><input type="radio" name="when" value="now" checked><span class="optBox"><span class="oi"><i data-lucide="timer"></i></span><span><b>Яг одоо</b><small>Аль болох хурдан</small></span></span></label>
-          <label class="opt"><input type="radio" name="when" value="later"><span class="optBox"><span class="oi"><i data-lucide="calendar-clock"></i></span><span><b>Урьдчилж захиалах</b><small>Өнөөдөр эсвэл маргааш</small></span></span></label>
+          <label class="opt"><input type="radio" name="when" value="now" checked><span class="optBox"><span class="oi"><i data-lucide="timer"></i></span><span><b data-i18n="now_b">Яг одоо</b><small data-i18n="now_sub">Аль болох хурдан</small></span></span></label>
+          <label class="opt"><input type="radio" name="when" value="later"><span class="optBox"><span class="oi"><i data-lucide="calendar-clock"></i></span><span><b data-i18n="later_b">Урьдчилж захиалах</b><small data-i18n="later_sub">Өнөөдөр эсвэл маргааш</small></span></span></label>
         </div>
-        <label class="field" id="slotField" hidden><span>Цаг сонгох</span><select name="slot" id="slot"></select></label>
+        <label class="field" id="slotField" hidden><span data-i18n="slot">Цаг сонгох</span><select name="slot" id="slot"></select></label>
       </fieldset>
 
       <fieldset class="panel step">
-        <legend><span class="num">3</span>Холбоо барих</legend>
-        <button type="button" class="accHint" id="coLogin" hidden><i data-lucide="user"></i><span>Нэвтэрвэл утас, хаяг тань автоматаар бөглөгдөнө</span><b>Нэвтрэх</b></button>
-        <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel"></label>
-        <label class="field"><span>Тэмдэглэл <small class="muted">(заавал биш)</small></span><textarea name="note" maxlength="300" rows="2" placeholder="Жишээ нь: ногоогүй, халуун ногоо бага"></textarea></label>
+        <legend data-i18n="contact"><span class="num">3</span>Холбоо барих</legend>
+        <button type="button" class="accHint" id="coLogin" hidden><i data-lucide="user"></i><span data-i18n="login_hint">Нэвтэрвэл утас, хаяг тань автоматаар бөглөгдөнө</span><b data-i18n="login">Нэвтрэх</b></button>
+        <label class="field"><span data-i18n="phone">Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" data-i18n-ph="phone_ph"></label>
+        <label class="field"><span data-i18n="note">Тэмдэглэл <small class="muted" data-i18n="optional">(заавал биш)</small></span><textarea name="note" maxlength="300" rows="2" placeholder="Жишээ нь: ногоогүй, халуун ногоо бага" data-i18n-ph="note_ph"></textarea></label>
       </fieldset>
 
       <fieldset class="panel step">
-        <legend><span class="num">4</span>Төлбөр ба баримт</legend>
+        <legend data-i18n="pay_title"><span class="num">4</span>Төлбөр ба баримт</legend>
         <div class="opts" id="paySeg"></div>
         <div class="hint" id="payNote"></div>
-        <div class="vatRow"><span><b>НӨАТ баримт</b><small class="muted">И-баримт хэнд гаргах вэ</small></span>
-          <div class="seg"><label><input type="radio" name="vat" value="person" checked><span><i data-lucide="user"></i>Хувь хүн</span></label><label><input type="radio" name="vat" value="org"><span><i data-lucide="building-2"></i>Байгууллага</span></label></div></div>
+        <div class="vatRow"><span><b data-i18n="vat">НӨАТ баримт</b><small class="muted" data-i18n="vat_sub">И-баримт хэнд гаргах вэ</small></span>
+          <div class="seg"><label><input type="radio" name="vat" value="person" checked><span data-i18n="person"><i data-lucide="user"></i>Хувь хүн</span></label><label><input type="radio" name="vat" value="org"><span data-i18n="org"><i data-lucide="building-2"></i>Байгууллага</span></label></div></div>
         <div id="orgBox" class="orgGrid" hidden>
-          <label class="field"><span>Регистрийн дугаар</span><input name="vatReg" inputmode="numeric" maxlength="7" placeholder="7 оронтой"></label>
-          <label class="field"><span>Байгууллагын нэр</span><input name="vatName" maxlength="120" placeholder="Жишээ: ... ХХК"></label>
+          <label class="field"><span data-i18n="reg_no">Регистрийн дугаар</span><input name="vatReg" inputmode="numeric" maxlength="7" placeholder="7 оронтой" data-i18n-ph="reg_ph"></label>
+          <label class="field"><span data-i18n="org_name">Байгууллагын нэр</span><input name="vatName" maxlength="120" placeholder="Жишээ: ... ХХК" data-i18n-ph="org_ph"></label>
         </div>
       </fieldset>
     </div>
 
     <aside class="coSide"><div class="panel summary">
-      <div class="sumHead"><h2>Таны захиалга</h2><button type="button" class="btn ghost sm" id="editCart"><i data-lucide="pencil"></i>Засах</button></div>
+      <div class="sumHead"><h2 data-i18n="your_order">Таны захиалга</h2><button type="button" class="btn ghost sm" id="editCart" data-i18n="edit"><i data-lucide="pencil"></i>Засах</button></div>
       <ul class="sumItems" id="sumItems"></ul>
       <dl class="totals">
-        <div><dt>Хоолны дүн</dt><dd id="tSub">0₮</dd></div>
-        <div><dt>Хүргэлт</dt><dd id="tFee">—</dd></div>
-        <div id="tPackRow" hidden><dt>Хоолны сав</dt><dd id="tPack">0₮</dd></div>
-        <div class="grand"><dt>Нийт төлөх</dt><dd id="tAll">0₮</dd></div>
+        <div><dt data-i18n="food_total">Хоолны дүн</dt><dd id="tSub">0₮</dd></div>
+        <div><dt data-i18n="delivery">Хүргэлт</dt><dd id="tFee">—</dd></div>
+        <div id="tPackRow" hidden><dt data-i18n="pack">Хоолны сав</dt><dd id="tPack">0₮</dd></div>
+        <div class="grand"><dt data-i18n="total_pay">Нийт төлөх</dt><dd id="tAll">0₮</dd></div>
       </dl>
-      <button class="btn primary lg block" id="send"><span>Захиалга илгээх</span><i data-lucide="chevron-right"></i></button>
-      <p class="fine"><i data-lucide="info"></i>Илгээсний дараа захиалгын явцыг энэ хуудаснаас шууд харна.</p>
+      <button class="btn primary lg block" id="send"><span data-i18n="send">Захиалга илгээх</span><i data-lucide="chevron-right"></i></button>
+      <p class="fine" data-i18n="send_tip"><i data-lucide="info"></i>Илгээсний дараа захиалгын явцыг энэ хуудаснаас шууд харна.</p>
     </div></aside>
   </div>
 </form>
@@ -151,33 +152,33 @@
 </main>
 
 <footer class="foot"><div class="wrap footIn">
-  <div><b>Эрхэс ресторан</b><span id="fAddr"></span></div>
+  <div><b data-i18n="rest">Эрхэс ресторан</b><span id="fAddr"></span></div>
   <div><span id="fHours"></span><a id="fPhone" href="tel:88443608">88443608</a></div>
 </div></footer>
 
 <div class="overlay" id="cartDrawer" hidden><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-  <div class="dHead"><h2 id="cartTitle">Таны сагс</h2><button type="button" class="btn ghost icon" id="closeCart" aria-label="Хаах"><i data-lucide="x"></i></button></div>
+  <div class="dHead"><h2 id="cartTitle" data-i18n="cart_yours">Таны сагс</h2><button type="button" class="btn ghost icon" id="closeCart" aria-label="Хаах" data-i18n-aria="close"><i data-lucide="x"></i></button></div>
   <div class="dBody" id="cartItems"></div>
   <div class="dFoot" id="cartFoot">
-    <dl class="totals"><div><dt>Хоолны дүн</dt><dd id="dSub">0₮</dd></div><div><dt>Хүргэлт</dt><dd class="muted" id="dFee">Хаягаас хамаарна</dd></div><div id="dPackRow" hidden><dt>Хоолны сав</dt><dd id="dPack">0₮</dd></div></dl>
-    <button type="button" class="btn primary lg block" id="toCheckout"><span>Захиалга хийх</span><i data-lucide="chevron-right"></i></button>
+    <dl class="totals"><div><dt data-i18n="food_total">Хоолны дүн</dt><dd id="dSub">0₮</dd></div><div><dt data-i18n="delivery">Хүргэлт</dt><dd class="muted" id="dFee" data-i18n="by_addr">Хаягаас хамаарна</dd></div><div id="dPackRow" hidden><dt data-i18n="pack">Хоолны сав</dt><dd id="dPack">0₮</dd></div></dl>
+    <button type="button" class="btn primary lg block" id="toCheckout"><span data-i18n="checkout">Захиалга хийх</span><i data-lucide="chevron-right"></i></button>
   </div>
 </aside></div>
 
-<div class="overlay center" id="sheet" hidden><div class="sheetIn" id="sheetIn" role="dialog" aria-modal="true" aria-label="Хоолны дэлгэрэнгүй"></div></div>
+<div class="overlay center" id="sheet" hidden><div class="sheetIn" id="sheetIn" role="dialog" aria-modal="true" aria-label="Хоолны дэлгэрэнгүй" data-i18n-aria="dish_aria"></div></div>
 
 <button class="livePill" id="livePill" hidden></button>
 <button class="cartbar" id="cartbar" hidden></button>
-<nav class="bnav" id="bnav" aria-label="Үндсэн цэс">
-  <button type="button" data-tab="home" class="on"><i data-lucide="house"></i><span>Нүүр</span></button>
-  <button type="button" data-tab="search"><i data-lucide="search"></i><span>Хайх</span></button>
-  <button type="button" data-tab="hotel" data-hotel hidden><i data-lucide="bed-double"></i><span>Буудал</span></button>
-  <button type="button" data-tab="cart"><span class="bi"><i data-lucide="shopping-bag"></i><em id="bnCount" hidden>0</em></span><span>Сагс</span></button>
-  <button type="button" data-tab="orders"><i data-lucide="receipt"></i><span>Захиалга</span></button>
+<nav class="bnav" id="bnav" aria-label="Үндсэн цэс" data-i18n-aria="nav_aria">
+  <button type="button" data-tab="home" class="on"><i data-lucide="house"></i><span data-i18n="nav_home">Нүүр</span></button>
+  <button type="button" data-tab="search"><i data-lucide="search"></i><span data-i18n="search">Хайх</span></button>
+  <button type="button" data-tab="hotel" data-hotel hidden><i data-lucide="bed-double"></i><span data-i18n="hotel">Буудал</span></button>
+  <button type="button" data-tab="cart"><span class="bi"><i data-lucide="shopping-bag"></i><em id="bnCount" hidden>0</em></span><span data-i18n="cart">Сагс</span></button>
+  <button type="button" data-tab="orders"><i data-lucide="receipt"></i><span data-i18n="nav_order">Захиалга</span></button>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
-<script src="config.js"></script><script src="core.js"></script><script src="menu.js"></script><script src="landmarks.js"></script><script src="db.js"></script><script src="app.js"></script>
+<script src="config.js"></script><script src="core.js"></script><script src="lang-mn.js"></script><script src="lang-en.js"></script><script src="i18n.js"></script><script src="menu.js"></script><script src="landmarks.js"></script><script src="db.js"></script><script src="app.js"></script>
 </body></html>

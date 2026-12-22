@@ -70,9 +70,9 @@ function satLayer(map){
   return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]).addTo(map);
 }
 // Хэрэглэгчийн хуудас: хиймэл дагуул (үндсэн) + OpenStreetMap сонголт
-function baseLayers(map){
+function baseLayers(map,names=['Хиймэл дагуул','Энгийн']){
   const sat=satLayer(map);
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-  L.control.layers({'Хиймэл дагуул':sat,'Энгийн':osm},null,{position:'topright',collapsed:true}).addTo(map);
+  L.control.layers({[names[0]]:sat,[names[1]]:osm},null,{position:'topright',collapsed:true}).addTo(map);
   return sat;
 }

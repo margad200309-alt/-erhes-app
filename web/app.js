@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),F=$('#checkoutView');
 let S=CONFIG,MENU_NOW=[],map,pin,pos=null,trackTimer,lastFocus=null,tmap=null,liveD=null;
 const cart=new Map(),ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
 const PAY_IC={cash:'banknote',transfer:'landmark',qpay:'qr-code'};
-const PAY_SUB={cash:'Хоолоо авахдаа',transfer:'Банкны шилжүүлгээр',qpay:'QR кодоор'};
+const PAY_SUB=()=>({cash:tx('pay_cash_sub'),transfer:tx('pay_transfer_sub'),qpay:tx('pay_qpay_sub')});
 const val=n=>(F.querySelector(`[name=${n}]:checked`)||F.elements[n]).value;
 const item=id=>MENU_NOW.find(m=>m.id===id);
 const cartList=()=>[...cart].map(([id,qty])=>({m:item(id),qty})).filter(x=>x.m);
@@ -43,15 +43,16 @@ satLayer=function(map){
 /* ---------- Нээлттэй цаг ---------- */
 function refreshOpen(){
   const open=isOpen(S);
-  $('#openBadge').textContent=open?'Нээлттэй':'Хаалттай';$('#openBadge').className='status'+(open?'':' closed');
-  $('#closedNote').hidden=open;$('#closedNote').innerHTML=`${ic('clock')}<span>Одоо хаалттай (${esc(S.OPEN)}–${esc(S.CLOSE)}). Урьдчилсан захиалга авч байна.</span>`;
+  $('#openBadge').textContent=open?tx('open'):tx('closed');$('#openBadge').className='status'+(open?'':' closed');
+  $('#closedNote').hidden=open;$('#closedNote').innerHTML=`${ic('clock')}<span>${tx('closed_note',{a:esc(S.OPEN),b:esc(S.CLOSE)})}</span>`;
   const now=F.querySelector('[name=when][value=now]');now.disabled=!open;
   if(!open)F.querySelector('[name=when][value=later]').checked=true;
   fillSlots();syncWhen();paint();
 }
+const slotTx=s=>s.label.replace('Өнөөдөр',tx('today')).replace('Маргааш',tx('tomorrow')),whenTx=iso=>whenText(iso).replace('Өнөөдөр',tx('today'));
 function fillSlots(){
   const keep=$('#slot').value,list=slots(S);
-  $('#slot').innerHTML=list.map(s=>`<option value="${s.iso}">${s.label}</option>`).join('')||'<option value="">Боломжит цаг алга</option>';
+  $('#slot').innerHTML=list.map(s=>`<option value="${s.iso}">${slotTx(s)}</option>`).join('')||`<option value="">${tx('slot_none')}</option>`;
   if(list.some(s=>s.iso===keep))$('#slot').value=keep;
 }
 function syncWhen(){$('#slotField').hidden=val('when')!=='later'}
@@ -59,12 +60,12 @@ function syncWhen(){$('#slotField').hidden=val('when')!=='later'}
 /* ---------- Цэс ---------- */
 function dishHTML(m){
   const off=m.available===false;
-  return`<article class="dish${off?' off':''}" data-id="${m.id}" data-name="${esc(m.name.toLowerCase())}">
-    <button type="button" class="open" data-open="${m.id}" aria-label="${esc(m.name)} — дэлгэрэнгүй"></button>
-    <div class="dTx"><h3>${esc(m.name)}</h3>${m.ingredients||m.desc?`<p>${esc(m.ingredients||m.desc)}</p>`:''}
-      <div class="meta"><span class="price">${money(m.price)}</span>${m.portion?`<span class="tag">${esc(m.portion)}</span>`:''}${off?'<span class="tag dark">Дууссан</span>':''}</div></div>
+  return`<article class="dish${off?' off':''}" data-id="${m.id}" data-name="${esc((LANG==='en'?dn(m)+' '+m.name:m.name).toLowerCase())}">
+    <button type="button" class="open" data-open="${m.id}" aria-label="${tx('details_aria',{n:esc(dn(m))})}"></button>
+    <div class="dTx"><h3>${esc(dn(m))}</h3>${m.ingredients||dd(m,'desc')?`<p>${esc(LANG==='en'?dd(m,'desc')||td(m.ingredients):m.ingredients||m.desc)}</p>`:''}
+      <div class="meta"><span class="price">${money(m.price)}</span>${m.portion?`<span class="tag">${esc(td(m.portion))}</span>`:''}${off?`<span class="tag dark">${tx('sold_out')}</span>`:''}</div></div>
     ${pic(m).replace('</span>',`</span><span class="qty" data-q="${m.id}" hidden></span>`)}
-    ${off?'':`<button type="button" class="add" data-add="${m.id}" aria-label="${esc(m.name)} сагсанд нэмэх">${ic('plus')}</button>`}
+    ${off?'':`<button type="button" class="add" data-add="${m.id}" aria-label="${tx('add_aria',{n:esc(dn(m))})}">${ic('plus')}</button>`}
   </article>`;
 }
 let pickedCat=null;
@@ -84,18 +85,18 @@ addEventListener('scroll',spyCat,{passive:true});
 ['wheel','touchmove','keydown'].forEach(n=>addEventListener(n,()=>{pickedCat=null},{passive:true}));
 function renderMenu(){
   const cats=[...new Set(MENU_NOW.map(m=>m.cat))];
-  $('#tabs').innerHTML=cats.map((c,i)=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('');
+  $('#tabs').innerHTML=cats.map((c,i)=>`<button type="button" data-i="${i}">${esc(td(c))}</button>`).join('');
   $('#menu').innerHTML=cats.map((c,i)=>{const list=MENU_NOW.filter(m=>m.cat===c);
-    return`<section class="cat" id="cat${i}"><div class="catHead"><h2>${esc(c)}</h2><span>${list.length}</span></div><div class="grid">${list.map(dishHTML).join('')}</div></section>`}).join('');
+    return`<section class="cat" id="cat${i}"><div class="catHead"><h2>${esc(td(c))}</h2><span>${list.length}</span></div><div class="grid">${list.map(dishHTML).join('')}</div></section>`}).join('');
   const feat=(S.FEATURED||[]).map(item).filter(m=>m&&m.available!==false);
   $('#featuredSec').hidden=!feat.length;
   $('#featured').innerHTML=feat.map(m=>`<article class="fCard" data-id="${m.id}">
-      <button type="button" class="open dish-open" data-open="${m.id}" aria-label="${esc(m.name)} — дэлгэрэнгүй" style="position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer"></button>
+      <button type="button" class="open dish-open" data-open="${m.id}" aria-label="${tx('details_aria',{n:esc(dn(m))})}" style="position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer"></button>
       ${pic(m).replace('</span>',`</span><span class="qty" data-q="${m.id}" hidden></span>`)}
-      <div class="fTx"><b>${esc(m.name)}</b><div class="price">${money(m.price)}</div></div>
-      <button type="button" class="add" data-add="${m.id}" aria-label="${esc(m.name)} сагсанд нэмэх">${ic('plus')}</button></article>`).join('');
+      <div class="fTx"><b>${esc(dn(m))}</b><div class="price">${money(m.price)}</div></div>
+      <button type="button" class="add" data-add="${m.id}" aria-label="${tx('add_aria',{n:esc(dn(m))})}">${ic('plus')}</button></article>`).join('');
   fixImgs(document);paint();
-  $('#catRow').innerHTML=cats.map((c,i)=>`<button type="button" class="catBtn" data-i="${i}"><span class="ci">${ic(catIcon(c))}</span>${esc(c)}</button>`).join('');
+  $('#catRow').innerHTML=cats.map((c,i)=>`<button type="button" class="catBtn" data-i="${i}"><span class="ci">${ic(catIcon(c))}</span>${esc(td(c))}</button>`).join('');
   paint();
   // Дарсан ангилал нь хэрэглэгч өөрөө гүйлгэх хүртэл тэмдэглэгээтэй үлдэнэ (сүүлийн богино ангилал дээд хэсэгт хүрдэггүй)
   document.querySelectorAll('#tabs button,#catRow button').forEach(b=>b.onclick=()=>{pickedCat='cat'+b.dataset.i;document.getElementById(pickedCat).scrollIntoView({behavior:'smooth'});markCat(pickedCat)});
@@ -114,7 +115,7 @@ function addToCart(m,n,src){
   if(m.available===false)return;
   cart.set(m.id,Math.min(50,(cart.get(m.id)||0)+n));syncQty();
   const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
-  toast(`${m.name} сагсанд нэмэгдлээ`,'ok');
+  toast(tx('added',{n:dn(m)}),'ok');
 }
 const saveCart=()=>ls.set('erkhes_cart',{at:Date.now(),c:[...cart]});
 function syncQty(){saveCart();document.querySelectorAll('[data-q]').forEach(q=>{const n=cart.get(+q.dataset.q)||0;q.hidden=!n;q.textContent=n});updateCart()}
@@ -122,7 +123,7 @@ function updateCart(){
   const n=count(),v=current();
   $('#cartCount').textContent=n;$('#bnCount').textContent=n;$('#bnCount').hidden=!n;
   $('#cartbar').hidden=v!=='menu'||!n;document.body.classList.toggle('hasCart',!$('#cartbar').hidden);
-  $('#cartbar').innerHTML=`<span class="n">${n}</span><span class="sp">Сагс харах</span><strong>${money(subtotal())}</strong>`;
+  $('#cartbar').innerHTML=`<span class="n">${n}</span><span class="sp">${tx('cart_see')}</span><strong>${money(subtotal())}</strong>`;
   if(!$('#cartDrawer').hidden)renderDrawer();
 }
 
@@ -130,23 +131,23 @@ function updateCart(){
 function openItem(m){
   const inCart=cart.get(m.id)||0;let q=inCart||1;
   const sh=$('#sheetIn'),off=m.available===false;
-  sh.setAttribute('aria-label','Хоолны дэлгэрэнгүй');
+  sh.setAttribute('aria-label',tx('dish_aria'));
   sh.innerHTML=`<div class="sheetPic">${pic(m,'pic sheetPicIn').replace('class="pic sheetPicIn"','class="pic" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0"')}
-      <button type="button" class="xBtn" data-close aria-label="Хаах">${ic('x')}</button></div>
-    <div class="sBody"><h2>${esc(m.name)}</h2><div class="sPrice">${money(m.price)}</div>
-      ${m.desc?`<p class="sDesc">${esc(m.desc)}</p>`:''}
-      ${m.portion||m.ingredients?`<dl class="specs">${m.portion?`<div>${ic('users')}<dt>Порц</dt><dd>${esc(m.portion)}</dd></div>`:''}${m.ingredients?`<div>${ic('leaf')}<dt>Орц</dt><dd>${esc(m.ingredients)}</dd></div>`:''}</dl>`:''}
+      <button type="button" class="xBtn" data-close aria-label="${tx('close')}">${ic('x')}</button></div>
+    <div class="sBody"><h2>${esc(dn(m))}</h2><div class="sPrice">${money(m.price)}</div>
+      ${dd(m,'desc')?`<p class="sDesc">${esc(dd(m,'desc'))}</p>`:''}
+      ${m.portion||m.ingredients?`<dl class="specs">${m.portion?`<div>${ic('users')}<dt>${tx('portion')}</dt><dd>${esc(td(m.portion))}</dd></div>`:''}${m.ingredients?`<div>${ic('leaf')}<dt>${tx('ingredients')}</dt><dd>${esc(td(m.ingredients))}</dd></div>`:''}</dl>`:''}
     </div>
-    ${off?`<div class="soldNote">${ic('circle-x')}Өнөөдөр дууссан байна</div>`:
-    `<div class="sFoot"><div class="stepper"><button type="button" data-d="-1" aria-label="Хасах">${ic('minus')}</button><output id="sq">${q}</output><button type="button" data-d="1" aria-label="Нэмэх">${ic('plus')}</button></div>
+    ${off?`<div class="soldNote">${ic('circle-x')}${tx('sold_today')}</div>`:
+    `<div class="sFoot"><div class="stepper"><button type="button" data-d="-1" aria-label="${tx('minus')}">${ic('minus')}</button><output id="sq">${q}</output><button type="button" data-d="1" aria-label="${tx('plus')}">${ic('plus')}</button></div>
       <button type="button" class="btn primary lg" id="addBtn"></button></div>`}`;
   fixImgs(sh);paint();
   const draw=()=>{const b=$('#addBtn');if(!b)return;$('#sq').textContent=q;
-    b.innerHTML=q?`<span>${inCart?'Шинэчлэх':'Нэмэх<span class="long"> сагсанд</span>'}</span><span style="opacity:.6">·</span><span>${money(m.price*q)}</span>`:'Сагснаас хасах';
+    b.innerHTML=q?`<span>${inCart?tx('update'):`${tx('plus')}<span class="long"> ${tx('to_cart')}</span>`}</span><span style="opacity:.6">·</span><span>${money(m.price*q)}</span>`:tx('remove_cart');
     b.classList.toggle('danger',!q);b.classList.toggle('primary',!!q)};
   sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{q=Math.min(50,Math.max(inCart?0:1,q+ +b.dataset.d));draw()});
   if($('#addBtn'))$('#addBtn').onclick=()=>{
-    if(q){cart.set(m.id,q);toast(inCart?'Сагс шинэчлэгдлээ':`${m.name} сагсанд нэмэгдлээ`,'ok');const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+    if(q){cart.set(m.id,q);toast(inCart?tx('cart_updated'):tx('added',{n:dn(m)}),'ok');const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
     else cart.delete(m.id);syncQty();closeOverlay('#sheet')};
   draw();openOverlay('#sheet');
 }
@@ -163,12 +164,12 @@ function renderDrawer(){
   const list=cartList();
   $('#cartFoot').hidden=!list.length;
   $('#cartItems').innerHTML=list.length?list.map(({m,qty})=>`<div class="cLine">${pic(m)}
-      <div><b>${esc(m.name)}</b><small>${money(m.price)}</small></div>
+      <div><b>${esc(dn(m))}</b><small>${money(m.price)}</small></div>
       <div class="right"><strong>${money(m.price*qty)}</strong>
-        <div class="stepper sm"><button type="button" data-id="${m.id}" data-d="-1" aria-label="${qty>1?'Хасах':'Устгах'}">${ic(qty>1?'minus':'trash-2')}</button><output>${qty}</output><button type="button" data-id="${m.id}" data-d="1" aria-label="Нэмэх">${ic('plus')}</button></div></div></div>`).join('')
-    :`<div class="empty"><span class="ei">${ic('shopping-bag')}</span><b>Сагс хоосон байна</b><span>Цэснээс дуртай хоолоо сонгоорой.</span></div>`;
+        <div class="stepper sm"><button type="button" data-id="${m.id}" data-d="-1" aria-label="${qty>1?tx('minus'):tx('delete')}">${ic(qty>1?'minus':'trash-2')}</button><output>${qty}</output><button type="button" data-id="${m.id}" data-d="1" aria-label="${tx('plus')}">${ic('plus')}</button></div></div></div>`).join('')
+    :`<div class="empty"><span class="ei">${ic('shopping-bag')}</span><b>${tx('cart_empty')}</b><span>${tx('cart_empty_tip')}</span></div>`;
   $('#dSub').textContent=money(subtotal());$('#dPackRow').hidden=!S.PACK_FEE;$('#dPack').textContent=money(S.PACK_FEE||0);
-  $('#dFee').textContent=`${money(S.ZONES[0].fee)}-аас (очиж авбал 0₮)`;
+  $('#dFee').textContent=tx('fee_from_pick',{x:money(S.ZONES[0].fee)});
   $('#cartItems').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,n=Math.min(50,(cart.get(id)||0)+ +b.dataset.d);n?cart.set(id,n):cart.delete(id);syncQty()});
   fixImgs($('#cartItems'));paint();
 }
@@ -189,7 +190,7 @@ $('#guests').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;guest
 /* ---------- Checkout ---------- */
 function renderSummary(){
   if(!count()){view('menu');return}
-  $('#sumItems').innerHTML=cartList().map(({m,qty})=>`<li><span><b>${qty}×</b>${esc(m.name)}</span><strong>${money(m.price*qty)}</strong></li>`).join('');
+  $('#sumItems').innerHTML=cartList().map(({m,qty})=>`<li><span><b>${qty}×</b>${esc(dn(m))}</span><strong>${money(m.price*qty)}</strong></li>`).join('');
   totals();
 }
 function fee(){ // null = тооцох боломжгүй
@@ -200,54 +201,55 @@ function totals(){
   const f=fee(),sub=subtotal(),pickup=noDelivery(),pack=isDine()?0:S.PACK_FEE||0;
   $('#tPackRow').hidden=!pack;$('#tPack').textContent=money(pack);
   $('#tSub').textContent=money(sub);
-  $('#tFee').textContent=pickup?'0₮':f===null?'Цэг сонгоно уу':money(f);
+  $('#tFee').textContent=pickup?'0₮':f===null?tx('pick_point'):money(f);
   $('#tFee').classList.toggle('muted',!pickup&&f===null);
   $('#tAll').textContent=f===null?money(sub+pack)+'+':money(sub+f+pack);
 }
+const paintLegend=()=>{$('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]}"></i>${i?S.ZONES[i-1].km:0}–${z.km} ${tx('km')} · ${money(z.fee)}</span>`).join('');};
 function initMap(){
   if(map){setTimeout(()=>map.invalidateSize(),60);return}
   map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
-  baseLayers(map);
+  baseLayers(map,[tx('sat'),tx('plain')]);
   [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillColor:ZC[i],fillOpacity:.06,interactive:false}).addTo(map)});
-  L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip('Эрхэс ресторан');
+  L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip(tx('rest'));
   map.fitBounds(L.latLng(S.CENTER).toBounds(S.ZONES.at(-1).km*2000));
   map.on('click',e=>setPos(e.latlng));
-  $('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]}"></i>${i?S.ZONES[i-1].km:0}–${z.km} км · ${money(z.fee)}</span>`).join('');
+  paintLegend();
   setTimeout(()=>map.invalidateSize(),60);
 }
 function setPos(ll){
   pos=ll;if(pin)pin.setLatLng(ll);else{pin=L.marker(ll,{draggable:true,icon:L.divIcon({className:'',html:`<span class="pinHome">${ic('house')}</span>`,iconSize:[40,40],iconAnchor:[20,40]})}).addTo(map);pin.on('dragend',()=>setPos(pin.getLatLng()));paint()}
   const d=km(S.CENTER,[ll.lat,ll.lng]),z=zoneOf(S,d);
   $('#zoneInfo').className='zone '+(z<0?'bad':'ok');
-  const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">Ойролцоо: ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} м)`}</span>`:'';
-  $('#zoneInfo').innerHTML=z<0?`${ic('triangle-alert')}<span>Зай ${d.toFixed(1)} км — хүргэлтийн бүсээс гадуур. Очиж авах эсвэл ${esc(S.PHONE)} руу залгана уу.${near}</span>`
-    :`${ic('circle-check')}<span>Зай ${d.toFixed(1)} км · ${z+1}-р бүс · Хүргэлт <b>${money(S.ZONES[z].fee)}</b>${near}</span>`;
+  const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">${tx('nearby')} ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} ${tx('m')})`}</span>`:'';
+  $('#zoneInfo').innerHTML=z<0?`${ic('triangle-alert')}<span>${tx('zone_bad',{d:d.toFixed(1),p:esc(S.PHONE)})}${near}</span>`
+    :`${ic('circle-check')}<span>${tx('zone_ok',{d:d.toFixed(1),z:z+1})} <b>${money(S.ZONES[z].fee)}</b>${near}</span>`;
   const ad=F.elements.address;if(nb&&(!ad.value.trim()||ad.dataset.auto===ad.value)){ad.value=`${nb.l[0]} орчим, `;ad.dataset.auto=ad.value}
   paint();totals();
 }
 function syncType(){
   const pickup=noDelivery(),dine=isDine();$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;$('#dineBox').hidden=!dine;
   // Ирж идэхэд цагаа сонгуулна; буцаад хүргэлт сонговол өмнөх сонголт нь сэргэнэ
-  $('#whenTitle').textContent=dine?'Ирэх цаг':'Хүлээн авах цаг';
+  $('#whenTitle').textContent=dine?tx('when_come'):tx('when_get');
   const W=v=>F.querySelector(`[name=when][value=${v}]`);
   if(dine&&whenKept===null){whenKept=val('when');W('later').checked=true;syncWhen()}
   else if(!dine&&whenKept!==null){if(whenKept==='now'&&!W('now').disabled)W('now').checked=true;whenKept=null;syncWhen()}
   if(!pickup){initMap();if(!pos&&prof&&prof.lat!=null)setPos(L.latLng(prof.lat,prof.lng))}totals();
 }
 function renderPay(){
-  $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(p.label)}</b><small>${esc(PAY_SUB[p.id]||'')}</small></span></span></label>`).join('');
+  $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(td(p.label))}</b><small>${esc(PAY_SUB()[p.id]||'')}</small></span></span></label>`).join('');
   F.querySelectorAll('[name=payment]').forEach(r=>r.onchange=payNote);payNote();paint();
 }
 // Данс: IBAN-тай нь болон дангаар нь тусад нь хуулна. d байвал (захиалга өгсний дараа) дүн, гүйлгээний утга нэмэгдэнэ
-function bankBox(d){const b=S.BANK,row=(l,show,copy)=>`<div class="bkRow"><span><small>${l}</small><b>${esc(show)}</b></span>${copy?`<button type="button" class="btn secondary sm" data-copy="${esc(copy)}" aria-label="${l} хуулах">${ic('copy')}Хуулах</button>`:''}</div>`;
-  return`<div class="bank">${row('Банк',b.NAME)}${row('IBAN-тай данс',`${b.IBAN} ${b.ACCOUNT}`,b.IBAN+b.ACCOUNT)}${row('Дансны дугаар',b.ACCOUNT,b.ACCOUNT)}${row('Данс эзэмшигч',b.HOLDER)}${d?row('Шилжүүлэх дүн',money(d.total),String(Number(d.total)))+row('Гүйлгээний утга',String(Number(d.id)),String(Number(d.id))):''}</div>`}
+function bankBox(d){const b=S.BANK,row=(l,show,copy)=>`<div class="bkRow"><span><small>${l}</small><b>${esc(show)}</b></span>${copy?`<button type="button" class="btn secondary sm" data-copy="${esc(copy)}" aria-label="${tx('copy_aria',{x:l})}">${ic('copy')}${tx('copy')}</button>`:''}</div>`;
+  return`<div class="bank">${row(tx('bank'),td(b.NAME))}${row(tx('iban'),`${b.IBAN} ${b.ACCOUNT}`,b.IBAN+b.ACCOUNT)}${row(tx('acc_no'),b.ACCOUNT,b.ACCOUNT)}${row(tx('holder'),td(b.HOLDER))}${d?row(tx('amount'),money(d.total),String(Number(d.total)))+row(tx('purpose'),String(Number(d.id)),String(Number(d.id))):''}</div>`}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){
-  const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok)return toast('Хуулж чадсангүй. Дугаарыг дарж сонгоно уу.')}
-  toast('Хууллаа: '+t,'ok')}
+  const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok)return toast(tx('copy_fail'))}
+  toast(`${tx('copied')} `+t,'ok')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyText(b.dataset.copy)});
 function payNote(){const n=$('#payNote'),p=val('payment');
-  if(p==='transfer'&&S.BANK){n.innerHTML=bankBox()+'<span>Захиалга илгээсний дараа гарах захиалгын дугаарыг гүйлгээний утгад бичнэ үү.</span>';return paint()}
-  n.textContent=p==='transfer'?'Дансны мэдээллийг ресторан захиалга баталгаажуулахдаа утсаар өгнө.':p==='cash'?'Хоолоо хүлээн авахдаа бэлнээр төлнө.':''}
+  if(p==='transfer'&&S.BANK){n.innerHTML=bankBox()+`<span>${tx('pay_tr_note')}</span>`;return paint()}
+  n.textContent=p==='transfer'?tx('pay_tr_none'):p==='cash'?tx('pay_cash_note'):''}
 
 F.querySelectorAll('[name=type]').forEach(r=>r.onchange=syncType);
 F.querySelectorAll('[name=when]').forEach(r=>r.onchange=syncWhen);
@@ -258,32 +260,33 @@ $('#back').onclick=()=>view('menu');
 const PL=$('#placeList');
 $('#placeQ').addEventListener('input',()=>{const q=$('#placeQ').value,r=findPlaces(q);
   if(q.trim().length<2){PL.hidden=true;return}
-  PL.innerHTML=r.length?r.map((l,i)=>`<li><button type="button" data-p="${i}"><span class="pi">${ic(l[2])}</span><span><b>${esc(l[0])}</b><small>${esc(l[1])} · рестораноос ${km(S.CENTER,[l[3],l[4]]).toFixed(1)} км</small></span></button></li>`).join('')
-    :'<li class="none">Олдсонгүй. Газрын зураг дээр шууд дарж тэмдэглэнэ үү.</li>';
+  PL.innerHTML=r.length?r.map((l,i)=>`<li><button type="button" data-p="${i}"><span class="pi">${ic(l[2])}</span><span><b>${esc(l[0])}</b><small>${esc(td(l[1]))} · ${tx('place_dist',{d:km(S.CENTER,[l[3],l[4]]).toFixed(1)})}</small></span></button></li>`).join('')
+    :`<li class="none">${tx('place_none')}</li>`;
   PL.hidden=false;paint();
   PL.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=r[+b.dataset.p],ll=L.latLng(l[3],l[4]);
     map.setView(ll,17);setPos(ll);PL.hidden=true;$('#placeQ').value=l[0];
-    toast('Цэгийг яг байрныхаа үүдэнд зөөж болно','ok')})});
+    toast(tx('pin_tip'),'ok')})});
 document.addEventListener('click',e=>{if(!e.target.closest('.placeSearch'))PL.hidden=true});
 $('#placeQ').addEventListener('keydown',e=>{if(e.key==='Escape')PL.hidden=true});
 $('#gps').onclick=()=>{
-  if(!navigator.geolocation)return toast('Зураг дээр цэгээ тавина уу.');
+  if(!navigator.geolocation)return toast(tx('gps_none'));
   const b=$('#gps');b.classList.add('loading');
   navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('loading');const ll=L.latLng(p.coords.latitude,p.coords.longitude);setPos(ll);map.setView(ll,16)},
-    ()=>{b.classList.remove('loading');toast('Байршил авч чадсангүй. Зураг дээр цэгээ тавина уу.')},{enableHighAccuracy:true,timeout:10000});
+    ()=>{b.classList.remove('loading');toast(tx('gps_fail'))},{enableHighAccuracy:true,timeout:10000});
 };
+const errTx=e=>{const k=Object.keys(ERR).find(k=>String(e&&e.message||e).includes(k));return k?tx('err_'+k):tx('err_send',{p:CONFIG.PHONE})};
 function bad(el,msg){toast(msg);if(el){el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),300)}}
 F.onsubmit=async e=>{
   e.preventDefault();
   const type=val('type'),later=val('when')==='later',phone=F.elements.phone.value.trim(),reg=F.elements.vatReg.value.trim();
-  if(!count())return toast('Сагс хоосон байна.');
-  if(type==='delivery'){if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast('Хүргэх цэгээ газрын зураг дээр тэмдэглэнэ үү.')}
-    if(fee()===null)return toast(ERR.out_of_zone);
-    if(!F.elements.address.value.trim())return bad(F.elements.address,'Хаягаа (байр, орц, тоот) бичнэ үү.')}
-  if(!later&&!isOpen(S))return toast(ERR.closed);
-  if(later&&!$('#slot').value)return bad($('#slot'),'Захиалгын цаг сонгоно уу.');
-  if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,'Утасны дугаар 8 оронтой байна.');
-  if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,ERR.vat);
+  if(!count())return toast(tx('cart_empty_dot'));
+  if(type==='delivery'){if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast(tx('need_point'))}
+    if(fee()===null)return toast(tx('err_out_of_zone'));
+    if(!F.elements.address.value.trim())return bad(F.elements.address,tx('need_addr'))}
+  if(!later&&!isOpen(S))return toast(tx('err_closed'));
+  if(later&&!$('#slot').value)return bad($('#slot'),tx('need_slot'));
+  if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,tx('need_phone'));
+  if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,tx('err_vat'));
   const dine=type==='dinein',note=F.elements.note.value.trim();
   const o={type:dine?'pickup':type,dine_in:dine,guests:dine?guests:null,scheduled_for:later?$('#slot').value:null,phone,note:dine?`Ирж идэх · ${guests} хүн${note?'. '+note:''}`:note,
     address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'?pos.lat:null,lng:type==='delivery'?pos.lng:null,
@@ -295,32 +298,34 @@ F.onsubmit=async e=>{
     const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
     ls.set('erkhes_my',[...refs(),user?{...ref,u:user.id}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
     rememberMe(o);track(ref);
-  }catch(err){toast(errText(err));if(String(err.message).includes('sold_out'))load()}
+  }catch(err){toast(errTx(err));if(String(err.message).includes('sold_out'))load()}
   finally{btn.disabled=false;btn.classList.remove('loading')}
 };
 
 /* ---------- Захиалгын явц ---------- */
 const STEP_IC={accepted:'circle-check',cooking:'chef-hat',delivering:'bike',ready:'hand-platter',done:'package-check'};
-const HEAD={new:['Захиалга илгээгдлээ','Ресторан удахгүй хүлээн авна'],accepted:['Захиалгыг хүлээн авлаа','Тун удахгүй бэлтгэж эхэлнэ'],
-  cooking:['Бэлтгэж байна','Тогооч таны хоолыг бэлтгэж байна'],delivering:['Замд явж байна','Хүргэгч таны зүг явж байна'],
-  ready:['Бэлэн боллоо','Ресторан дээр ирж авна уу'],done:['Амжилттай','Сайхан хооллоорой!'],cancelled:['Захиалга цуцлагдсан','Асуух зүйл байвал ресторан руу залгана уу']};
-const ALLSTEPS=d=>[['new','Илгээсэн'],...STEPS[d.type].map(([k,l])=>[k,{accepted:'Хүлээж авсан',cooking:'Бэлтгэж байна',delivering:'Замд',ready:'Бэлэн',done:d.type==='delivery'?'Хүргэсэн':dineOf(d)?'Үйлчилсэн':'Авсан'}[k]||l])];
+const HEAD=()=>({new:[tx('h_new'),tx('h_new_s')],accepted:[tx('h_accepted'),tx('h_accepted_s')],
+  cooking:[tx('h_cooking'),tx('h_cooking_s')],delivering:[tx('h_delivering'),tx('h_delivering_s')],
+  ready:[tx('h_ready'),tx('h_ready_s')],done:[tx('h_done'),tx('h_done_s')],cancelled:[tx('h_cancelled'),tx('h_cancelled_s')]});
+const ALLSTEPS=d=>[['new',tx('st_sent')],...STEPS[d.type].map(([k,l])=>[k,{accepted:tx('st_accepted'),cooking:tx('h_cooking'),delivering:tx('st_way'),ready:tx('st_ready'),done:d.type==='delivery'?tx('st_delivered'):dineOf(d)?tx('st_served'):tx('st_taken')}[k]||l])];
 const hm=iso=>iso?ubParts(new Date(iso)).hm:'';
-function stepLabel(d){if(d.status==='new')return'Хүлээгдэж байна';if(d.status==='cancelled')return'Цуцлагдсан';if(dineOf(d)&&d.status==='done')return'Үйлчилсэн';return(STEPS[d.type].find(s=>s[0]===d.status)||[,''])[1]}
+function stepLabel(d){if(d.status==='new')return tx('st_waiting');if(d.status==='cancelled')return tx('st_cancelled');if(dineOf(d)&&d.status==='done')return tx('st_served');return STEPS[d.type].some(s=>s[0]===d.status)?{accepted:tx('st_accepted'),cooking:tx('h_cooking'),delivering:tx('st_way'),ready:tx('st_ready_pick'),done:d.type==='delivery'?tx('st_delivered'):tx('st_taken')}[d.status]:''}
+let trackRef=null;
 async function track(ref){
+  trackRef=ref;
   view('track');
   $('#trackView').innerHTML=`<div class="tLayout"><div class="tMap"><div id="tmap"></div>
-      <div class="tFloat"><button type="button" class="fab" id="tBack" aria-label="Буцах">${ic('arrow-left')}</button><span class="oChip" id="oChip">Захиалга #${Number(ref.id)}</span><button type="button" class="fab" id="tFit" aria-label="Газрын зургийг төвлөрүүлэх">${ic('locate-fixed')}</button></div></div>
+      <div class="tFloat"><button type="button" class="fab" id="tBack" aria-label="${tx('back')}">${ic('arrow-left')}</button><span class="oChip" id="oChip">${tx('ord_no')}${Number(ref.id)}</span><button type="button" class="fab" id="tFit" aria-label="${tx('fit_aria')}">${ic('locate-fixed')}</button></div></div>
     <div class="tSheet" id="tSheet"><div class="tBlock"><div class="sk" style="height:18px;width:40%"></div><div class="sk" style="height:30px;width:70%;margin-top:10px"></div><div class="sk" style="height:6px;margin-top:20px"></div></div><div class="tBlock"><div class="sk" style="height:120px"></div></div></div></div>`;
   paint();$('#tBack').onclick=()=>mine().length>1?renderOrders():view('menu');
   let first=true,shown=false;
   // Ачаалж чадахгүй бол хоосон skeleton-оор үлдээхгүй: шалтгаан ба "Дахин оролдох" товч харуулна
   const fail=e=>{console.warn('track failed:',e);if(shown)return; // өмнө нь харагдсан бол түр алдаанд хуудсыг солихгүй
-    $('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('wifi-off')}</span><b>Захиалгын мэдээллийг ачаалж чадсангүй</b>
-      <p class="small muted">${/function|does not exist|PGRST/i.test(String(e&&e.message))?'Сервер (Supabase) бүрэн тохируулагдаагүй байна. Ресторан руу залгана уу.':/fetch|network/i.test(String(e&&e.message))?'Интернэт холболтоо шалгана уу.':esc(String(e&&e.message||e||'Сүлжээний алдаа'))}</p><button type="button" class="btn secondary" id="tRetry">${ic('refresh-cw')}Дахин оролдох</button></div>`;
+    $('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('wifi-off')}</span><b>${tx('tr_fail')}</b>
+      <p class="small muted">${/function|does not exist|PGRST/i.test(String(e&&e.message))?tx('err_server'):/fetch|network/i.test(String(e&&e.message))?tx('err_net'):esc(String(e&&e.message||e||tx('err_netword')))}</p><button type="button" class="btn secondary" id="tRetry">${ic('refresh-cw')}${tx('retry')}</button></div>`;
     paint();$('#tRetry').onclick=()=>{$('#tSheet').innerHTML='<div class="tBlock sk"></div>';go()}};
   const go=async()=>{let d;try{d=await trackOrder(ref)}catch(e){return fail(e)}
-    if(!d){$('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('inbox')}</span><b>Захиалга олдсонгүй</b></div>`;paint();return clearInterval(trackTimer)}
+    if(!d){$('#tSheet').innerHTML=`<div class="empty"><span class="ei">${ic('inbox')}</span><b>${tx('tr_none')}</b></div>`;paint();return clearInterval(trackTimer)}
     try{if(first){first=false;drawTrackMap(d)}else moveBike(d)}catch(e){console.warn('map failed:',e)} // газрын зураг ачаалагдаагүй ч мэдээлэл харагдана
     try{renderTrack(d);shown=true}catch(e){return fail(e)}if(['done','cancelled'].includes(d.status))clearInterval(trackTimer)};
   await go();clearInterval(trackTimer);trackTimer=setInterval(go,8000);
@@ -330,7 +335,7 @@ let bike=null,routeLL=null;
 function drawTrackMap(d){
   if(tmap){tmap.remove();tmap=null}bike=null;
   tmap=L.map('tmap',{zoomControl:false,attributionControl:true,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,15);
-  baseLayers(tmap);
+  baseLayers(tmap,[tx('sat'),tx('plain')]);
   L.marker(S.CENTER,{icon:divIcon('pinRest','store'),interactive:false}).addTo(tmap);
   if(d.type==='delivery'&&d.lat!=null){
     const dest=[Number(d.lat),Number(d.lng)];routeLL=[S.CENTER,dest];
@@ -350,29 +355,31 @@ function moveBike(d){ // хүргэгчийн жинхэнэ GPS байхгүй 
   const p=[routeLL[0][0]+(routeLL[1][0]-routeLL[0][0])*f,routeLL[0][1]+(routeLL[1][1]-routeLL[0][1])*f];
   if(bike)bike.setLatLng(p);else{bike=L.marker(p,{icon:divIcon('pinBike','bike',44),interactive:false,zIndexOffset:500}).addTo(tmap);paint()}
 }
+// Захиалгад монгол нэр хадгалагддаг. Англи дээр одоогийн цэсээс англи нэрийг нь олж харуулна
+const orderName=i=>{const m=LANG==='en'&&item(Number(i.id));return m&&m.name===i.name?dn(m):i.name};
 function renderTrack(d){
-  const h=dineOf(d)&&d.status==='ready'?['Хоол бэлэн боллоо','Ресторанд ирээд хооллоорой']:HEAD[d.status]||HEAD.new,cancel=d.status==='cancelled',all=ALLSTEPS(d),cur=all.findIndex(x=>x[0]===d.status),e=eta(d,S),t=d.status_times||{};
+  const h=dineOf(d)&&d.status==='ready'?[tx('h_dine'),tx('h_dine_s')]:HEAD()[d.status]||HEAD().new,cancel=d.status==='cancelled',all=ALLSTEPS(d),cur=all.findIndex(x=>x[0]===d.status),e=eta(d,S),t=d.status_times||{};
   const deliv=d.type==='delivery',done=d.status==='done';
-  $('#oChip').textContent=`Захиалга #${Number(d.id)}`;
+  $('#oChip').textContent=`${tx('ord_no')}${Number(d.id)}`;
   $('#tSheet').innerHTML=`
-  <div class="tBlock"><div class="tHead"><div><span class="tLive${done||cancel?' off':''}"><i></i>${done?'Дууссан':cancel?'Цуцлагдсан':'Шууд · '+esc(hm(new Date().toISOString()))}</span>
-      <h1>${h[0]}</h1><p>${h[1]}${deliv&&d.distance_km!=null&&!done&&!cancel?` · ${Number(d.distance_km).toFixed(1)} км`:''}</p></div>
-    ${e?`<div class="etaBox">${e.min>0?`<b>${e.min}<small>мин</small></b><span>~${esc(hm(new Date(e.at).toISOString()))}</span>`:'<b style="font-size:18px">Удахгүй</b><span>ирнэ</span>'}</div>`:''}</div>
+  <div class="tBlock"><div class="tHead"><div><span class="tLive${done||cancel?' off':''}"><i></i>${done?tx('done_tag'):cancel?tx('st_cancelled'):`${tx('live')} `+esc(hm(new Date().toISOString()))}</span>
+      <h1>${h[0]}</h1><p>${h[1]}${deliv&&d.distance_km!=null&&!done&&!cancel?` · ${Number(d.distance_km).toFixed(1)} ${tx('km')}`:''}</p></div>
+    ${e?`<div class="etaBox">${e.min>0?`<b>${e.min}<small>${tx('min')}</small></b><span>~${esc(hm(new Date(e.at).toISOString()))}</span>`:`<b style="font-size:18px">${tx('soon')}</b><span>${tx('arrives')}</span>`}</div>`:''}</div>
     ${cancel?'':`<div class="segBar">${all.map((x,i)=>`<i class="${i<cur||done?'done':i===cur?'now':''}"></i>`).join('')}</div>
     <div class="segLbl">${all.map((x,i)=>`<span class="${i<=cur?'on':''}">${x[1]}</span>`).join('')}</div>`}
-    ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} Хугацаа нь ойролцоо тооцоо.</p>`:''}</div>
-  ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">Шилжүүлгийн мэдээлэл</div>${bankBox(d)}</div>`:''}
+    ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} ${tx('eta_note')}</p>`:''}</div>
+  ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">${tx('tr_bank')}</div>${bankBox(d)}</div>`:''}
   ${done||cancel?'':pushCard()}
-  ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||'Х').trim()[0])}</span><div><b>${esc(d.courier_name||'Хүргэгч')}</b><small>Таны хүргэгч</small></div>
-    ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="Хүргэгч рүү залгах">${ic('phone')}</a>`:''}</div>`:''}
-  ${cancel?'':`<div class="tBlock"><div class="bTitle">Захиалгын явц</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?'одоо':''}</time></li>`).join('')}</ul></div>`}
+  ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||tx('courier')).trim()[0])}</span><div><b>${esc(d.courier_name||tx('courier'))}</b><small>${tx('your_courier')}</small></div>
+    ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="${tx('courier_aria')}">${ic('phone')}</a>`:''}</div>`:''}
+  ${cancel?'':`<div class="tBlock"><div class="bTitle">${tx('progress')}</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?tx('now'):''}</time></li>`).join('')}</ul></div>`}
   <div class="tBlock"><div class="route">
-    <div>${ic('store')}<small>Хаанаас</small><b>${esc(S.NAME)}</b><small>${esc(S.ADDRESS)}</small></div>
-    <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?'Хаашаа':dineOf(d)?'Ирж идэх':'Очиж авах'}</small><b>${deliv?esc(d.address||'Таны хаяг'):dineOf(d)?`Ресторанд · ${dineOf(d)} хүн`:'Ресторан дээрээс'}</b></div></div>
-    <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?'Урьдчилсан: '+esc(whenText(d.scheduled_for)):'Захиалсан: '+esc(hm(d.created_at))} · ${{cash:'Бэлнээр',transfer:'Шилжүүлэг',qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
-  <div class="tBlock"><div class="bTitle">Таны захиалга</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(i.name)}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
-    <dl class="totals" style="margin-bottom:0"><div><dt>Хоолны дүн</dt><dd>${money(d.subtotal)}</dd></div><div><dt>Хүргэлт</dt><dd>${money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>Хоолны сав</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>Нийт</dt><dd>${money(d.total)}</dd></div></dl></div>
-  <a class="btn secondary block" href="tel:${esc(S.PHONE)}">${ic('phone')}Ресторан руу залгах · ${esc(S.PHONE)}</a>`;
+    <div>${ic('store')}<small>${tx('from')}</small><b>${esc(td(S.NAME))}</b><small>${esc(td(S.ADDRESS))}</small></div>
+    <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?tx('to'):dineOf(d)?tx('dinein'):tx('pickup')}</small><b>${deliv?esc(d.address||tx('your_addr')):dineOf(d)?tx('at_rest',{n:dineOf(d)}):tx('from_rest')}</b></div></div>
+    <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?`${tx('sched')} `+esc(whenTx(d.scheduled_for)):`${tx('ordered')} `+esc(hm(d.created_at))} · ${{cash:tx('pay_cash'),transfer:tx('pay_transfer'),qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
+  <div class="tBlock"><div class="bTitle">${tx('your_order')}</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(orderName(i))}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
+    <dl class="totals" style="margin-bottom:0"><div><dt>${tx('food_total')}</dt><dd>${money(d.subtotal)}</dd></div><div><dt>${tx('delivery')}</dt><dd>${money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>${tx('pack')}</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>${tx('total')}</dt><dd>${money(d.total)}</dd></div></dl></div>
+  <a class="btn secondary block" href="tel:${esc(S.PHONE)}">${ic('phone')}${tx('call_rest')} ${esc(S.PHONE)}</a>`;
   paint();
 }
 /* Идэвхтэй захиалга: хөвөгч мөр + навигацийн товч */
@@ -383,82 +390,82 @@ async function refreshLive(){
 }
 function renderLive(){
   const p=$('#livePill'),b=$('#trackBtn');
-  b.hidden=false;b.classList.toggle('idle',!liveD);if(!liveD){b.querySelector('span').textContent='Захиалгын явц';b.onclick=renderOrders}
+  b.hidden=false;b.classList.toggle('idle',!liveD);if(!liveD){b.querySelector('span').textContent=tx('progress');b.onclick=renderOrders}
   if(!liveD||current()==='track'||current()==='checkout'){p.hidden=true;if(liveD)b.querySelector('span').textContent=`#${liveD.d.id} · ${stepLabel(liveD.d)}`;return}
   const d=liveD.d,e=eta(d,S);
-  p.innerHTML=`<span class="lpI">${ic(STEP_IC[d.status]||'receipt')}</span><span class="lpT"><b>${esc((HEAD[d.status]||HEAD.new)[0])}</b><small>Захиалга #${Number(d.id)}${e?' · ~'+esc(hm(new Date(e.at).toISOString())):''}</small></span>${e&&e.min>0?`<span class="lpM">${e.min}<small>мин</small></span>`:ic('chevron-right')}`;
+  p.innerHTML=`<span class="lpI">${ic(STEP_IC[d.status]||'receipt')}</span><span class="lpT"><b>${esc((HEAD()[d.status]||HEAD().new)[0])}</b><small>${tx('ord_no')}${Number(d.id)}${e?' · ~'+esc(hm(new Date(e.at).toISOString())):''}</small></span>${e&&e.min>0?`<span class="lpM">${e.min}<small>${tx('min')}</small></span>`:ic('chevron-right')}`;
   p.hidden=false;b.hidden=false;b.querySelector('span').textContent=`#${Number(d.id)} · ${stepLabel(d)}`;
   p.onclick=b.onclick=()=>track(liveD.ref);paint();
 }
 const renderStrip=refreshLive;
 async function renderOrders(){
   view('orders');const list=mine().slice().reverse();
-  $('#ordersView').innerHTML=`<h1>Миний захиалгууд</h1>`+(list.length?'<div id="myList"><div class="sk" style="height:76px;border-radius:16px"></div></div>':`<div class="empty"><span class="ei">${ic('receipt')}</span><b>Захиалга алга</b><span>Энэ төхөөрөмжөөс өгсөн захиалгууд энд харагдана.</span></div>`)+`
-    <form class="panel findO" id="findO" novalidate><h2>Захиалга хайх</h2><p class="muted">Захиалгын дугаар, захиалахдаа бичсэн утсаараа явцаа харна.</p>
-      <div class="findRow"><label class="field"><span>Захиалгын дугаар</span><input name="no" inputmode="numeric" maxlength="10" placeholder="Жишээ: 1024" autocomplete="off"></label>
-      <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel"></label>
-      <button class="btn primary lg">${ic('search')}Хайх</button></div></form>`;
+  $('#ordersView').innerHTML=`<h1>${tx('my_orders')}</h1>`+(list.length?'<div id="myList"><div class="sk" style="height:76px;border-radius:16px"></div></div>':`<div class="empty"><span class="ei">${ic('receipt')}</span><b>${tx('no_orders')}</b><span>${tx('no_orders_tip')}</span></div>`)+`
+    <form class="panel findO" id="findO" novalidate><h2>${tx('find_order')}</h2><p class="muted">${tx('find_tip')}</p>
+      <div class="findRow"><label class="field"><span>${tx('order_no')}</span><input name="no" inputmode="numeric" maxlength="10" placeholder="${tx('order_ph')}" autocomplete="off"></label>
+      <label class="field"><span>${tx('phone')}</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="${tx('phone_ph')}" autocomplete="tel"></label>
+      <button class="btn primary lg">${ic('search')}${tx('search')}</button></div></form>`;
   $('#findO').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,no=f.no.value.replace(/\D/g,''),ph=f.phone.value.trim(),b=e.target.querySelector('button');
-    if(!no)return bad(f.no,'Захиалгын дугаараа бичнэ үү.');if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+    if(!no)return bad(f.no,tx('need_order'));if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));
     b.disabled=true;b.classList.add('loading');
-    try{const r=await DB.findOrder(+no,ph);if(r)return track({id:Number(r.id),token:String(r.token)});toast('Ийм захиалга олдсонгүй. Дугаар, утсаа шалгана уу.')}
-    catch(err){const m=`${err.code||''} ${err.message||''}`;toast(/too_many/.test(m)?'Хэт олон удаа хайлаа. 10 минутын дараа дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':`Одоогоор хайх боломжгүй. ${S.PHONE} руу залгана уу.`)}
+    try{const r=await DB.findOrder(+no,ph);if(r)return track({id:Number(r.id),token:String(r.token)});toast(tx('find_none'))}
+    catch(err){const m=`${err.code||''} ${err.message||''}`;toast(/too_many/.test(m)?tx('find_many'):/fetch|network/i.test(m)?tx('err_net'):tx('find_fail',{p:S.PHONE}))}
     finally{b.disabled=false;b.classList.remove('loading')}};
   paint();if(!list.length)return;
   const rows=await Promise.all(list.map(async r=>{try{return{r,d:await trackOrder(r)}}catch(e){return{r,d:null}}}));
   $('#myList').innerHTML=rows.filter(x=>x.d).map(({d},i)=>{const live=!['done','cancelled'].includes(d.status);
     return`<button type="button" class="myO${live?' live':''}" data-i="${i}"><span class="lpI">${ic(live?STEP_IC[d.status]||'receipt':d.status==='done'?'package-check':'circle-x')}</span>
-      <div><b>#${Number(d.id)} · ${esc(stepLabel(d))}</b><small>${esc(whenText(d.created_at))} · ${d.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(d.total)}</small></div>${ic('chevron-right')}</button>`}).join('')||'<p class="muted">Захиалга олдсонгүй.</p>';
+      <div><b>#${Number(d.id)} · ${esc(stepLabel(d))}</b><small>${esc(whenTx(d.created_at))} · ${tx('pcs',{n:d.items.reduce((s,i)=>s+Number(i.qty),0)})} · ${money(d.total)}</small></div>${ic('chevron-right')}</button>`}).join('')||`<p class="muted">${tx('orders_none')}</p>`;
   const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
 }
 /* ---------- Нэвтрэлт (заавал биш) ---------- */
-const ADDR0=$('#addrTx').textContent;
+const ADDR0=()=>tx('city');
 const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'';
 const myPhone=()=>((user&&user.email||'').match(/^(\d{8})@/)||[])[1]||(prof&&prof.phone)||'';
-const accLabel=()=>myName().trim()||myPhone()||'Бүртгэл'; // товч дээр: нэр, нэргүй бол утасны дугаар
+const accLabel=()=>myName().trim()||myPhone()||tx('account'); // товч дээр: нэр, нэргүй бол утасны дугаар
 function paintAcc(){
   const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;if(!loginOn)return;
-  b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(accLabel()):'Нэвтрэх'}</span>`;b.setAttribute('aria-label',user?`Миний бүртгэл: ${accLabel()}`:'Нэвтрэх');b.title=user?accLabel():'';paint();
+  b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(accLabel()):tx('login')}</span>`;b.setAttribute('aria-label',user?`${tx('my_account')}: ${accLabel()}`:tx('login'));b.title=user?accLabel():'';paint();
 }
 const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
-  return/invalid_credentials|Invalid login/i.test(m)?'Утасны дугаар эсвэл нууц үг буруу байна.':/already|user_already_exists/i.test(m)?'Энэ дугаар бүртгэлтэй байна. Нэвтрэх хэсгээр орно уу.':
-    /weak_password|at least/i.test(m)?'Нууц үг 6-аас доошгүй тэмдэгт байна.':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':'Одоогоор боломжгүй байна. Дахин оролдоно уу.'};
+  return/invalid_credentials|Invalid login/i.test(m)?tx('bad_login'):/already|user_already_exists/i.test(m)?tx('have_acc'):
+    /weak_password|at least/i.test(m)?tx('pw_short'):/rate|429/i.test(m)?tx('rate'):/fetch|network/i.test(m)?tx('err_net'):tx('unavail')};
 let regMode=false,regName='';
 function openAcc(){
   const p=prof||{},sh=$('#sheetIn');
-  sh.innerHTML=`<div class="dHead"><h2>${user?'Миний бүртгэл':'Нэвтрэх'}</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
-    <form id="accForm" novalidate><label class="field"><span>Нэр</span><input name="name" maxlength="80" autocomplete="name" value="${esc(p.name||(prof?'':myName()))}"></label>
-      <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" value="${esc(p.phone||'')}"></label>
-      <label class="field"><span>Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот">${esc(p.address||'')}</textarea></label>
-      <button class="btn primary lg block">Хадгалах</button></form>
+  sh.innerHTML=`<div class="dHead"><h2>${user?tx('my_account'):tx('login')}</h2><button type="button" class="btn ghost icon" data-close aria-label="${tx('close')}">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
+    <form id="accForm" novalidate><label class="field"><span>${tx('name')}</span><input name="name" maxlength="80" autocomplete="name" value="${esc(p.name||(prof?'':myName()))}"></label>
+      <label class="field"><span>${tx('phone')}</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="${tx('phone_ph')}" autocomplete="tel" value="${esc(p.phone||'')}"></label>
+      <label class="field"><span>${tx('prof_addr')}</span><textarea name="address" maxlength="300" rows="2" placeholder="${tx('addr_ph')}">${esc(p.address||'')}</textarea></label>
+      <button class="btn primary lg block">${tx('save')}</button></form>
     <div id="pushRow">${pushRow()}</div>
-    <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}Миний захиалгууд</button>
-    <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}Гарах</button>`:`
-    <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">Нэвтрэх</button><button type="button" data-reg="1" aria-pressed="${regMode}">Бүртгүүлэх</button></div>
-    <form id="inForm" novalidate>${regMode?'<label class="field"><span>Нэр</span><input name="name" maxlength="80" placeholder="Таны нэр" autocomplete="name"></label>':''}<label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username"></label>
-      <label class="field"><span>Нууц үг</span><input name="password" type="password" maxlength="72" placeholder="${regMode?'6-аас доошгүй тэмдэгт':''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
-      <button class="btn primary lg block" id="gIn">${regMode?'Бүртгүүлэх':'Нэвтрэх'}</button></form>
-    <p class="hint">${regMode?'Нэвтрэхгүйгээр ч захиалга өгч болно.':'<button type="button" class="lnk" id="fgOpen">Нууц үгээ мартсан уу?</button>'}</p>`)+'</div>';
+    <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}${tx('my_orders')}</button>
+    <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}${tx('logout')}</button>`:`
+    <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">${tx('login')}</button><button type="button" data-reg="1" aria-pressed="${regMode}">${tx('register')}</button></div>
+    <form id="inForm" novalidate>${regMode?`<label class="field"><span>${tx('name')}</span><input name="name" maxlength="80" placeholder="${tx('name_ph')}" autocomplete="name"></label>`:''}<label class="field"><span>${tx('phone')}</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="${tx('phone_ph')}" autocomplete="username"></label>
+      <label class="field"><span>${tx('password')}</span><input name="password" type="password" maxlength="72" placeholder="${regMode?tx('pw_ph'):''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
+      <button class="btn primary lg block" id="gIn">${regMode?tx('register'):tx('login')}</button></form>
+    <p class="hint">${regMode?tx('no_login'):`<button type="button" class="lnk" id="fgOpen">${tx('forgot_q')}</button>`}</p>`)+'</div>';
   paint();openOverlay('#sheet');
   if(!user){
     sh.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const o=$('#inForm').elements,ph=o.phone.value;if(o.name)regName=o.name.value;regMode=b.dataset.reg==='1';openAcc();const n=$('#inForm').elements;n.phone.value=ph;if(n.name)n.name.value=regName});
     if($('#fgOpen'))$('#fgOpen').onclick=()=>openForgot(1,$('#inForm').elements.phone.value.trim());
     $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,nm=f.name?f.name.value.trim().replace(/\s+/g,' '):'',b=$('#gIn');
-      if(regMode&&nm.length<2)return bad(f.name,'Нэрээ бичнэ үү.');
-      if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
-      if(pw.length<6)return bad(f.password,regMode?'Нууц үг 6-аас доошгүй тэмдэгт байна.':'Нууц үгээ бичнэ үү.');
+      if(regMode&&nm.length<2)return bad(f.name,tx('need_name'));
+      if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));
+      if(pw.length<6)return bad(f.password,regMode?tx('pw_short'):tx('need_pw'));
       b.disabled=true;b.classList.add('loading');
       try{
         if(regMode){const u=await DB.register(ph,pw,nm);await DB.saveProfile(u.id,{name:nm,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw);
-        const isNew=regMode;regMode=false;regName='';await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?'Бүртгэл үүслээ':'Нэвтэрлээ','ok');
+        const isNew=regMode;regMode=false;regName='';await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?tx('reg_ok'):tx('login_ok'),'ok');
       }catch(err){toast(AUTH_ERR(err))}finally{b.disabled=false;b.classList.remove('loading')}};
     return}
   $('#accForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),b=e.target.querySelector('button');
-    if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+    if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));
     b.disabled=true;const ad=f.address.value.trim(),moved=ad!==(p.address||'');
     // Хаягаа гараар өөрчилбөл хуучин газрын зургийн цэгийг хаяна (буруу газар хүргэхээс сэргийлнэ)
     const n={name:f.name.value.trim()||null,phone:ph||null,address:ad||null,lat:moved?null:p.lat??null,lng:moved?null:p.lng??null};
-    try{await DB.saveProfile(user.id,n);prof=n;paintAcc();closeOverlay('#sheet');toast('Хадгаллаа','ok')}catch(err){b.disabled=false;toast('Хадгалж чадсангүй. Дахин оролдоно уу.')}};
+    try{await DB.saveProfile(user.id,n);prof=n;paintAcc();closeOverlay('#sheet');toast(tx('saved'),'ok')}catch(err){b.disabled=false;toast(tx('save_fail'))}};
   $('#accOrders').onclick=()=>{closeOverlay('#sheet');renderOrders()};
   $('#accOut').onclick=async()=>{await Promise.race([pushDrop().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);await DB.logout().catch(()=>{});
     // Нийтийн төхөөрөмж дээр бүртгэлийн мэдээлэл үлдээхгүй
@@ -467,29 +474,29 @@ function openAcc(){
 // Нууц үг сэргээх: 1 = дугаараа илгээх, 2 = ажилтны хэлсэн код + шинэ нууц үг
 function openForgot(step,ph=''){
   const tel=`<a href="tel:${esc(S.PHONE)}">${esc(S.PHONE)}</a>`,sh=$('#sheetIn');
-  sh.innerHTML=`<div class="dHead"><h2>Нууц үг сэргээх</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">
-    <p class="fgTx">${step===1?'Бүртгэлтэй утасны дугаараа бичнэ үү. Манай ажилтан тэр дугаар руу залгаж 6 оронтой код хэлнэ.':`Ажилтан ажлын цагаар (${esc(S.OPEN)}–${esc(S.CLOSE)}) залгана. Хэлсэн кодыг нь энд бичээд шинэ нууц үгээ тавина уу. Код 30 минут хүчинтэй.`}</p>
-    <form id="fgForm" novalidate><label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username" value="${esc(ph)}"></label>
-      ${step===2?`<label class="field"><span>Код</span><input name="code" class="fgCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>
-      <label class="field"><span>Шинэ нууц үг</span><input name="password" type="password" maxlength="72" placeholder="6-аас доошгүй тэмдэгт" autocomplete="new-password"></label>`:''}
-      <button class="btn primary lg block" id="fgGo">${step===1?'Код авах хүсэлт илгээх':'Нууц үг солих'}</button></form>
-    <p class="hint">${step===1?'<button type="button" class="lnk" id="fgStep">Код авсан, оруулах</button>':`Залгахгүй удвал ${tel} руу холбогдоно уу.`}</p>
-    <button type="button" class="btn ghost block" id="fgBack">Нэвтрэх хэсэг рүү буцах</button></div>`;
+  sh.innerHTML=`<div class="dHead"><h2>${tx('fg_title')}</h2><button type="button" class="btn ghost icon" data-close aria-label="${tx('close')}">${ic('x')}</button></div><div class="sBody accBody">
+    <p class="fgTx">${step===1?tx('fg_1'):tx('fg_2',{a:esc(S.OPEN),b:esc(S.CLOSE)})}</p>
+    <form id="fgForm" novalidate><label class="field"><span>${tx('phone')}</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="${tx('phone_ph')}" autocomplete="username" value="${esc(ph)}"></label>
+      ${step===2?`<label class="field"><span>${tx('code')}</span><input name="code" class="fgCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>
+      <label class="field"><span>${tx('new_pw')}</span><input name="password" type="password" maxlength="72" placeholder="${tx('pw_ph')}" autocomplete="new-password"></label>`:''}
+      <button class="btn primary lg block" id="fgGo">${step===1?tx('fg_send'):tx('fg_change')}</button></form>
+    <p class="hint">${step===1?`<button type="button" class="lnk" id="fgStep">${tx('fg_have')}</button>`:tx('fg_late',{tel})}</p>
+    <button type="button" class="btn ghost block" id="fgBack">${tx('fg_back')}</button></div>`;
   paint();openOverlay('#sheet');
   const f=$('#fgForm').elements;$('#fgBack').onclick=()=>{regMode=false;const v=f.phone.value;openAcc();$('#inForm').elements.phone.value=v};
   if(step===1)$('#fgStep').onclick=()=>openForgot(2,f.phone.value.trim());
   $('#fgForm').onsubmit=async e=>{e.preventDefault();const p=f.phone.value.trim(),b=$('#fgGo');if(b.disabled)return;
-    if(!/^[0-9]{8}$/.test(p))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
-    if(step===2){if(!/^[0-9]{6}$/.test(f.code.value.trim()))return bad(f.code,'Код 6 оронтой байна.');if(f.password.value.length<6)return bad(f.password,'Нууц үг 6-аас доошгүй тэмдэгт байна.')}
+    if(!/^[0-9]{8}$/.test(p))return bad(f.phone,tx('need_phone'));
+    if(step===2){if(!/^[0-9]{6}$/.test(f.code.value.trim()))return bad(f.code,tx('need_code'));if(f.password.value.length<6)return bad(f.password,tx('pw_short'))}
     b.disabled=true;b.classList.add('loading');
     try{
-      if(step===1){await DB.pwRequest(p);openForgot(2,p);return toast('Хүсэлт илгээлээ. Бүртгэлтэй дугаар бол бид залгана.','ok')}
+      if(step===1){await DB.pwRequest(p);openForgot(2,p);return toast(tx('fg_sent'),'ok')}
       const pw=f.password.value;
-      if(!await DB.pwReset(p,f.code.value.trim(),pw))return bad(f.code,'Код буруу эсвэл хугацаа нь дууссан байна.');
-      try{await DB.login(p,pw);await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast('Нууц үг солигдлоо. Нэвтэрлээ','ok')}
-      catch(err){regMode=false;openAcc();$('#inForm').elements.phone.value=p;toast('Нууц үг солигдлоо. Шинэ нууц үгээрээ нэвтэрнэ үү.','ok')}
+      if(!await DB.pwReset(p,f.code.value.trim(),pw))return bad(f.code,tx('fg_bad'));
+      try{await DB.login(p,pw);await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(tx('fg_ok'),'ok')}
+      catch(err){regMode=false;openAcc();$('#inForm').elements.phone.value=p;toast(tx('fg_ok2'),'ok')}
     }catch(err){const m=`${err.code||''} ${err.message||''}`;
-      toast(/pw_long/.test(m)?'Нууц үг хэт урт байна.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':`Одоогоор боломжгүй. ${S.PHONE} руу залгана уу.`)}
+      toast(/pw_long/.test(m)?tx('pw_long'):/fetch|network/i.test(m)?tx('err_net'):tx('fg_fail',{p:S.PHONE}))}
     finally{b.disabled=false;b.classList.remove('loading')}};
 }
 function fillMe(){if(!prof)return;const e=F.elements;if(!e.phone.value&&prof.phone)e.phone.value=prof.phone;if(!e.address.value&&prof.address)e.address.value=prof.address}
@@ -513,7 +520,7 @@ async function loadMe(){
     const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>null)]);prof=p;
     if(o){const old=new Map(mine().map(x=>[x.id,x])); // серверийн жагсаалт = энэ хүний захиалга; өөр хүний үлдэгдэл арилна
       ls.set('erkhes_my',[...refs().filter(x=>!x.u),...o.map(x=>({...old.get(Number(x.id)),id:Number(x.id),token:String(x.token),u:user.id}))])}
-    $('#addrTx').textContent=p&&p.address||ADDR0;refreshLive();initPush();
+    $('#addrTx').textContent=p&&p.address||ADDR0();refreshLive();initPush();
   }
   paintAcc();
 }
@@ -526,10 +533,9 @@ const canPush=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' i
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const keyBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const sameKey=s=>{const a=s.options&&s.options.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=keyBytes(pushK);return x.length===y.length&&x.every((v,i)=>v===y[i])};
-const PUSH_TX={off:'Захиалгын явцыг утсанд тань мэдэгдэнэ.',on:'Захиалгын төлөв өөрчлөгдөх бүрд мэдэгдэнэ.',denied:'Хөтөч дээр хаасан байна. Сайтын тохиргооноос мэдэгдлийг зөвшөөрнө үү.',ios:'iPhone дээр нэг удаа:<br>1. Safari-гийн доод талын ••• → Share (Хуваалцах)<br>2. Add to Home Screen (Нүүр дэлгэцэнд нэмэх) → Add<br>3. Дэлгэц дээрх шинэ Эрхэс дүрсээр орж нэвтэрнэ. Захиалга өгөхөд “Allow” дарна.'};
-const pushBox=(cls,btn)=>`<div class="${cls} pushBox">${ic(PUSH==='on'?'bell-ring':PUSH==='denied'?'bell-off':'bell')}<div><b>Захиалгын мэдэгдэл</b><small>${PUSH_TX[PUSH]}</small></div>${btn}</div>`;
-const pushRow=()=>!PUSH?'':pushBox('pushRow',PUSH==='off'||PUSH==='on'?`<button type="button" class="btn ${PUSH==='on'?'secondary':'primary'} sm" data-push="${PUSH==='on'?'off':'on'}">${PUSH==='on'?'Унтраах':'Асаах'}</button>`:'');
-const pushCard=()=>!user?'':PUSH==='off'?pushBox('tBlock','<button type="button" class="btn primary sm" data-push="on">Асаах</button>'):PUSH==='ios'?pushBox('tBlock',''):'';
+const pushBox=(cls,btn)=>`<div class="${cls} pushBox">${ic(PUSH==='on'?'bell-ring':PUSH==='denied'?'bell-off':'bell')}<div><b>${tx('push_title')}</b><small>${tx('push_t_'+PUSH)}</small></div>${btn}</div>`;
+const pushRow=()=>!PUSH?'':pushBox('pushRow',PUSH==='off'||PUSH==='on'?`<button type="button" class="btn ${PUSH==='on'?'secondary':'primary'} sm" data-push="${PUSH==='on'?'off':'on'}">${PUSH==='on'?tx('push_btn_off'):tx('push_btn_on')}</button>`:'');
+const pushCard=()=>!user?'':PUSH==='off'?pushBox('tBlock',`<button type="button" class="btn primary sm" data-push="on">${tx('push_btn_on')}</button>`):PUSH==='ios'?pushBox('tBlock',''):'';
 function paintPush(){const r=$('#pushRow');if(r)r.innerHTML=pushRow();const c=$('#tSheet .pushBox');if(c){const h=pushCard();if(h)c.outerHTML=h;else c.remove()}paint()}
 async function initPush(){
   if(DEMO||!user)return;const me=user.id;
@@ -555,45 +561,45 @@ async function pushAuto(){
   catch(e){console.warn('push:',e&&e.message)}finally{pushBusy=false;paintPush()}}
 async function pushOn(){
   const p=await Notification.requestPermission(); // iPhone: товч дарсан даруйд дуудах ёстой
-  if(p!=='granted'){PUSH=p==='denied'?'denied':'off';return toast('Мэдэгдлийг зөвшөөрөөгүй байна.')}
-  await pushSub();ls.set('erkhes_push_off',0);toast('Мэдэгдэл асаалттай боллоо','ok')}
+  if(p!=='granted'){PUSH=p==='denied'?'denied':'off';return toast(tx('push_no'))}
+  await pushSub();ls.set('erkhes_push_off',0);toast(tx('push_ok'),'ok')}
 // Унтраах, гарах үед: энэ төхөөрөмжид өөр мэдэгдэл ирэхгүй
 async function pushDrop(){const s=pushReg&&await pushReg.pushManager.getSubscription();if(!s)return;await Promise.allSettled([DB.deletePush(s.endpoint),s.unsubscribe()])}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b||pushBusy)return;pushBusy=true;b.disabled=true;
-  try{if(b.dataset.push==='on')await pushOn();else{ls.set('erkhes_push_off',1);await pushDrop();PUSH='off';toast('Мэдэгдэл унтарлаа','ok')}}
-  catch(err){console.warn('push:',err);toast('Мэдэгдэл асааж чадсангүй. Дахин оролдоно уу.')}finally{pushBusy=false;paintPush()}});
+  try{if(b.dataset.push==='on')await pushOn();else{ls.set('erkhes_push_off',1);await pushDrop();PUSH='off';toast(tx('push_off'),'ok')}}
+  catch(err){console.warn('push:',err);toast(tx('push_fail'))}finally{pushBusy=false;paintPush()}});
 function openMine(id){const r=mine().find(x=>x.id===id);['#sheet','#cartDrawer'].forEach(x=>{if(!$(x).hidden)closeOverlay(x)});if(r)track(r);else renderOrders()}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open')d.id?openMine(d.id):view('menu');else if(d.type==='push')refreshLive()});
 
 /* ---------- Буудал: өрөөний төрөл, үнэ, зураг, сул өрөө ---------- */
 let HT=[];
-const htPhone=()=>S.HOTEL_PHONE||S.PHONE,htPrice=t=>t.price!=null?`<b>${money(t.price)}</b> / хоног`:'<b>Үнийг утсаар лавлана</b>';
-const htFree=t=>!t.total?'':Number(t.free)?`<span class="tag ok">${Number(t.free)} өрөө сул</span>`:'<span class="tag danger">Одоо дүүрсэн</span>';
+const htPhone=()=>S.HOTEL_PHONE||S.PHONE,htPrice=t=>t.price!=null?`<b>${money(t.price)}</b> ${tx('ht_night')}`:`<b>${tx('ht_ask')}</b>`;
+const htFree=t=>!t.total?'':Number(t.free)?`<span class="tag ok">${tx('ht_free',{n:Number(t.free)})}</span>`:`<span class="tag danger">${tx('ht_full')}</span>`;
 const htPics=t=>(Array.isArray(t.images)?t.images:[]).filter(u=>/^(https:\/\/|data:image\/)/.test(u));
-const htImg=(t,u,eager)=>`<span class="htPic"><span class="ph">${ic('bed-double')}</span>${u?`<img ${eager?'':'loading="lazy" '}alt="${esc(t.name)} өрөө" src="${esc(u)}">`:''}</span>`;
-const htCap=t=>t.capacity?`<li>${ic('users')}${Number(t.capacity)} хүн</li>`:'';
-const htAm=t=>String(t.amenities||'').split(',').map(x=>x.trim()).filter(Boolean);
+const htImg=(t,u,eager)=>`<span class="htPic"><span class="ph">${ic('bed-double')}</span>${u?`<img ${eager?'':'loading="lazy" '}alt="${tx('ht_alt',{n:esc(dn(t))})}" src="${esc(u)}">`:''}</span>`;
+const htCap=t=>t.capacity?`<li>${ic('users')}${tx('ht_cap',{n:Number(t.capacity)})}</li>`:'';
+const htAm=t=>String(t.amenities||'').split(',').map(x=>td(x.trim())).filter(Boolean);
 async function loadHotel(){
-  try{HT=await DB.hotel()}catch(e){if(!HT.length)return} // SQL ажиллаагүй бол "Буудал" цэс харагдахгүй
+  try{HT=await DB.hotel();if(LANG==='en')await DB.hotelEn().then(a=>a.forEach(x=>{const t=HT.find(y=>y.id===x.id);if(t)Object.assign(t,x)})).catch(()=>{})}catch(e){if(!HT.length)return} // SQL ажиллаагүй бол "Буудал" цэс харагдахгүй
   const on=HT.length>0;document.querySelectorAll('[data-hotel]').forEach(x=>x.hidden=!on);
   if(!on){if(current()==='hotel')view('menu');return}
   const ps=HT.map(t=>t.price).filter(p=>p!=null),first=HT.find(t=>htPics(t).length)||HT[0];
-  $('#htCard').innerHTML=`${htImg(first,htPics(first)[0])}<span class="htCTx"><b>Эрхэс зочид буудал</b><span>${ps.length?`1 хоног ${money(Math.min(...ps))}-аас`:'Тав тухтай өрөө, рестораны дэргэд'}</span></span><span class="htGo">Өрөө үзэх${ic('chevron-right')}</span>`;
+  $('#htCard').innerHTML=`${htImg(first,htPics(first)[0])}<span class="htCTx"><b>${tx('ht_name')}</b><span>${ps.length?tx('ht_from',{x:money(Math.min(...ps))}):tx('ht_sub')}</span></span><span class="htGo">${tx('ht_see')}${ic('chevron-right')}</span>`;
   fixImgs($('#htCard'));if(current()==='hotel')renderHotel();paint()}
 function renderHotel(){
   const h=$('#hotelView');
-  h.innerHTML=`<div class="htHead"><div><h1>Эрхэс зочид буудал</h1><p class="muted">${esc(S.ADDRESS)}</p></div><a class="btn primary lg" href="tel:${esc(htPhone())}">${ic('phone')}${esc(htPhone())}</a></div>
-    <div class="htGrid">${HT.map((t,i)=>`<article class="htRoom">${htImg(t,htPics(t)[0],i<2)}<div class="htTx"><div class="htTop"><h3>${esc(t.name)}</h3>${htFree(t)}</div><ul class="htMeta">${htCap(t)}${htAm(t).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="htPr">${htPrice(t)}</p></div><button type="button" class="open" data-ht="${Number(t.id)}" aria-label="${esc(t.name)} дэлгэрэнгүй"></button></article>`).join('')}</div>
-    <p class="htNote">${ic('info')}<span>Сул өрөөний тоо яг одоогийн байдлаар. Ирэх өдрөө утсаар захиалж баталгаажуулна уу.</span></p>`;
+  h.innerHTML=`<div class="htHead"><div><h1>${tx('ht_name')}</h1><p class="muted">${esc(td(S.ADDRESS))}</p></div><a class="btn primary lg" href="tel:${esc(htPhone())}">${ic('phone')}${esc(htPhone())}</a></div>
+    <div class="htGrid">${HT.map((t,i)=>`<article class="htRoom">${htImg(t,htPics(t)[0],i<2)}<div class="htTx"><div class="htTop"><h3>${esc(dn(t))}</h3>${htFree(t)}</div><ul class="htMeta">${htCap(t)}${htAm(t).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="htPr">${htPrice(t)}</p></div><button type="button" class="open" data-ht="${Number(t.id)}" aria-label="${tx('ht_aria',{n:esc(dn(t))})}"></button></article>`).join('')}</div>
+    <p class="htNote">${ic('info')}<span>${tx('ht_note')}</span></p>`;
   h.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>openRoomType(HT.find(t=>t.id===+b.dataset.ht)));fixImgs(h);paint()}
 function openRoomType(t){
   const ps=htPics(t),sh=$('#sheetIn');
-  sh.innerHTML=`<div class="htGal"><div class="htRail" tabindex="0" aria-label="Өрөөний зураг">${(ps.length?ps:['']).map((u,i)=>htImg(t,u,!i)).join('')}</div>${ps.length>1?`<span class="htCnt">1 / ${ps.length}</span><button type="button" class="htAr l" data-go="-1" aria-label="Өмнөх зураг">${ic('chevron-left')}</button><button type="button" class="htAr" data-go="1" aria-label="Дараагийн зураг">${ic('chevron-right')}</button>`:''}<button type="button" class="xBtn" data-close aria-label="Хаах">${ic('x')}</button></div>
-    <div class="sBody"><div class="htTop"><h2>${esc(t.name)}</h2>${htFree(t)}</div><p class="htPr">${htPrice(t)}</p>${t.description?`<p class="sDesc">${esc(t.description)}</p>`:''}<ul class="htMeta">${htCap(t)}${htAm(t).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-    <div class="sFoot"><a class="btn primary lg block" href="tel:${esc(htPhone())}">${ic('phone')}Залгаж захиалах · ${esc(htPhone())}</a></div>`;
+  sh.innerHTML=`<div class="htGal"><div class="htRail" tabindex="0" aria-label="${tx('ht_pics')}">${(ps.length?ps:['']).map((u,i)=>htImg(t,u,!i)).join('')}</div>${ps.length>1?`<span class="htCnt">1 / ${ps.length}</span><button type="button" class="htAr l" data-go="-1" aria-label="${tx('ht_prev')}">${ic('chevron-left')}</button><button type="button" class="htAr" data-go="1" aria-label="${tx('ht_next')}">${ic('chevron-right')}</button>`:''}<button type="button" class="xBtn" data-close aria-label="${tx('close')}">${ic('x')}</button></div>
+    <div class="sBody"><div class="htTop"><h2>${esc(dn(t))}</h2>${htFree(t)}</div><p class="htPr">${htPrice(t)}</p>${dd(t,'description')?`<p class="sDesc">${esc(dd(t,'description'))}</p>`:''}<ul class="htMeta">${htCap(t)}${htAm(t).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="sFoot"><a class="btn primary lg block" href="tel:${esc(htPhone())}">${ic('phone')}${tx('ht_call')} ${esc(htPhone())}</a></div>`;
   const r=sh.querySelector('.htRail'),c=sh.querySelector('.htCnt');
   if(c){r.onscroll=()=>{c.textContent=`${Math.round(r.scrollLeft/r.clientWidth)+1} / ${ps.length}`};sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=(Math.round(r.scrollLeft/r.clientWidth)+ +b.dataset.go+ps.length)%ps.length;r.scrollTo({left:n*r.clientWidth,behavior:'smooth'})})}
-  sh.setAttribute('aria-label','Өрөөний дэлгэрэнгүй');fixImgs(sh);paint();openOverlay('#sheet')}
+  sh.setAttribute('aria-label',tx('ht_det'));fixImgs(sh);paint();openOverlay('#sheet')}
 function openHotel(){renderHotel();view('hotel');loadHotel()}
 $('#htCard').onclick=openHotel;
 document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>b.dataset.place==='hotel'?openHotel():view('menu'));
@@ -603,32 +609,57 @@ const goSearch=()=>{view('menu');setTimeout(()=>{$('#menuTop').scrollIntoView({b
 $('#bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
   if(t==='home')view('menu');else if(t==='search')goSearch();else if(t==='cart')openCart();else if(t==='hotel')openHotel();else renderOrders()};
 $('#fakeSearch').onclick=goSearch;
-$('#addrBtn').onclick=()=>toast('Хүргэх цэгээ захиалга хийхдээ газрын зураг дээр сонгоно.','ok');
+$('#addrBtn').onclick=()=>toast(tx('addr_later'),'ok');
+
+// Тохиргооноос хамаардаг тогтмол текст (эхлэхэд, хэл солиход)
+function paintInfo(){
+  const hrs=`${S.OPEN}–${S.CLOSE}`;
+  $('#hours').textContent=hrs;$('#fHours').textContent=`${tx('daily')} `+hrs;$('#feeFact').textContent=tx('fee_from',{x:money(S.ZONES[0].fee)});
+  $('#optFee').textContent=tx('fee_range',{a:money(S.ZONES[0].fee),b:money(S.ZONES.at(-1).fee)});
+  $('#tagline').textContent=td(S.TAGLINE||'');$('#fAddr').textContent=td(S.ADDRESS);
+  $('#pickupBox').innerHTML=`<span><b>${esc(td(S.NAME))}</b><span>${esc(td(S.ADDRESS))}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}${tx('directions')}</a>`;
+  $('#promoSub').textContent=tx('promo_sub',{x:money(S.ZONES[0].fee)});
+}
+/* ---------- Хэл солих ---------- */
+// Зөвхөн дэлгэцийн бичгийг дахин зурна. Сагс, бөглөсөн маягт, сонголт хэвээр үлдэнэ
+function setLang(l){
+  if(l===LANG)return;const city=[LANG_MN.city,LANG_EN.city],A=$('#addrTx');
+  LANG=l;ls.set('erkhes_lang',l);applyLang();paintInfo();if(city.includes(A.textContent))A.textContent=tx('city');
+  if(MENU_NOW.length){const on=$('#tabs .on'),i=on&&on.dataset.i;renderMenu();if(i&&!$('#tabs .on'))markCat('cat'+i);if($('#q').value)$('#q').oninput()}
+  const pay=val('payment');renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
+  refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');PL.hidden=true;
+  if(!F.hidden&&count())renderSummary();
+  if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('sat'),tx('plain')][i]);
+    map.eachLayer(x=>x.getTooltip&&x.getTooltip()&&x.setTooltipContent(tx('rest')));paintLegend();
+    if(pos){const a=F.elements.address,v=a.value,u=a.dataset.auto;setPos(pos);a.value=v;if(u!==undefined)a.dataset.auto=u}}
+  updateCart();paintAcc();renderLive();loadHotel();
+  const c=current();
+  if(c==='track'&&trackRef)track(trackRef);
+  else if(c==='orders'){const f=$('#findO').elements,no=f.no.value,ph=f.phone.value;renderOrders();const g=$('#findO').elements;g.no.value=no;g.phone.value=ph}
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 
 /* ---------- Эхлэл ---------- */
 async function load(){
   try{MENU_NOW=(await DB.menu()).filter(m=>m.active!==false)}
-  catch(e){$('#menu').innerHTML=`<div class="empty"><span class="ei">${ic('triangle-alert')}</span><b>Цэс ачаалж чадсангүй</b><span>${esc(S.PHONE)} руу залгаж захиална уу.</span></div>`;paint();return}
+  catch(e){$('#menu').innerHTML=`<div class="empty"><span class="ei">${ic('triangle-alert')}</span><b>${tx('menu_fail')}</b><span>${tx('menu_fail_tip',{p:esc(S.PHONE)})}</span></div>`;paint();return}
   for(const id of [...cart.keys()]){const m=item(id);if(!m||m.available===false)cart.delete(id)}
   renderMenu();if(!F.hidden)renderSummary();
 }
 (async()=>{
+  applyLang();
+  if(LANG==='en')$('#addrTx').textContent=tx('city');
   // Хуудас дахин ачаалагдахад сагс алга болохгүй (6 цаг)
   const kept=ls.get('erkhes_cart',null);if(kept&&Date.now()-kept.at<216e5)for(const[id,q]of kept.c||[])cart.set(Number(id),Math.min(50,Number(q)||1));
   $('#demo').hidden=!DEMO;
   try{S=await DB.settings()}catch(e){}
-  const hrs=`${S.OPEN}–${S.CLOSE}`;
-  $('#hours').textContent=hrs;$('#fHours').textContent='Өдөр бүр '+hrs;$('#feeFact').textContent=`${money(S.ZONES[0].fee)}-аас`;
-  $('#optFee').textContent=`${money(S.ZONES[0].fee)}–${money(S.ZONES.at(-1).fee)}, хаягаас хамаарна`;
-  $('#tagline').textContent=S.TAGLINE||'';$('#fAddr').textContent=S.ADDRESS;
+  paintInfo();
   for(const a of [$('#callBtn'),$('#fPhone')])a.href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;$('#fPhone').textContent=S.PHONE;
   if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
   if(S.HERO_IMG){const h=$('#heroImg');h.onerror=()=>h.remove();h.src=S.HERO_IMG}else $('#heroImg').remove();
-  $('#pickupBox').innerHTML=`<span><b>${esc(S.NAME)}</b><span>${esc(S.ADDRESS)}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}Зам заах</a>`;
   $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
   renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
   $('#ahCall').href='tel:'+S.PHONE;
-  $('#promoSub').textContent=`Хүргэлт ${money(S.ZONES[0].fee)}-аас · Очиж авбал үнэгүй`;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
   await Promise.all([load(),pruneGuest()]);refreshLive();initLogin();loadHotel();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
   setInterval(()=>{if(current()==='hotel'&&!document.hidden&&!openOv())loadHotel()},60000);

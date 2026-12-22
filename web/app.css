@@ -595,3 +595,11 @@ main{flex:1 0 auto}
 /* Нууц үг сэргээх */
 .lnk{background:none;border:0;padding:8px;font:inherit;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fgTx{margin:0 0 4px;color:var(--ink-2);font-size:15px;line-height:1.5}.fgCode{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+
+/* Хэл солих 2 туг */
+.langSw{display:flex;gap:2px}.langSw button{display:grid;place-items:center;width:36px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.langSw svg{width:24px;height:16px;border-radius:3px;opacity:.5}.langSw button.on svg{opacity:1;box-shadow:0 0 0 2px var(--navy),0 0 0 3.5px var(--gold)}.langSw button:hover svg{opacity:1}
+@media(max-width:479px){.langSw{gap:0}.langSw button{width:32px}}
+/* Зай багатай үед (жижиг утас, эсвэл захиалга явж байх үед) тугууд босоогоор эгнэнэ: бусад товч хэмжээгээ хадгална */
+@media(max-width:379px){.langSw{flex-direction:column;margin-inline:-4px}.langSw button{width:26px;height:24px}.langSw svg{width:21px;height:14px}}
+@media(max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw{flex-direction:column;gap:0;margin-inline:-4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw button{width:26px;height:24px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw svg{width:21px;height:14px}}

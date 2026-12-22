@@ -357,15 +357,19 @@ for(const ev of ['dragleave','drop'])$('#imgDrop').addEventListener(ev,e=>{e.pre
 $('#imgDrop').addEventListener('drop',e=>useFile(e.dataTransfer.files[0]));
 $('#clearImg').onclick=()=>{IF.elements.img.value='';$('#imgUrl').value='';preview()};
 $('#imgUrl').addEventListener('change',e=>{const v=e.target.value.trim();if(v&&!/^https:\/\//.test(v))return toast('Холбоос https:// -ээр эхэлнэ');IF.elements.img.value=v;preview()});
+// Англи талбар: 015_angli.sql ажилласан (багана нь байгаа) үед л гарна
+const hasEn=a=>DEMO||a.some(x=>x.name_en!==undefined),enVal=(on,g)=>on?{name_en:g('name_en'),description_en:g('description_en')}:{};
 function openEdit(m){editing=m||null;IF.reset();$('#formTitle').textContent=m?'Хоол засах':'Хоол нэмэх';
-  for(const k of ['name','cat','price','portion','ingredients','desc','img'])IF.elements[k].value=m?m[k]??'':'';$('#imgUrl').value='';$('#imgFile').value='';
+  for(const k of ['name','cat','price','portion','ingredients','desc','img'])IF.elements[k].value=m?m[k]??'':'';
+  $('#enItem').hidden=!hasEn(menuAll);for(const k of ['name_en','description_en'])IF.elements[k].value=m?m[k]??'':'';
+  $('#imgUrl').value='';$('#imgFile').value='';
   preview();$('#editPanel').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>IF.elements.name.focus(),50)}
 function closeEdit(){$('#editPanel').hidden=true;document.body.style.overflow=''}
 $('#newItem').onclick=()=>openEdit(null);$('#closeEdit').onclick=$('#cancelEdit').onclick=closeEdit;
 $('#editPanel').addEventListener('click',e=>{if(e.target.id==='editPanel')closeEdit()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#editPanel').hidden)closeEdit()});
 IF.onsubmit=async e=>{e.preventDefault();if(uploading)return toast('Зураг ачаалж байна, түр хүлээнэ үү');const f=new FormData(IF),g=k=>String(f.get(k)||'').trim(),b=$('#saveItem');b.classList.add('loading');
-  try{await DB.saveItem({...(editing||{active:true,available:true}),name:g('name'),cat:g('cat'),price:Number(g('price')),portion:g('portion'),ingredients:g('ingredients'),desc:g('desc'),img:g('img')});
+  try{await DB.saveItem({...(editing||{active:true,available:true}),name:g('name'),cat:g('cat'),price:Number(g('price')),portion:g('portion'),ingredients:g('ingredients'),desc:g('desc'),img:g('img'),...enVal(hasEn(menuAll),g)});
     closeEdit();toast('Хадгаллаа','ok');renderMenu()}
   catch(err){toast(saveErr(err))}finally{b.classList.remove('loading')}};
 
@@ -455,6 +459,7 @@ $('#typeFile').onchange=async e=>{const all=[...e.target.files].filter(f=>/^imag
   toast(bad?(why.message==='decode'?`${bad} зургийг уншиж чадсангүй. JPG, PNG сонгоно уу (iPhone-ы HEIC-ийг эхлээд JPG болгоно).`:tyErr(why)):'Зураг орлоо. “Хадгалах” дарна уу.',bad?undefined:'ok')};
 function openType(t){tyCur=t||{};tyPics=[...(tyCur.images||[])];TF.reset();$('#typeTitle').textContent=t?'Төрөл засах':'Төрөл нэмэх';$('#delType').hidden=!t;
   for(const k of ['name','price','capacity','amenities','description'])TF.elements[k].value=t?t[k]??'':'';
+  $('#enType').hidden=!hasEn(types);for(const k of ['name_en','description_en'])TF.elements[k].value=t?t[k]??'':'';
   tyBusy=false;drawPics();$('#typePanel').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>TF.elements.name.focus(),50)}
 function closeType(){$('#typePanel').hidden=true;tyBusy=false;document.body.style.overflow=''}
 $('#addType').onclick=()=>openType(null);$('#closeType').onclick=$('#cancelType').onclick=closeType;
@@ -462,7 +467,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#typePanel').hidden)clos
 TF.onsubmit=async e=>{e.preventDefault();if(tyBusy)return toast('Зураг ачаалж байна, түр хүлээнэ үү');
   const v=k=>TF.elements[k].value.trim(),b=$('#saveType');if(!v('name'))return toast('Төрлийн нэр бичнэ үү');
   b.disabled=true;b.classList.add('loading');
-  try{await DB.saveRoomType({...tyCur,name:v('name'),price:v('price')===''?null:Math.round(+v('price')),capacity:v('capacity')===''?null:+v('capacity'),amenities:v('amenities'),description:v('description'),images:tyPics});
+  try{await DB.saveRoomType({...tyCur,name:v('name'),price:v('price')===''?null:Math.round(+v('price')),capacity:v('capacity')===''?null:+v('capacity'),amenities:v('amenities'),description:v('description'),images:tyPics,...enVal(hasEn(types),v)});
     closeType();toast('Хадгаллаа','ok');await renderHotel()}
   catch(err){toast(tyErr(err))}finally{b.disabled=false;b.classList.remove('loading')}};
 function askDelType(t){const n=roomsOf(t.name).length;askDel({title:'Энэ төрлийг устгах уу?',name:t.name,

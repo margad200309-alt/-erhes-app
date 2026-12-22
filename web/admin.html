@@ -156,6 +156,8 @@
       <label class="field"><span>Порц</span><input name="portion" maxlength="60" placeholder="Жишээ: Бүтэн · 3-4 хүн"></label>
       <label class="field"><span>Орц</span><textarea name="ingredients" maxlength="300" rows="2" placeholder="Таслалаар тусгаарлана"></textarea></label>
       <label class="field"><span>Тайлбар</span><textarea name="desc" maxlength="300" rows="2"></textarea></label>
+      <div id="enItem" hidden><label class="field"><span>Англи нэр</span><input name="name_en" maxlength="120" placeholder="Хоосон бол сайтад монгол нэр гарна"></label>
+        <label class="field"><span>Англи тайлбар</span><textarea name="description_en" maxlength="300" rows="2"></textarea></label></div>
       <div class="field"><span>Зураг</span>
         <input name="img" type="hidden">
         <input id="imgFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -180,6 +182,8 @@
         <label class="field"><span>Хэдэн хүн</span><input name="capacity" type="number" min="1" max="20" step="1" inputmode="numeric"></label></div>
       <label class="field"><span>Өрөөнд байгаа зүйлс</span><input name="amenities" maxlength="300" placeholder="WiFi, ТВ, Халуун ус, Өглөөний цай"></label>
       <label class="field"><span>Тайлбар</span><textarea name="description" maxlength="600" rows="3"></textarea></label>
+      <div id="enType" hidden><label class="field"><span>Англи нэр</span><input name="name_en" maxlength="80" placeholder="Хоосон бол сайтад монгол нэр гарна"></label>
+        <label class="field"><span>Англи тайлбар</span><textarea name="description_en" maxlength="600" rows="3"></textarea></label></div>
       <div class="field"><span>Зураг (8 хүртэл, эхнийх нь нүүр зураг)</span>
         <input id="typeFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <div class="tyPics" id="tyPics"></div></div>

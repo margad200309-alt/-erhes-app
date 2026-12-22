@@ -13,8 +13,10 @@ function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(
   l.points+=delta;if(reason==='stay')l.stays++;if(reason==='redeem')l.redeemed++;l.updated_at=now;const reached=before<100&&l.points>=100;if(reached)l.notified_at=now;
   ls.set(LK,a);return{...l,reached,sent:0}}
 const demoMenu=()=>ls.get(MK,MENU);
-const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available});
-const toRow=m=>({category:m.cat,name:m.name,price:m.price,img:m.img||null,description:m.desc||null,ingredients:m.ingredients||null,portion:m.portion||null,active:m.active!==false,available:m.available!==false});
+const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available,name_en:m.name_en,description_en:m.description_en});
+// Англи багана (015_angli.sql) баазад байгаа үед л илгээнэ
+const enRow=m=>m.name_en===undefined?{}:{name_en:m.name_en||null,description_en:m.description_en||null};
+const toRow=m=>({category:m.cat,name:m.name,price:m.price,img:m.img||null,description:m.desc||null,ingredients:m.ingredients||null,portion:m.portion||null,active:m.active!==false,available:m.available!==false,...enRow(m)});
 const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,pack_fee:o.pack_fee||0,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,dine_in:!!o.dine_in,guests:o.guests||null,
   address:o.address,lat:o.lat,lng:o.lng,distance_km:o.distance_km,status_times:o.status_times||{},courier_name:o.courier_name||null,courier_phone:o.courier_phone||null});
 const DB={
@@ -128,12 +130,14 @@ const DB={
     if(DEMO){const r=ls.get(RK,DEMO_ROOMS);return ls.get(TK,DEMO_TYPES).filter(t=>t.active!==false).map(t=>{const a=r.filter(x=>x.type===t.name);return{...t,total:a.length,free:a.filter(x=>x.status==='free').length}})}
     const{data,error}=await sb.rpc('hotel_rooms');if(error)throw error;return data||[];
   },
+  // Өрөөний англи нэр, тайлбар: зөвхөн англи хэл дээр дуудна
+  async hotelEn(){if(DEMO)return[];const{data,error}=await sb.rpc('hotel_rooms_en');if(error)throw error;return data||[]},
   async roomTypes(){
     if(DEMO)return ls.get(TK,DEMO_TYPES);
     const{data,error}=await sb.from('hotel_room_types').select('*').order('sort').order('id');if(error)throw error;return data;
   },
   async saveRoomType(t){
-    const row={name:t.name,price:t.price,capacity:t.capacity,amenities:t.amenities||null,description:t.description||null,images:t.images||[],active:t.active!==false};
+    const row={name:t.name,price:t.price,capacity:t.capacity,amenities:t.amenities||null,description:t.description||null,images:t.images||[],active:t.active!==false,...enRow(t)};
     if(DEMO){const a=ls.get(TK,DEMO_TYPES);if(a.some(x=>x.id!==t.id&&x.name===t.name))throw Error('duplicate');
       const o=a.find(x=>x.id===t.id);if(o){const r=ls.get(RK,DEMO_ROOMS);r.forEach(x=>{if(x.type===o.name)x.type=t.name});ls.set(RK,r);Object.assign(o,row)}else a.push({...row,id:Math.max(0,...a.map(x=>x.id))+1});ls.set(TK,a);return}
     const{error}=t.id?await sb.from('hotel_room_types').update({...row,updated_at:new Date().toISOString()}).eq('id',t.id):await sb.from('hotel_room_types').insert(row);if(error)throw error;
