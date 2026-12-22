@@ -618,3 +618,4 @@ h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;lette
 @media(max-width:359px){.dish .dTx{grid-template-columns:1fr 0 auto}.dTx::before{display:none}.dish .pic{width:84px}.dish .add{top:calc(var(--s4) + 84px - 40px)}}
 /* Хянах зураг: давхаргын товч "төвлөрүүлэх" товчийг халхалдаг байсан */
 .tMap .leaflet-top.leaflet-right{top:58px}
+@media(max-width:719px){html{scroll-padding-top:160px}}

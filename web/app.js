@@ -50,6 +50,21 @@ function dishHTML(m){
     ${off?'':`<button type="button" class="add" data-add="${m.id}" aria-label="${esc(m.name)} сагсанд нэмэх">${ic('plus')}</button>`}
   </article>`;
 }
+let pickedCat=null;
+function markCat(id){
+  const T=$('#tabs'),was=T.querySelector('.on');if(was&&'cat'+was.dataset.i===id)return;
+  T.querySelectorAll('button').forEach(b=>b.classList.toggle('on','cat'+b.dataset.i===id));
+  const on=T.querySelector('.on');if(on)T.scrollTo({left:on.offsetLeft-T.clientWidth/2+on.clientWidth/2,behavior:'smooth'});
+}
+function spyCat(){
+  const secs=[...document.querySelectorAll('section.cat:not([hidden])')];if(!secs.length||!secs[0].offsetParent)return;
+  if(pickedCat)return markCat(pickedCat);
+  const line=$('#menuTop').getBoundingClientRect().bottom+60,end=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+  const cur=end?secs[secs.length-1]:secs.filter(s=>s.getBoundingClientRect().top<=line).pop();
+  if(cur)markCat(cur.id);
+}
+addEventListener('scroll',spyCat,{passive:true});
+['wheel','touchmove','keydown'].forEach(n=>addEventListener(n,()=>{pickedCat=null},{passive:true}));
 function renderMenu(){
   const cats=[...new Set(MENU_NOW.map(m=>m.cat))];
   $('#tabs').innerHTML=cats.map((c,i)=>`<button type="button" data-i="${i}">${esc(c)}</button>`).join('');
@@ -65,11 +80,9 @@ function renderMenu(){
   fixImgs(document);paint();
   $('#catRow').innerHTML=cats.map((c,i)=>`<button type="button" class="catBtn" data-i="${i}"><span class="ci">${ic(catIcon(c))}</span>${esc(c)}</button>`).join('');
   paint();
-  document.querySelectorAll('#tabs button,#catRow button').forEach(b=>b.onclick=()=>document.getElementById('cat'+b.dataset.i).scrollIntoView({behavior:'smooth'}));
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
-    $('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on','cat'+b.dataset.i===e.target.id));
-    const on=$('#tabs .on');if(on)$('#tabs').scrollTo({left:on.offsetLeft-$('#tabs').clientWidth/2+on.clientWidth/2,behavior:'smooth'})}),{rootMargin:'-150px 0px -65% 0px'});
-  document.querySelectorAll('section.cat').forEach(s=>io.observe(s));
+  // Дарсан ангилал нь хэрэглэгч өөрөө гүйлгэх хүртэл тэмдэглэгээтэй үлдэнэ (сүүлийн богино ангилал дээд хэсэгт хүрдэггүй)
+  document.querySelectorAll('#tabs button,#catRow button').forEach(b=>b.onclick=()=>{pickedCat='cat'+b.dataset.i;document.getElementById(pickedCat).scrollIntoView({behavior:'smooth'});markCat(pickedCat)});
+  spyCat();
   syncQty();
 }
 document.addEventListener('click',e=>{
