@@ -538,3 +538,8 @@ h1,h2,h3,.hero h1,.secHead h2,.catHead h2,.dHead h2,.sBody h2,.coHead h1,.sumHea
 .dine{display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}.dine[hidden]{display:none}
 .dine b,.dine small{display:block}
 @media(min-width:700px){.step .opts:has([value=dinein]){grid-template-columns:repeat(3,1fr)}}
+
+/* Богино хуудсанд хөл дэлгэцийн доод ирмэг дээр байна (доор нь хоосон зай гарахгүй) */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:1 0 auto}
+.nav,.foot{flex:none}
