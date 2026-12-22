@@ -601,12 +601,16 @@ main{flex:1 0 auto}
 .langSw svg{width:24px;height:16px;border-radius:3px;opacity:.5}.langSw button.on svg{opacity:1;box-shadow:0 0 0 2px var(--navy),0 0 0 3.5px var(--gold)}.langSw button:hover svg{opacity:1}
 @media(max-width:479px){.langSw{gap:0}.langSw button{width:32px}}
 /* Зай багатай үед (жижиг утас, эсвэл захиалга явж байх үед) тугууд босоогоор эгнэнэ: бусад товч хэмжээгээ хадгална */
-@media(max-width:379px){.langSw{flex-direction:column;margin-inline:-4px}.langSw button{width:26px;height:24px}.langSw svg{width:21px;height:14px}}
-@media(max-width:639px){.navR:has(.status.closed){gap:4px}.navR:has(.status.closed) .status{padding:0 2px;gap:4px}.navR:has(.status.closed) .langSw{flex-direction:column;gap:0;margin-inline:-4px}.navR:has(.status.closed) .langSw button{width:26px;height:24px}.navR:has(.status.closed) .langSw svg{width:21px;height:14px}}
-@media(max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw{flex-direction:column;gap:0;margin-inline:-4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw button{width:26px;height:24px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw svg{width:21px;height:14px}}
+/* Туг үргэлж зэрэгцэнэ. Утсан дээр багтахгүй үед "Хаалттай" үгийг нууна (доорх шар мөрөнд бичээстэй) */
+@media(max-width:639px){.langSw button{width:28px}.langSw svg{width:22px;height:15px}.navR,.navR:has(.status.closed){gap:4px}.navR:has(.status.closed) .status{padding:0 2px;gap:4px}}
+@media(max-width:479px){.navR:has(.navTrack:not([hidden]):not(.idle)) .status{display:none}}
+@media(max-width:374px){.navR .status.closed{display:none}}
+@media(max-width:339px){.navIn{gap:6px}.navR,.navR:has(.status.closed){gap:2px}.langSw button{width:26px}}
+@media(max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw button{width:30px}}
 @media(min-width:640px) and (max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)){gap:4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .status{padding:0 4px}}
 
 .regAgree{text-align:center;margin-top:var(--s3)}.regAgree a{color:inherit;text-decoration:underline}
 
-/* Утсан дээр нэвтрээгүй үед зөвхөн дүрс. Нэвтэрсэн бол нэр нь хэвээр харагдана */
-@media(max-width:639px){.navAcc.out{flex:none;width:44px;padding:0}.navAcc.out span{display:none}.navAcc.out svg{display:block;width:20px;height:20px}}
+/* Утсан дээр нэвтэрсэн ч, нэвтрээгүй ч зөвхөн дүрс */
+@media(max-width:639px){.navR>.navAcc{flex:none;width:44px;padding:0}.navAcc span{display:none}.navAcc svg{display:block;width:20px;height:20px}}
+@media(min-width:640px) and (max-width:819px){.navTrack:not(.idle){width:44px;padding:0}.navTrack:not(.idle) span{display:none}}
