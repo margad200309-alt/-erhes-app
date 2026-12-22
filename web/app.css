@@ -1,3 +1,7 @@
+@font-face{font-family:ErhesHead;src:url(fonts/ErhesHead.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:ErhesText;src:url(fonts/ErhesText.woff2) format('woff2');font-weight:400 499;font-display:swap}
+@font-face{font-family:ErhesText;src:url(fonts/ErhesTextSemi.woff2) format('woff2');font-weight:500 699;font-display:swap}
+@font-face{font-family:ErhesText;src:url(fonts/ErhesTextBold.woff2) format('woff2');font-weight:700 900;font-display:swap}
 /* ===== Захиалагчийн сайт ===== */
 /* Навигаци */
 .nav{position:sticky;top:0;z-index:800;background:rgb(255 255 255/.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
@@ -431,3 +435,184 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgb(23 55 94/.14)}
   .appHead{background:linear-gradient(180deg,var(--navy) 0%,#132b4d 100%)}
   .nav{background:var(--navy)}
 }
+
+/* =====================================================================
+   "МАЗААЛАЙ" ЗАГВАР — апп, админтай ижил: логоны мазаалай, шулуун булан,
+   Oswald гарчиг, цэгэн зураастай үнэ, том зураг. Зөвхөн харагдах байдал.
+   Энэ хэсгийг устгавал өмнөх загвар руугаа буцна.
+   ===================================================================== */
+body{
+  --navy:#10294d;--brand:#10294d;--brand-900:#10294d;--brand-800:#1b3a66;--brand-600:#2a5a92;--brand-100:#dfe6ef;--brand-50:#eef2f7;
+  --gold:#d89a55;--star:#d89a55;--gold-ink:#10294d;--band:#e9edf2;--surface:#f3f5f8;--surface-2:#eef2f7;--line:#dde3eb;--line-2:#c9d4e2;
+  --r-sm:4px;--r:4px;--r-lg:4px;--r-xl:4px;--r-pill:4px;--sh-1:none;--sh-2:none;
+  --f-head:ErhesHead,sans-serif;--f-body:ErhesText,sans-serif;
+  --dots:radial-gradient(circle,#93a1b5 1px,transparent 1.4px) 0 0/6px 3px repeat-x;
+  font-family:var(--f-body)}
+h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;letter-spacing:0;color:var(--navy)}
+.btn{box-shadow:none!important;letter-spacing:0}
+.btn.primary{--bg:var(--gold);--fg:var(--navy);font-weight:700}.btn.primary:hover{--bg:#e5ad6e}
+.btn.primary.loading::after{border-color:var(--navy);border-right-color:transparent}
+.btn.lg{font-size:16px}
+.seg span{border-radius:3px}.seg input:checked+span{background:var(--navy);color:#fff}
+.stepper{border-color:var(--line-2)}
+
+/* Толгой */
+.nav{box-shadow:none}
+.nav .logo{width:46px;height:46px;border-color:var(--gold)}
+.brandTx b{font:600 21px/1.1 var(--f-head);letter-spacing:0}
+.closed{background:var(--gold);color:var(--navy)}
+.status.closed{background:none}
+
+/* Нүүр: хөх талбай, мазаалай, танхимын зураг, алтан мэдээллийн мөр */
+.hero{color:#fff}
+.hero::before{background:var(--navy);border:0}
+.hero h1{color:#fff;font-size:clamp(44px,4.6vw,58px);font-weight:600;letter-spacing:0;line-height:1.08}
+.eyebrow{color:var(--gold);font-size:15px}
+.lead{color:rgb(255 255 255/.84);max-width:36ch}
+.hero .btn.secondary{--bg:transparent;--fg:#fff;border-color:rgb(255 255 255/.45)}.hero .btn.secondary:hover{--bg:rgb(255 255 255/.14)}
+.heroMedia{box-shadow:none;border-radius:0}
+.facts{background:var(--gold);border:0;border-radius:4px}
+.facts li{border-color:rgb(16 41 77/.25);color:var(--navy)}.facts svg,.facts small{color:var(--navy)}.facts b{font-weight:700}
+@media(min-width:640px) and (max-width:899px){.heroMedia{aspect-ratio:16/8;margin:calc(var(--s6)*-1) calc(50% - 50vw) 0}}
+@media(min-width:900px){
+  .hero{grid-template-columns:1.12fr 1fr;padding-block:0 76px;min-height:560px;align-items:stretch}
+  .heroTx{align-self:center;padding-block:var(--s12)}
+  .heroMedia{aspect-ratio:auto;margin-right:calc(50% - 50vw)}
+  .hero .heroMedia{margin-right:calc((100vw - min(100vw,var(--wrap)))/-2 - var(--s8))}
+  .facts{position:absolute;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);margin:0;border-radius:0;height:76px;padding-inline:max(var(--s8),calc(50vw - var(--wrap)/2 + var(--s8)));align-items:center}
+  .facts li{padding-block:4px}.facts li:first-child{padding-left:0}
+}
+@media(min-width:1180px){
+  .heroTx{background:url(bear.png) right 12px bottom 26px/236px auto no-repeat;margin-right:calc(var(--s12)*-1)}
+  .lead{max-width:25ch}
+}
+
+/* Хэсгүүд: саарал зурвасаар тусгаарлана */
+.catSec{padding-top:var(--s8)}
+.secHead h2{font-size:26px}
+.catRow{gap:0;margin-bottom:0}
+@media(min-width:960px){.catRow{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}}
+.catBtn{padding:14px 4px;font-size:13px;color:var(--navy);align-content:start;border-radius:4px}
+.catBtn .ci,.catBtn:hover .ci{width:52px;height:52px;background:var(--brand-50);border:0;color:var(--navy);transform:none}
+.catBtn:hover .ci,.catBtn.on .ci{background:var(--gold);color:var(--navy)}
+.featured{padding-block:var(--s8);position:relative}
+.featured::before{content:'';position:absolute;z-index:-1;inset:var(--s4) calc(50% - 50vw) 0;background:var(--band)}
+
+/* Онцлох хоол: том зураг, доор нь хөх мөр */
+.rail{grid-auto-columns:minmax(330px,1fr);gap:var(--s4)}
+@media(max-width:639px){.rail{grid-auto-columns:88%;gap:10px}}
+.fCard,.fCard:hover{border:0;background:var(--navy);transform:none;box-shadow:none}
+.fCard .pic{display:block;width:100%;aspect-ratio:3/2;border-radius:0;box-shadow:none}
+.fCard .fTx{padding:14px 72px 16px 16px;color:#fff}
+.fCard .fTx b{font:600 20px/1.25 var(--f-head);padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fCard .price{color:var(--gold);font:600 18px/1.3 var(--f-head);margin-top:2px}
+.fCard .add{right:16px;bottom:18px;width:46px;height:46px}
+.add,.add:hover{border-radius:4px;background:var(--gold);color:var(--navy);box-shadow:none}
+.add:hover{background:#e5ad6e}
+.qty{border-radius:3px}
+
+/* Ангиллын мөр */
+.tabbar{background:#fff;backdrop-filter:none}
+.tabs{gap:0;mask-image:linear-gradient(90deg,#000 94%,transparent)}
+.tabs button,.tabs button:hover{background:none;font-size:15px;padding:0 13px;height:44px;border-radius:0;color:var(--muted)}
+.tabs button:hover{color:var(--navy)}
+.tabs button.on{background:none;color:var(--navy);font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+
+/* Цэс: нэр ···· үнэ */
+.cat{padding-top:var(--s8)}
+.catHead{border-bottom:2px solid var(--navy);padding-bottom:10px}.catHead h2{font-size:26px}
+@media(min-width:900px){.grid{column-gap:var(--s12)}}
+.dish{min-height:0;align-items:flex-start}
+.dish .dTx{display:grid;grid-template-columns:fit-content(76%) minmax(14px,1fr) auto;column-gap:7px;row-gap:5px;align-content:start;padding-top:4px}
+.dTx::before{content:'';grid-row:1;grid-column:2;height:3px;background:var(--dots);align-self:start;margin-top:14px}
+.dTx h3,.dish:hover h3{grid-row:1;grid-column:1;font:600 16px/1.35 var(--f-body);letter-spacing:0;color:var(--navy)}
+.dish.off h3{color:var(--muted)}
+.dTx p{grid-row:2;grid-column:1/-1;font-size:14px}
+.meta{display:contents}
+.meta .price{grid-row:1;grid-column:3;font:600 18px/1.2 var(--f-head);color:var(--navy);white-space:nowrap}
+.meta .tag{grid-row:3;grid-column:1;justify-self:start}.meta .tag+.tag{grid-column:2/-1}
+.dish .pic{width:96px;border-radius:4px;box-shadow:none}
+@media(min-width:640px){.dish .pic{width:116px}}
+.dish .add{width:40px;height:40px;right:0;bottom:auto;top:calc(var(--s4) + 96px - 40px);border-radius:4px 0 4px 0}
+@media(min-width:640px){.dish .add{top:calc(var(--s4) + 116px - 40px)}}
+
+/* Хоолны цонх, сагс */
+.sheetPic .pic{border-radius:0!important}
+.xBtn,.fab{border-radius:4px;background:var(--navy);color:#fff}
+.sBody h2{font-size:30px}.sBody .sPrice{font:600 24px var(--f-head);color:var(--navy)}
+.specs{border:0;border-block:1px solid var(--line);border-radius:0}.specs div{padding-inline:0}
+.dHead{background:var(--navy);border:0}.dHead h2{color:#fff;font-size:24px}.dHead .btn{--fg:#fff}.dHead .btn:hover{--bg:rgb(255 255 255/.16)}
+.cLine .pic{width:64px;box-shadow:none}.cLine{grid-template-columns:64px 1fr auto}
+.cLine .right strong{font:600 17px var(--f-head);color:var(--navy)}
+.empty .ei{width:150px;height:122px;border-radius:0;background:var(--navy) url(bear.png) center/118px auto no-repeat}.empty .ei svg{display:none}
+.cartbar{left:0;right:0;bottom:0;border-radius:0;height:60px;background:var(--gold);color:var(--navy);box-shadow:none}
+.cartbar .n{background:var(--navy);color:#fff}.cartbar strong{font:600 20px var(--f-head)}
+
+/* Захиалга өгөх */
+#checkoutView{position:relative}
+#checkoutView:not([hidden])::before,#ordersView:not([hidden])::before{content:'';position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:var(--band)}
+#ordersView{position:relative;min-height:60vh}
+.coHead h1,.ordersWrap h1{font-size:32px;font-weight:600}
+.panel{border:0;box-shadow:none}
+.step legend,.sumHead h2,.bTitle{font:600 20px/1.3 var(--f-head);color:var(--navy)}
+.num{border-radius:4px;background:var(--gold);color:var(--navy);font-family:var(--f-head)}
+.optBox{border-width:1px;box-shadow:none}
+.opt input:checked+.optBox{background:var(--brand-50)}
+.totals>div:not(.grand),.sumItems li{align-items:baseline;gap:7px}
+.totals>div:not(.grand)::before,.sumItems li::before{content:'';order:1;flex:1 1 14px;min-width:14px;height:3px;background:var(--dots);align-self:center}
+.totals dt,.sumItems li>span{order:0}.totals dd,.sumItems li>strong{order:2;text-align:right}
+.sumItems li{border:0;padding:8px 0}
+.totals .grand{align-items:baseline}.totals .grand dd{font:600 26px/1.2 var(--f-head);color:var(--navy)}
+.legend span{padding-inline:8px}
+
+/* Явц */
+.tSheet{background:var(--band)}.tBlock{border:0;box-shadow:none}
+.tSheet>.tBlock:first-child{background:var(--navy);color:#fff}
+.tSheet>.tBlock:first-child:has(.sk){background:#fff}
+.tSheet>.tBlock:first-child :is(h1){color:#fff;font-size:28px;font-weight:600}
+.tSheet>.tBlock:first-child :is(.tHead p,.small,.segLbl){color:rgb(255 255 255/.86)}
+.tSheet>.tBlock:first-child .segLbl .on{color:var(--gold)}
+.tSheet>.tBlock:first-child .tLive{color:#8be5b1}.tSheet>.tBlock:first-child .tLive.off{color:rgb(255 255 255/.8)}
+.segBar i{border-radius:0;background:rgb(255 255 255/.28)}.segBar i.done{background:var(--gold)}
+.segBar i.now{background:linear-gradient(90deg,var(--gold) 50%,rgb(255 255 255/.28) 50%) 0 0/200% 100%}
+.segLbl{font-size:11px}
+.etaBox{background:var(--gold);border:0}.etaBox b,.etaBox span{color:var(--navy)}.etaBox b{font-weight:600;letter-spacing:0}
+.oChip{background:var(--navy);color:#fff;font-weight:600}
+.tl li.now{color:var(--navy)}.tl li.now time{background:var(--gold);color:var(--navy)}
+.tl li.done::before,.tl li.done::after{background:var(--navy);border-color:var(--navy)}
+.callFab{border-radius:4px;box-shadow:none}.cAv{border-radius:4px}
+.myO,.myO:hover{border:0;box-shadow:none}.myO b{color:var(--navy)}
+.livePill{border:0;background:var(--navy);color:#fff}.livePill small{color:rgb(255 255 255/.8)}
+.livePill .lpI,.livePill .lpM{background:var(--gold);color:var(--navy)}.livePill .lpM small{color:var(--navy)}
+
+/* Хөл */
+.foot{box-shadow:none;background:var(--navy)}
+.footIn b{font:600 19px var(--f-head)}
+@media(min-width:960px){.foot{padding-block:var(--s8)}}
+
+/* Утас */
+@media(max-width:959px){
+  .bnav{box-shadow:none;background:var(--navy)}
+  .bnav button.on::before{width:44px;margin-left:-22px;border-radius:0}
+  .bnav button{color:rgb(255 255 255/.72)}
+}
+@media(max-width:639px){
+  .appHead{background:var(--navy);border-radius:0;padding:6px 0 16px}
+  .addr .ai,.ahCall{border-radius:4px}
+  .cartbar{bottom:calc(59px + max(0px,env(safe-area-inset-bottom) - 6px))}
+  .livePill{bottom:68px}body.hasCart .livePill{bottom:128px}
+  .promoWrap{padding:0}
+  .promo{grid-template-columns:1fr;border-radius:0;min-height:0}
+  .promoImg{order:-1;height:196px}.promoImg img{mask-image:none}
+  .promoTx{padding:18px var(--s4) 20px;background:url(bear.png) right 14px center/clamp(120px,40vw,168px) auto no-repeat}
+  .promo h2{font-size:31px;font-weight:600;line-height:1.15}
+  .promo p{font-size:13px;opacity:.9;max-width:48vw}
+  .pTag{padding:0;background:none;color:var(--gold);font-size:14px}
+  .promoBtn{--bg:var(--gold);--fg:var(--navy);min-height:46px;font-size:15px;margin-top:8px;font-weight:700}
+  .catRow{grid-auto-columns:84px}
+  .coHead h1,.ordersWrap h1{font-size:28px}
+  .checkout .panel{margin-inline:calc(var(--s4)*-1);border-radius:0}
+  .coMain,.coGrid{gap:10px}
+  .drawer,.sheetIn{border-radius:0}
+}
+@media(max-width:359px){.dish .dTx{grid-template-columns:1fr 0 auto}.dTx::before{display:none}.dish .pic{width:84px}.dish .add{top:calc(var(--s4) + 84px - 40px)}}
