@@ -202,8 +202,9 @@ async function render(){
 function renderMap(){
   if(!window.L){$('#amap').textContent='Газрын зураг ачаалж чадсангүй';return}
   if(!amap){
-    amap=L.map('amap',{maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
-    satLayer(amap);
+    const all=L.latLng(S.CENTER).toBounds(S.ZONES[S.ZONES.length-1].km*2000); // хамгийн хол бүс бүтэн багтана
+    amap=L.map('amap',{maxBounds:all.pad(.6),maxBoundsViscosity:.9,minZoom:11}).setView(S.CENTER,14);
+    baseLayers(amap);
     const ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
     [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillOpacity:.04,interactive:false}).addTo(amap)});
     L.marker(S.CENTER,{icon:L.divIcon({className:'',html:`<span class="pinRest">${ic('store')}</span>`,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(amap).bindTooltip(S.NAME);
