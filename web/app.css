@@ -607,3 +607,6 @@ main{flex:1 0 auto}
 @media(min-width:640px) and (max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)){gap:4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .status{padding:0 4px}}
 
 .regAgree{text-align:center;margin-top:var(--s3)}.regAgree a{color:inherit;text-decoration:underline}
+
+/* Утсан дээр нэвтрээгүй үед зөвхөн дүрс. Нэвтэрсэн бол нэр нь хэвээр харагдана */
+@media(max-width:639px){.navAcc.out{flex:none;width:44px;padding:0}.navAcc.out span{display:none}.navAcc.out svg{display:block;width:20px;height:20px}}

@@ -427,7 +427,7 @@ const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metada
 const myPhone=()=>((user&&user.email||'').match(/^(\d{8})@/)||[])[1]||(prof&&prof.phone)||'';
 const accLabel=()=>myName().trim()||myPhone()||tx('account'); // товч дээр: нэр, нэргүй бол утасны дугаар
 function paintAcc(){
-  const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;if(!loginOn)return;
+  const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;b.classList.toggle('out',!user);if(!loginOn)return;
   b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(accLabel()):tx('login')}</span>`;b.setAttribute('aria-label',user?`${tx('my_account')}: ${accLabel()}`:tx('login'));b.title=user?accLabel():'';paint();
 }
 const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
