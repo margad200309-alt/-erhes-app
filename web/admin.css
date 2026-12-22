@@ -361,3 +361,114 @@ body.adm .overlay{background:rgb(11 31 58/.42)}
 body.adm .edit{box-shadow:var(--sh-3)}
 body.adm .eHead h2{font-size:19px;letter-spacing:-.02em}
 body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{background:#fbe6e3;color:#b42318}
+
+/* =====================================================================
+   "АМТТАЙ" ЗАГВАР — апп-тай ижил: хөх толгой, алтан самбар, дугуй зураг
+   Зөвхөн харагдах байдал. Энэ хэсгийг устгавал өмнөх загвар руугаа буцна.
+   ===================================================================== */
+body.adm{--surface:#f1f2f5;--sand:#fbf4e8;--sand-line:#ebdcc1;--gold-ink:#7a5b22;--r:14px;--r-lg:22px;--r-xl:26px;--band:226px}
+body.adm .panel{border:0;box-shadow:none}
+body.adm .pTitle{font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+body.adm .btn,body.adm .btn.sm{border-radius:999px}
+body.adm .btn.primary{--bg:var(--navy);box-shadow:none}body.adm .btn.primary:hover{--bg:var(--brand)}
+body.adm .btn.dark{box-shadow:none}
+body.adm .mSearch input{border-radius:999px}
+
+/* Хажуугийн цэс: идэвхтэй нь алтан */
+body.adm .sBrand .lgLogo{width:52px;height:52px;box-shadow:0 0 0 2px var(--gold)}
+body.adm .sBrand b{font-size:19px}
+body.adm .sNav{gap:4px}
+body.adm .sNav button{height:46px;border-radius:999px;padding:0 16px}
+body.adm .sNav button.on,body.adm .sNav button.on:hover{background:var(--gold);color:var(--navy);font-weight:700}
+body.adm .sNav button.on svg{color:var(--navy)}
+body.adm .sNav button.on::before{display:none}
+body.adm .sFoot .btn{border-radius:999px}
+
+/* Хөх толгой: доторх картууд түүн дээр давхцана */
+body.adm .mainCol{background:linear-gradient(var(--navy),var(--navy)) 0 0/100% var(--band) no-repeat}
+body.adm .top h1{color:#fff;font-size:32px;font-weight:800}
+body.adm #sync{color:rgb(255 255 255/.74)}
+body.adm .top .btn.secondary{--bg:rgb(255 255 255/.14);--fg:#fff;border-color:transparent;box-shadow:none}
+body.adm .top .btn.secondary:hover{--bg:rgb(255 255 255/.26)}
+body.adm .mainCol>.alert{background:var(--gold);border:0;box-shadow:none;color:var(--navy);font-weight:800;font-size:16px;padding:12px 14px}
+body.adm .alertIc{background:var(--navy);color:var(--gold);width:40px;height:40px}
+
+/* Тойм */
+body.adm .stat{border:0;box-shadow:none;padding:20px}
+body.adm .stat .lbl svg{width:40px;height:40px;padding:10px;border-radius:50%;background:var(--sand);color:var(--gold-ink)}
+body.adm .stat .v{font-size:34px;font-weight:800;color:var(--navy)}
+body.adm .stat:first-child{border:0;background:var(--gold)}
+body.adm .stat:first-child :is(.lbl,.s,.v){color:var(--navy)}
+body.adm .stat:first-child .lbl svg{background:var(--navy);color:var(--gold)}
+body.adm .track{height:10px}body.adm .track i{background:var(--navy)}
+
+/* Захиалга */
+body.adm .chips button{height:42px;padding:0 18px;border-color:transparent}
+body.adm .chips button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+body.adm .pfIc{width:48px;height:48px;border-radius:50%;background:var(--sand);color:var(--gold-ink)}
+body.adm .colHead{font-size:17px;font-weight:800;letter-spacing:-.01em;text-transform:none;color:var(--navy)}
+body.adm .oc{border:0;box-shadow:none}
+body.adm .oc:hover{box-shadow:var(--sh-2)}
+body.adm .oc.s-new{box-shadow:0 0 0 3px var(--gold)}
+body.adm .ocNo{font-size:26px;font-weight:800;color:var(--navy)}
+body.adm .ocItems li{font-weight:600;padding:8px 0}
+body.adm .ocItems b{font-weight:800}
+body.adm .ocNote{background:var(--sand);border-radius:12px}
+body.adm .ocTotal{background:var(--sand);border:0;margin:10px 12px 0;padding:12px 14px;border-radius:16px}
+body.adm .ocTotal strong{font-size:21px;color:var(--navy)}
+body.adm .ocAct .main{min-height:50px;font-size:16px}
+body.adm .hRow{border:0;box-shadow:none;border-radius:16px}
+
+/* Хүснэгт, цэс: хоолны зураг дугуй */
+body.adm .mHead,body.adm .hHead,body.adm .lHead{text-transform:none;letter-spacing:0;font-size:13px}
+body.adm .mName .th{width:60px;height:60px;border-radius:50%}
+body.adm .mName b{font-size:16px;font-weight:700}
+body.adm .mPrice{font-size:16px;font-weight:800;color:var(--brand)}
+body.adm .catSep{background:var(--sand);border-color:var(--sand-line);color:var(--navy);text-transform:none;letter-spacing:-.01em;font-size:17px;padding-top:12px;padding-bottom:12px}
+body.adm .mRow:hover,body.adm .hLine:hover{background:#fdfaf4}
+
+/* Зочид буудал */
+body.adm .roomBtn{border:0;box-shadow:none;border-radius:18px;min-height:106px}
+body.adm .room.free .roomBtn{background:#e6f4ec}
+body.adm .room.busy .roomBtn{background:#b42318;color:#fff}
+body.adm .room.busy .rType{color:rgb(255 255 255/.86)}
+body.adm .busy .rSt{background:#fff;color:#9f1f17}
+body.adm .rNo{font-size:28px;font-weight:800}
+body.adm .lStats div{border:0;box-shadow:none;background:var(--sand)}
+body.adm .lStats .ok{background:var(--gold)}
+body.adm .lStats .ok :is(b,small,span){color:var(--navy)}
+
+/* Нэвтрэх, цонх */
+body.adm .loginWrap{background:var(--navy)}
+body.adm .loginCard{border-top:8px solid var(--gold);border-radius:28px}
+body.adm .loginCard .lgLogo{width:64px;height:64px;box-shadow:0 0 0 2px var(--gold)}
+body.adm .loginCard h1{font-size:26px;font-weight:800;color:var(--navy)}
+body.adm .eHead h2{font-size:22px;font-weight:800;color:var(--navy)}
+
+body.adm #newItem{--bg:var(--gold);--fg:var(--navy)}body.adm #newItem:hover{--bg:#e0bd85}
+
+/* Утас: доод цэс (апп-тай ижил), дуу/гарах товч толгойд, статистик хоёр баганаар */
+@media(max-width:700px){
+  body.adm{--band:250px}
+  body.adm .shell{position:relative}
+  body.adm .side{position:static;padding:0;background:none;box-shadow:none;border:0;overflow:visible}
+  body.adm .sNav{position:fixed;z-index:600;left:0;right:0;bottom:0;gap:0;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:var(--navy);border-top:1px solid rgb(212 172 110/.24)}
+  body.adm .sNav button,body.adm .sNav button.on{flex:1 1 0;width:auto;min-width:0;height:56px;padding:4px 2px 0;flex-direction:column;justify-content:flex-start;gap:3px;border-radius:14px;font-size:11px}
+  body.adm .sNav button span,body.adm .sNav button.on span{display:block;flex:none;max-width:100%;text-align:center;line-height:1.15}
+  body.adm .sNav button.on,body.adm .sNav button.on:hover{background:none;color:var(--gold)}
+  body.adm .sNav button.on svg{color:var(--gold)}
+  body.adm .sNav button svg{width:22px;height:22px;flex:none}
+  body.adm .sNav .nb{position:absolute;top:0;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;font-size:11px;background:var(--gold);color:var(--navy)}
+  body.adm .sFoot{position:absolute;z-index:5;top:20px;right:66px;gap:8px}
+  body.adm .sFoot .btn{width:42px;height:42px;min-height:42px;--bg:rgb(255 255 255/.14);--fg:#fff}
+  body.adm .topR{flex:none;width:auto;min-width:42px}body.adm .topR .btn{flex:none;width:42px;height:42px;min-height:42px}
+  body.adm .top{align-items:flex-start}
+  body.adm .top>div:first-child{padding-right:98px}
+  body.adm .top h1{font-size:27px}
+  body.adm .mainCol{padding-bottom:110px}
+  body.adm .stats{grid-template-columns:1fr 1fr}
+  body.adm .stat{padding:16px}
+  body.adm .stat .v{font-size:25px}
+  body.adm .stat .lbl{flex-direction:column;align-items:flex-start}
+  body.adm .pfForm .mSearch{flex:1 1 160px}
+}

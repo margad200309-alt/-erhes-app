@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { money } from '../lib/core';
 import { useStore } from '../lib/store';
-import { C, R, SH } from '../lib/theme';
+import { C, SH } from '../lib/theme';
 
 export function CartBar() {
   const { count, subtotal } = useStore();
@@ -21,7 +21,7 @@ export function CartBar() {
 
 const S = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingBottom: 12 },
-  bar: { height: 56, borderRadius: R.md, backgroundColor: C.brandDark, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 12,
+  bar: { height: 56, borderRadius: 999, backgroundColor: C.brandDark, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 12,
     ...SH.pop },
   barPressed: { backgroundColor: '#06142A', transform: [{ scale: 0.99 }] },
   count: { color: C.brandDark, fontWeight: '800', fontSize: 15, minWidth: 26, height: 26, lineHeight: 26, textAlign: 'center', borderRadius: 13, backgroundColor: C.star, overflow: 'hidden' },

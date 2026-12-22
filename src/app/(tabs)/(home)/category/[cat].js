@@ -59,7 +59,7 @@ const st = StyleSheet.create({
   bar: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, backgroundColor: C.bg },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
   chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
-  chipOn: { backgroundColor: C.brand },
+  chipOn: { backgroundColor: C.brandDark },
   chipPressed: { backgroundColor: C.line },
   chipTx: { fontSize: 14, fontWeight: '600', color: C.text, letterSpacing: -0.1 },
   chipTxOn: { color: '#fff' },

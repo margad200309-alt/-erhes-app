@@ -28,8 +28,9 @@ export default function Cart() {
   const extras = menu.filter((m) => /ундаа|цай/i.test(m.cat) && !cart[m.id] && m.available !== false && m.active !== false).slice(0, 8);
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
+    <View style={{ flex: 1, backgroundColor: C.canvas }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        <View style={st.box}>
         {lines.map(({ item, qty }, i) => (
           <View key={item.id} style={[st.line, i < lines.length - 1 && st.lineBorder]}>
             <FoodImg source={dishImg(item)} style={st.img} iconSize={20} />
@@ -46,6 +47,7 @@ export default function Cart() {
           <Ionicons name="trash-outline" size={16} color={C.muted} />
           <Text style={st.clearTx}>Сагс хоослох</Text>
         </Pressable>
+        </View>
 
         {extras.length > 0 && (
           <View style={st.extras}>
@@ -55,7 +57,7 @@ export default function Cart() {
               data={extras}
               keyExtractor={(m) => String(m.id)}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+              contentContainerStyle={{ paddingHorizontal: 18, gap: 12 }}
               renderItem={({ item }) => (
                 <Pressable onPress={() => add(item.id)} style={({ pressed }) => [st.extra, pressed && st.extraPressed]} accessibilityRole="button" accessibilityLabel={`${item.name} нэмэх, ${money(item.price)}`}>
                   <FoodImg source={dishImg(item)} style={st.extraImg} iconSize={20} />
@@ -78,22 +80,23 @@ export default function Cart() {
 }
 
 const st = StyleSheet.create({
-  line: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20, paddingVertical: 14 },
+  box: { margin: 12, marginBottom: 0, backgroundColor: C.card, borderRadius: 22, paddingTop: 4, paddingBottom: 6 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
   lineBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
-  img: { width: 64, height: 64, borderRadius: R.sm },
-  name: { fontWeight: '600', color: C.text, fontSize: 15, lineHeight: 20 },
-  price: { fontWeight: '700', color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
+  img: { width: 72, height: 72, borderRadius: 36 },
+  name: { fontWeight: '700', color: C.text, fontSize: 15, lineHeight: 20 },
+  price: { fontWeight: '800', color: C.brand, fontSize: 15, fontVariant: ['tabular-nums'] },
   clear: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, marginLeft: 12, marginTop: 4, paddingHorizontal: 8, height: 44, borderRadius: R.sm },
   clearPressed: { backgroundColor: C.soft },
   clearTx: { color: C.muted, fontSize: 14, fontWeight: '600' },
-  extras: { marginTop: 12, paddingTop: 22, paddingBottom: 4, borderTopWidth: 8, borderTopColor: C.soft, gap: 14 },
-  h2: { ...T.h3, color: C.text, paddingHorizontal: 20 },
+  extras: { margin: 12, marginBottom: 0, paddingTop: 18, paddingBottom: 16, backgroundColor: C.card, borderRadius: 22, gap: 14, overflow: 'hidden' },
+  h2: { ...T.h2, color: C.brandDark, paddingHorizontal: 18 },
   extra: { width: 112, gap: 2 },
   extraPressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   extraImg: { width: 112, height: 84, borderRadius: R.md, marginBottom: 6 },
   extraName: { fontSize: 13, fontWeight: '600', color: C.text },
   extraPrice: { fontSize: 13, color: C.brand, fontWeight: '600' },
-  foot: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line,
+  foot: { backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, gap: 6, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     ...SH.bar },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 16 },
   lbl: { color: C.muted, fontSize: 14, lineHeight: 20 },

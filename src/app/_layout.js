@@ -31,8 +31,8 @@ export default function RootLayout() {
           <Stack.Screen name="item/[id]" options={{ presentation: 'modal', title: '' }} />
           <Stack.Screen name="checkout" options={{ title: 'Захиалга өгөх' }} />
           <Stack.Screen name="location" options={{ title: 'Хүргэх байршил' }} />
-          <Stack.Screen name="order/[id]" options={{ title: 'Захиалгын явц' }} />
-          <Stack.Screen name="notifications" options={{ title: 'Мэдэгдэл' }} />
+          <Stack.Screen name="order/[id]" options={{ title: 'Захиалгын явц', contentStyle: { backgroundColor: C.canvas } }} />
+          <Stack.Screen name="notifications" options={{ title: 'Мэдэгдэл', contentStyle: { backgroundColor: C.canvas } }} />
         </Stack>
         {intro && <Intro onDone={() => setIntro(false)} />}
       </StoreProvider>

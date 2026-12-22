@@ -63,7 +63,7 @@ export function Price({ value, style }) {
 // Хэсэг: гарчиг + агуулга, хүрээгүй, доороо нимгэн зураастай
 export function Section({ title, children, right, last }) {
   return (
-    <View style={[S.section, last && { borderBottomWidth: 0 }]}>
+    <View style={[S.section, last && { marginBottom: 16 }]}>
       {title ? (
         <View style={S.secHead}>
           <Text style={S.secTitle}>{title}</Text>
@@ -83,8 +83,8 @@ export function Segment({ options, value, onChange }) {
         const on = o.id === value;
         return (
           <Pressable key={o.id} onPress={() => onChange(o.id)} style={({ pressed }) => [S.segItem, on && S.segOn, pressed && !on && S.segPressed]} accessibilityRole="tab" accessibilityLabel={o.label} accessibilityState={{ selected: on }}>
-            {o.icon && <Ionicons name={o.icon} size={16} color={on ? C.text : C.muted} />}
-            <Text style={[S.segTx, on && { color: C.text }]}>{o.label}</Text>
+            {o.icon && <Ionicons name={o.icon} size={16} color={on ? C.star : C.muted} />}
+            <Text style={[S.segTx, on && { color: '#fff' }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -95,7 +95,7 @@ export function Segment({ options, value, onChange }) {
 export function Empty({ icon, title, text, children }) {
   return (
     <View style={S.empty}>
-      <Ionicons name={icon} size={44} color={C.muted} style={{ marginBottom: 6 }} />
+      <View style={S.emptyIc}><Ionicons name={icon} size={40} color={C.goldInk} /></View>
       <Text style={S.emptyTitle}>{title}</Text>
       {text ? <Text style={S.emptyTx}>{text}</Text> : null}
       {children}
@@ -104,12 +104,12 @@ export function Empty({ icon, title, text, children }) {
 }
 
 const S = StyleSheet.create({
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 20, height: 54, borderRadius: R.md },
-  btnSm: { height: 44, paddingHorizontal: 12, borderRadius: R.sm },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 20, height: 54, borderRadius: 999 },
+  btnSm: { height: 44, paddingHorizontal: 14, borderRadius: 999 },
   btnTx: { fontSize: 16, fontWeight: '700' },
   btnPressed: { transform: [{ scale: 0.98 }] },
   btnOff: { backgroundColor: C.line },
-  primary: { box: { backgroundColor: C.brand }, pressed: { backgroundColor: C.brandDark }, txt: { color: '#fff' } },
+  primary: { box: { backgroundColor: C.brandDark }, pressed: { backgroundColor: C.brand }, txt: { color: '#fff' } },
   secondary: { box: { backgroundColor: C.soft }, pressed: { backgroundColor: C.line }, txt: { color: C.text } },
   ghost: { box: { backgroundColor: 'transparent' }, pressed: { backgroundColor: C.brandSoft }, txt: { color: C.brand } },
   danger: { box: { backgroundColor: C.dangerSoft }, pressed: { backgroundColor: '#F6D6D2' }, txt: { color: C.danger } },
@@ -119,20 +119,21 @@ const S = StyleSheet.create({
   stepBtn: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   stepPressed: { backgroundColor: C.line },
   stepQty: { minWidth: 24, textAlign: 'center', fontWeight: '700', fontSize: 16, color: C.text, fontVariant: ['tabular-nums'] },
-  section: { paddingHorizontal: 20, paddingVertical: 20, gap: 14, borderBottomWidth: 8, borderBottomColor: C.soft },
+  section: { marginHorizontal: 12, marginTop: 12, padding: 18, gap: 14, backgroundColor: C.card, borderRadius: 22 },
   secHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  secTitle: { ...T.h3, color: C.text },
+  secTitle: { ...T.h2, color: C.brandDark },
   seg: { flexDirection: 'row', backgroundColor: C.soft, borderRadius: R.md, padding: 4, gap: 4 },
   segItem: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', height: 44, borderRadius: R.sm },
-  segOn: { backgroundColor: '#fff', ...SH.chip },
+  segOn: { backgroundColor: C.brandDark },
   segTx: { fontWeight: '600', color: C.muted },
   segPressed: { backgroundColor: 'rgba(255,255,255,0.6)' },
   empty: { alignItems: 'center', padding: 40, gap: 8 },
+  emptyIc: { width: 96, height: 96, borderRadius: 48, backgroundColor: C.sand, borderWidth: 3, borderColor: C.star, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   emptyTitle: { ...T.h3, color: C.text, textAlign: 'center' },
   emptyTx: { ...T.callout, color: C.muted, textAlign: 'center', maxWidth: 300 },
 });
 
 // Хүрээтэй хайрцаг (захиалгын явц зэрэгт)
 export function Card({ children, style }) {
-  return <View style={[{ backgroundColor: C.card, borderRadius: R.lg, padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: C.card, borderRadius: 22, padding: 18, gap: 12 }, style]}>{children}</View>;
 }

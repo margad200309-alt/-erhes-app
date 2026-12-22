@@ -99,7 +99,7 @@ export default function Checkout() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.canvas }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <ScrollView keyboardShouldPersistTaps="handled">
         <Section title="Хэрхэн авах вэ?">
           <Segment
@@ -211,11 +211,11 @@ const S_ = StyleSheet.create({
   subHead: { fontWeight: '700', color: C.text, fontSize: 15, marginTop: 6 },
   label: { fontWeight: '600', color: C.muted, fontSize: 13 },
   pick: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.soft, paddingVertical: 14, paddingHorizontal: 12, minHeight: 64, borderRadius: R.md, borderWidth: 1, borderColor: C.line },
-  pickOn: { backgroundColor: C.brandSoft, borderColor: C.brandSoft },
+  pickOn: { backgroundColor: C.sand, borderColor: C.sandLine },
   pickPressed: { opacity: 0.85 },
   input: { borderRadius: R.sm, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.text, backgroundColor: C.soft, borderWidth: 1, borderColor: C.line },
   chip: { paddingHorizontal: 16, height: 44, borderRadius: 999, backgroundColor: C.soft, justifyContent: 'center' },
-  chipOn: { backgroundColor: C.brand },
+  chipOn: { backgroundColor: C.brandDark },
   chipPressed: { backgroundColor: C.line },
   chipTx: { fontWeight: '600', color: C.text },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },

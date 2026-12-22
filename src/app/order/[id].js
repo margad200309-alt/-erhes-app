@@ -46,15 +46,15 @@ export default function Track() {
       <Card style={S_.hero}>
         <Text style={S_.no}>Захиалга №{o.id}</Text>
         {cancelled ? (
-          <Text style={[S_.big, { color: C.danger }]}>Цуцлагдсан</Text>
+          <Text style={[S_.big, { color: '#FF9C8E' }]}>Цуцлагдсан</Text>
         ) : o.status === 'done' ? (
-          <Text style={[S_.big, { color: C.ok }]}>{o.type === 'delivery' ? 'Хүргэгдсэн' : 'Авсан'}. Баярлалаа!</Text>
+          <Text style={[S_.big, { color: '#8FE0AE' }]}>{o.type === 'delivery' ? 'Хүргэгдсэн' : 'Авсан'}. Баярлалаа!</Text>
         ) : o.status === 'new' ? (
           <Text style={S_.big}>Ресторан хүлээж авахыг хүлээж байна…</Text>
         ) : (
           <Text style={S_.big}>{e && e.min > 0 ? `~${e.min} минутын дараа` : 'Удахгүй'}</Text>
         )}
-        {o.scheduled_for && <Text style={S_.muted}>Товлосон цаг: {whenText(o.scheduled_for)}</Text>}
+        {o.scheduled_for && <Text style={[S_.muted, { color: 'rgba(255,255,255,0.76)' }]}>Товлосон цаг: {whenText(o.scheduled_for)}</Text>}
       </Card>
 
       {!cancelled && o.status !== 'done' && <PushBanner id={o.id} token={String(t)} />}
@@ -68,8 +68,8 @@ export default function Track() {
             return (
               <View key={k} style={S_.step}>
                 <View style={S_.rail}>
-                  <View style={[S_.dot, done && S_.dotOn]}>{done && <Ionicons name="checkmark" size={14} color="#fff" />}</View>
-                  {!last && <View style={[S_.bar, i < cur && { backgroundColor: C.brand }]} />}
+                  <View style={[S_.dot, done && S_.dotOn]}>{done && <Ionicons name="checkmark" size={16} color={C.star} />}</View>
+                  {!last && <View style={[S_.bar, i < cur && { backgroundColor: C.star }]} />}
                 </View>
                 <View style={[S_.stepBody, last && { paddingBottom: 0 }]}>
                   <Text style={[S_.stepTx, done && S_.stepTxOn]}>{label}</Text>
@@ -100,9 +100,9 @@ export default function Track() {
 }
 
 const S_ = StyleSheet.create({
-  hero: { alignItems: 'center', gap: 8, paddingVertical: 20 },
-  no: { color: C.brand, fontWeight: '700', fontSize: 13, backgroundColor: C.brandSoft, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', fontVariant: ['tabular-nums'] },
-  big: { ...T.title, color: C.text, textAlign: 'center' },
+  hero: { alignItems: 'center', gap: 12, paddingVertical: 28, backgroundColor: C.brandDark },
+  no: { color: C.brandDark, fontWeight: '800', fontSize: 14, backgroundColor: C.star, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden', fontVariant: ['tabular-nums'] },
+  big: { ...T.display, color: '#fff', textAlign: 'center' },
   muted: { color: C.muted, fontSize: 14, lineHeight: 20 },
   small: { color: C.muted, fontSize: 12, marginTop: 2 },
   step: { flexDirection: 'row', gap: 12 },
@@ -111,13 +111,13 @@ const S_ = StyleSheet.create({
   stepTx: { fontSize: 15, fontWeight: '500', color: C.muted },
   stepTxOn: { fontWeight: '700', color: C.text },
   courier: { color: C.muted, fontSize: 13, marginTop: 2 },
-  h3: { fontWeight: '800', fontSize: 16, color: C.text },
+  h3: { ...T.h2, color: C.brandDark },
   item: { flex: 1, color: C.text, fontSize: 15, lineHeight: 20 },
   num: { color: C.text, fontSize: 15, fontVariant: ['tabular-nums'] },
-  totalRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 12, marginTop: 2 },
+  totalRow: { backgroundColor: C.sand, borderRadius: 14, padding: 14, marginTop: 4 },
   total: { fontWeight: '800', color: C.text, fontSize: 16 },
-  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  dotOn: { backgroundColor: C.brand, borderColor: C.brand },
-  bar: { width: 2, flex: 1, backgroundColor: C.line, marginVertical: 2 },
+  dot: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
+  dotOn: { backgroundColor: C.brandDark, borderColor: C.brandDark },
+  bar: { width: 3, borderRadius: 2, flex: 1, backgroundColor: C.line, marginVertical: 2 },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
 });

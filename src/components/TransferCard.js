@@ -49,7 +49,7 @@ export function TransferCard({ order, bank, phone }) {
           <Row label="Дүн" value={money(order.total)} copy={order.total} />
           <Row label="Гүйлгээний утга" value={String(order.id)} copy={order.id} strong />
           <View style={st.note}>
-            <Ionicons name="information-circle" size={18} color={C.brand} />
+            <Ionicons name="information-circle" size={18} color={C.goldInk} />
             <Text style={st.noteTx}>Гүйлгээний утгад зөвхөн захиалгын дугаар <Text style={{ fontWeight: '800' }}>{order.id}</Text>-ийг бичнэ үү. Ресторан шилжүүлгийг шалгаад захиалгыг баталгаажуулна.</Text>
           </View>
         </>
@@ -61,8 +61,8 @@ export function TransferCard({ order, bank, phone }) {
 }
 
 const st = StyleSheet.create({
-  box: { borderRadius: R.lg, padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, backgroundColor: C.card },
-  title: { ...T.h3, color: C.text },
+  box: { borderRadius: 22, padding: 18, gap: 12, backgroundColor: C.card },
+  title: { ...T.h2, color: C.brandDark },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   lbl: { fontSize: 12, color: C.muted },
   val: { fontSize: 16, color: C.text, fontWeight: '600', marginTop: 2, fontVariant: ['tabular-nums'] },
@@ -70,6 +70,6 @@ const st = StyleSheet.create({
   copy: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.soft, paddingHorizontal: 14, height: 40, borderRadius: 999 },
   copyPressed: { backgroundColor: C.line },
   copyTx: { fontSize: 13, fontWeight: '600', color: C.text },
-  note: { flexDirection: 'row', gap: 10, backgroundColor: C.brandSoft, borderRadius: R.md, padding: 14, marginTop: 2 },
+  note: { flexDirection: 'row', gap: 10, backgroundColor: C.sand, borderRadius: R.md, padding: 14, marginTop: 2 },
   noteTx: { flex: 1, color: C.text, fontSize: 14, lineHeight: 20 },
 });

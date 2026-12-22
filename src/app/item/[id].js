@@ -28,12 +28,12 @@ export default function Item() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }} bounces={false}>
         <View>
-          <FoodImg source={dishImg(item)} style={{ width: '100%', aspectRatio: 4 / 3 }} iconSize={56} />
+          <FoodImg source={dishImg(item)} style={{ width: '100%', aspectRatio: 1.08 }} iconSize={56} />
           <Pressable onPress={leave} style={({ pressed }) => [st.close, Platform.OS === 'android' && { top: insets.top + 12 }, pressed && st.closePressed]} accessibilityLabel="Хаах" hitSlop={8}>
             <Ionicons name="close" size={22} color={C.text} />
           </Pressable>
         </View>
-        <View style={{ paddingHorizontal: 20, paddingTop: 20, gap: 6 }}>
+        <View style={st.sheet}>
           <Text style={st.cat}>{item.cat}</Text>
           <Text style={st.name}>{item.name}</Text>
           <Text style={st.price}>{money(item.price)}{item.portion ? <Text style={st.portion}>  ·  {item.portion}</Text> : null}</Text>
@@ -61,14 +61,15 @@ const st = StyleSheet.create({
   close: { position: 'absolute', top: 14, right: 14, width: 44, height: 44, borderRadius: 22, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center',
     ...SH.float },
   closePressed: { backgroundColor: C.soft, transform: [{ scale: 0.96 }] },
-  cat: { color: C.muted, fontSize: 13, fontWeight: '600', marginBottom: 2 },
-  name: { ...T.display, color: C.text },
-  price: { fontSize: 18, fontWeight: '700', color: C.text, marginTop: 2, marginBottom: 6, fontVariant: ['tabular-nums'] },
+  sheet: { marginTop: -28, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: C.bg, paddingHorizontal: 20, paddingTop: 24, gap: 6 },
+  cat: { alignSelf: 'flex-start', color: C.goldInk, backgroundColor: C.sand, fontSize: 13, fontWeight: '700', marginBottom: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, overflow: 'hidden' },
+  name: { ...T.display, fontSize: 28, lineHeight: 34, color: C.brandDark },
+  price: { fontSize: 22, fontWeight: '800', color: C.brand, marginTop: 2, marginBottom: 6, fontVariant: ['tabular-nums'] },
   portion: { fontSize: 15, fontWeight: '500', color: C.muted },
   desc: { color: C.text, fontSize: 15, lineHeight: 22 },
-  box: { marginTop: 12, gap: 4, backgroundColor: C.soft, borderRadius: R.md, padding: 16 },
+  box: { marginTop: 12, gap: 4, backgroundColor: C.sand, borderRadius: R.lg, padding: 16 },
   off: { marginTop: 12, color: C.danger, fontWeight: '600', backgroundColor: C.dangerSoft, borderRadius: R.md, padding: 14, overflow: 'hidden' },
-  h3: { fontWeight: '700', fontSize: 14, color: C.muted },
+  h3: { fontWeight: '700', fontSize: 14, color: C.goldInk },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, backgroundColor: C.bg,
     ...SH.bar },
 });

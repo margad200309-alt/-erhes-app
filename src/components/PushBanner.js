@@ -36,7 +36,7 @@ export function PushBanner({ id, token }) {
 }
 
 const st = StyleSheet.create({
-  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 14, borderRadius: R.md, backgroundColor: C.brandSoft },
+  banner: { flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16, borderRadius: 22, backgroundColor: C.sand },
   title: { fontSize: 15, fontWeight: '700', color: C.text },
   text: { fontSize: 13, color: C.text, lineHeight: 18 },
   btn: { backgroundColor: C.brand, paddingHorizontal: 16, height: 44, borderRadius: 999, justifyContent: 'center' },

@@ -34,7 +34,7 @@ export default function TabsLayout() {
         name="cart"
         options={{ title: 'Сагс', tabBarIcon: icon('bag-handle'), tabBarBadge: count || undefined, tabBarBadgeStyle: { backgroundColor: C.star, color: C.brandDark, fontWeight: '800' } }}
       />
-      <Tabs.Screen name="orders" options={{ title: 'Захиалга', tabBarIcon: icon('receipt') }} />
+      <Tabs.Screen name="orders" options={{ title: 'Захиалга', sceneStyle: { backgroundColor: C.canvas }, tabBarIcon: icon('receipt') }} />
     </Tabs>
   );
 }
