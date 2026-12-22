@@ -421,7 +421,7 @@ function paintAcc(){
 const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
   return/invalid_credentials|Invalid login/i.test(m)?'Утасны дугаар эсвэл нууц үг буруу байна.':/already|user_already_exists/i.test(m)?'Энэ дугаар бүртгэлтэй байна. Нэвтрэх хэсгээр орно уу.':
     /weak_password|at least/i.test(m)?'Нууц үг 6-аас доошгүй тэмдэгт байна.':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':'Одоогоор боломжгүй байна. Дахин оролдоно уу.'};
-let regMode=false;
+let regMode=false,regName='';
 function openAcc(){
   const p=prof||{},sh=$('#sheetIn');
   sh.innerHTML=`<div class="dHead"><h2>${user?'Миний бүртгэл':'Нэвтрэх'}</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
@@ -432,20 +432,21 @@ function openAcc(){
     <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}Миний захиалгууд</button>
     <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}Гарах</button>`:`
     <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">Нэвтрэх</button><button type="button" data-reg="1" aria-pressed="${regMode}">Бүртгүүлэх</button></div>
-    <form id="inForm" novalidate><label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username"></label>
+    <form id="inForm" novalidate>${regMode?'<label class="field"><span>Нэр</span><input name="name" maxlength="80" placeholder="Таны нэр" autocomplete="name"></label>':''}<label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username"></label>
       <label class="field"><span>Нууц үг</span><input name="password" type="password" maxlength="72" placeholder="${regMode?'6-аас доошгүй тэмдэгт':''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
       <button class="btn primary lg block" id="gIn">${regMode?'Бүртгүүлэх':'Нэвтрэх'}</button></form>
     <p class="hint">${regMode?'Нэвтрэхгүйгээр ч захиалга өгч болно.':`Нууц үгээ мартсан бол <a href="tel:${esc(S.PHONE)}">${esc(S.PHONE)}</a> руу залгана уу.`}</p>`)+'</div>';
   paint();openOverlay('#sheet');
   if(!user){
-    sh.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const ph=$('#inForm').elements.phone.value;regMode=b.dataset.reg==='1';openAcc();$('#inForm').elements.phone.value=ph});
-    $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,b=$('#gIn');
+    sh.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const o=$('#inForm').elements,ph=o.phone.value;if(o.name)regName=o.name.value;regMode=b.dataset.reg==='1';openAcc();const n=$('#inForm').elements;n.phone.value=ph;if(n.name)n.name.value=regName});
+    $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,nm=f.name?f.name.value.trim().replace(/\s+/g,' '):'',b=$('#gIn');
+      if(regMode&&nm.length<2)return bad(f.name,'Нэрээ бичнэ үү.');
       if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
       if(pw.length<6)return bad(f.password,regMode?'Нууц үг 6-аас доошгүй тэмдэгт байна.':'Нууц үгээ бичнэ үү.');
       b.disabled=true;b.classList.add('loading');
       try{
-        if(regMode){const u=await DB.register(ph,pw);await DB.saveProfile(u.id,{name:null,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw);
-        const isNew=regMode;regMode=false;await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?'Бүртгэл үүслээ':'Нэвтэрлээ','ok');
+        if(regMode){const u=await DB.register(ph,pw,nm);await DB.saveProfile(u.id,{name:nm,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw);
+        const isNew=regMode;regMode=false;regName='';await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?'Бүртгэл үүслээ':'Нэвтэрлээ','ok');
       }catch(err){toast(AUTH_ERR(err))}finally{b.disabled=false;b.classList.remove('loading')}};
     return}
   $('#accForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),b=e.target.querySelector('button');

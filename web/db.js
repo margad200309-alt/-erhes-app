@@ -104,7 +104,7 @@ const DB={
   loginId:phone=>`${phone}@${new URL(CONFIG.SUPABASE_URL).host}`,
   async user(){if(DEMO)return null;try{const{data}=await sb.auth.getSession();return data.session?data.session.user:null}catch(e){return null}},
   async login(phone,password){const{data,error}=await sb.auth.signInWithPassword({email:DB.loginId(phone),password});if(error)throw error;return data.user},
-  async register(phone,password){const{data,error}=await sb.auth.signUp({email:DB.loginId(phone),password});if(error)throw error;if(!data.session)throw Error('no_session');return data.user},
+  async register(phone,password,name){const{data,error}=await sb.auth.signUp({email:DB.loginId(phone),password,options:{data:{name}}});if(error)throw error;if(!data.session)throw Error('no_session');return data.user},
   async logout(){await sb.auth.signOut({scope:'local'})},
   async profile(){const{data,error}=await sb.from('customers').select('name,phone,address,lat,lng').maybeSingle();if(error)throw error;return data},
   async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},
