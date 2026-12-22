@@ -2,7 +2,7 @@
 // Жинхэнэ горимд цаг, байршил, бүсийн үнийг Supabase-ийн settings хүснэгтээс уншина.
 const CONFIG={
   SUPABASE_URL:'https://swewuxxubpkuwhdifjtr.supabase.co', SUPABASE_ANON_KEY:'sb_publishable_s6kwnPH5wWpSNRXdEEjcyw_g_V_rbBz',
-  NAME:'Эрхэс ресторан', PHONE:'88443608',
+  NAME:'Эрхэс ресторан', PHONE:'77553608',
   ADDRESS:'Даланзадгад, Далан 3-р баг, Эрхэс буудал',
   TAGLINE:'Зоогийн газар · Даланзадгад',
   // Рестораны Qmenu дээрх өөрийн лого, танхимын зураг
@@ -23,7 +23,7 @@ const CONFIG={
   PAYMENTS:[{id:'cash',label:'Бэлнээр'},{id:'transfer',label:'Дансаар шилжүүлэх'}],
   // Хүлээгдэх хугацааны тооцоо (ЖИШЭЭ, ресторан тохируулна): бэлтгэх минут, хүргэгчийн дундаж хурд км/ц
   // Буудлын утас. Хоосон бол рестораны PHONE дугаар гарна
-  HOTEL_PHONE:'',
+  HOTEL_PHONE:'99538553',
   PREP_MIN:25, SPEED_KMH:20,
 // Шилжүүлэг хүлээн авах данс. Бүтэн IBAN = IBAN + ACCOUNT. null бол "ресторан утсаар өгнө" гэж харагдана
   BANK:{NAME:'Хаан банк',IBAN:'MN80000500',ACCOUNT:'5302506961',HOLDER:'Мөнхбат Жанчив'}

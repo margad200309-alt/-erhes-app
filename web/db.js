@@ -129,6 +129,18 @@ const DB={
   async pwCode(phone){const{data,error}=await sb.rpc('pw_code',{p_phone:phone});if(error)throw error;return data},
   async pwDismiss(phone){const{error}=await sb.rpc('pw_dismiss',{p_phone:phone});if(error)throw error},
   // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
+  // Ажилтан (018_ajiltan.sql). Зөвхөн эзэнд зөвшөөрнө, бусдад сервер алдаа буцаана
+  async staff(){const{data,error}=await sb.rpc('admin_list');if(error)throw error;return data||[]},
+  // Шинэ хүний нэвтрэх эрхийг түр холболтоор үүсгэнэ: эзэн өөрөө нэвтэрсэн хэвээр үлдэнэ
+  async staffAdd(name,email,password){
+    const t=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'erkhes-tmp'}});
+    let r=await t.auth.signUp({email,password});
+    // Өмнө нь бүртгэлтэй имэйл: нууц үг нь таарвал л эрх өгнө (өөр хүн урьдчилж бүртгүүлсэн байж болзошгүй)
+    if(r.error&&/already|user_already_exists/i.test(`${r.error.code||''} ${r.error.message||''}`)){r=await t.auth.signInWithPassword({email,password});if(r.error&&/invalid_credentials|Invalid login/i.test(`${r.error.code||''} ${r.error.message||''}`))throw Error('email_taken')}
+    if(r.error)throw r.error;const id=r.data.user&&r.data.user.id;if(!id||!r.data.session)throw Error('no_session');
+    const{error}=await sb.rpc('admin_add',{p_user:id,p_name:name});if(error)throw error},
+  async staffRemove(id){const{error}=await sb.rpc('admin_remove',{p_user:id});if(error)throw error},
+  async staffLog(user,before){const{data,error}=await sb.rpc('admin_history',{p_user:user||null,p_before:before||null});if(error)throw error;return data||[]},
   async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 
   /* ---------- Өрөөний төрөл (сайтын "Буудал" цэс) ---------- */

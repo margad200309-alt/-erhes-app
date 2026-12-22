@@ -92,7 +92,7 @@ begin
           then ' Хүргэгч: ' || trim(coalesce(new.courier_name, '') || ' ' || coalesce(new.courier_phone, '')) else ' Хүргэгч таны зүг явж байна.' end;
       when 'ready' then t := 'Захиалга бэлэн боллоо'; b := n || case when new.dine_in then '. Ресторанд ирээд хооллоорой.' else '. Ресторан дээр ирж авна уу.' end;
       when 'done' then t := case when new.type = 'delivery' then 'Захиалга хүргэгдлээ' else 'Захиалга дууслаа' end; b := n || '. Сайхан хооллоорой!';
-      when 'cancelled' then t := 'Захиалга цуцлагдлаа'; b := n || '. Асуух зүйл байвал 88443608 руу залгана уу.';
+      when 'cancelled' then t := 'Захиалга цуцлагдлаа'; b := n || '. Асуух зүйл байвал 77553608 руу залгана уу.';
       else return null;
     end case;
   elsif new.payment_status = 'paid' and old.payment_status is distinct from 'paid' then

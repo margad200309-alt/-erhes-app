@@ -25,6 +25,7 @@
       <button type="button" data-view="map"><i data-lucide="map"></i><span>Газрын зураг</span></button>
       <button type="button" data-view="menu"><i data-lucide="book-open"></i><span>Цэс</span></button>
       <button type="button" data-view="hotel"><i data-lucide="bed-double"></i><span>Зочид буудал</span></button>
+      <button type="button" data-view="staff" id="navStaff" hidden><i data-lucide="users"></i><span>Ажилтан</span></button>
     </nav>
     <div class="sFoot">
       <button type="button" class="btn ghost block soundBtn" id="sound"><i data-lucide="bell-off"></i><span>Дуу унтраалттай</span></button>
@@ -135,6 +136,20 @@
         <button type="button" class="btn primary" id="newItem"><i data-lucide="plus"></i><span>Хоол нэмэх</span></button>
       </div>
       <div class="panel tablePanel"><div class="mHead"><span>Хоол</span><span>Ангилал</span><span>Үнэ</span><span>Байгаа эсэх</span><span></span></div><div id="items"></div></div>
+    </section>
+
+    <section class="view" id="v-staff" hidden>
+      <div class="stGrid">
+        <div class="panel"><h2 class="pTitle">Админ эрхтэй хүмүүс</h2><div id="stList"></div></div>
+        <form class="panel" id="stForm" autocomplete="off"><h2 class="pTitle">Ажилтан нэмэх</h2><p class="muted small">Энэ имэйл, нууц үгээр админд нэвтэрнэ. Нууц үгийг ажилтандаа өөрөө хэлнэ.</p>
+          <label class="field"><span>Нэр</span><input name="name" maxlength="60" required></label>
+          <label class="field"><span>Имэйл</span><input name="email" type="email" maxlength="120" autocomplete="off" required></label>
+          <label class="field"><span>Нууц үг</span><input name="password" type="text" minlength="8" maxlength="72" autocomplete="off" placeholder="8-аас доошгүй тэмдэгт" required></label>
+          <button class="btn primary block" id="stAdd"><i data-lucide="user-plus"></i>Нэмэх</button></form>
+      </div>
+      <div class="panel stLog"><div class="stLogHead"><h2 class="pTitle">Хийсэн үйлдлийн түүх</h2><select id="stWho" aria-label="Ажилтнаар шүүх"></select></div>
+        <div id="stHist"></div><button type="button" class="btn secondary block" id="stMore" hidden>Цааш харах</button>
+        <p class="muted small">Түүх 180 хоног хадгалагдана.</p></div>
     </section>
   </div>
 </div>

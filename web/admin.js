@@ -6,7 +6,7 @@ const FLOW={delivery:['new','accepted','cooking','delivering','done'],pickup:['n
 const ACTION={accepted:['Хүлээж авах','check'],cooking:['Бэлтгэж эхлэх','chef-hat'],delivering:['Хүргэлтэнд гаргах','bike'],ready:['Бэлэн болсон','hand-platter']};
 const PAY={cash:'Бэлэн',transfer:'Шилжүүлэг',qpay:'QPay'};
 const COLS=[['new','Шинэ','c-new',['new']],['prep','Бэлтгэл','c-prep',['accepted','cooking']],['out','Гарсан / Бэлэн','c-out',['delivering','ready']]];
-const TITLES={overview:'Тойм',orders:'Захиалга',history:'Захиалгын түүх',map:'Хүргэлтийн газрын зураг',menu:'Цэс',hotel:'Зочид буудал'};
+const TITLES={overview:'Тойм',orders:'Захиалга',history:'Захиалгын түүх',map:'Хүргэлтийн газрын зураг',menu:'Цэс',hotel:'Зочид буудал',staff:'Ажилтан'};
 const PIN={new:'#c23030',accepted:'#a86200',cooking:'#a86200',delivering:'#2463c7',ready:'#2463c7'};
 let amap=null,aLayer=null,S=CONFIG;
 let audio=null,timer,orders=[],filter='new',viewName='orders',menuAll=[],editing=null,loaded=false;
@@ -61,8 +61,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 
 /* ---------- Навигаци ---------- */
 function go(v){viewName=v;document.querySelectorAll('.sNav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
-  for(const k of ['overview','orders','history','map','menu','hotel'])$('#v-'+k).hidden=k!==v;$('#vTitle').textContent=TITLES[v];
-  if(v==='map')renderMap();if(v==='history')loadHistory();if(v==='menu')renderMenu();if(v==='overview')renderOverview();if(v==='hotel')renderHotel();scrollTo({top:0})}
+  for(const k of ['overview','orders','history','map','menu','hotel','staff'])$('#v-'+k).hidden=k!==v;$('#vTitle').textContent=TITLES[v];
+  if(v==='map')renderMap();if(v==='history')loadHistory();if(v==='menu')renderMenu();if(v==='overview')renderOverview();if(v==='hotel')renderHotel();if(v==='staff')renderStaff();scrollTo({top:0})}
 document.querySelectorAll('.sNav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
 $('#showNew').onclick=()=>{go('orders');filter='new';renderOrders()};
 $('#refresh').onclick=()=>render();
@@ -539,12 +539,38 @@ $('#lDel').onclick=e=>{if(!confirm(`${lCur.phone} дугаарыг онооны 
   once(e.currentTarget,async()=>{await DB.deleteLoyalty(lCur.phone);$('#lDlg').close();toast('Устгалаа','ok');await renderHotel()})};
 $('#lq').oninput=renderLoyal;
 
+/* ---------- Ажилтан: нэмэх, хасах, хийсэн үйлдлийн түүх (зөвхөн эзэн) ---------- */
+let staff=[],stRows=[],stBusy=false,stSeq=0;
+async function staffInit(){if(DEMO)return;try{staff=await DB.staff();$('#navStaff').hidden=false}catch(e){}} // эзэн биш, эсвэл 018 SQL ажиллаагүй бол цэс харагдахгүй
+const stWhen=iso=>{const a=ubParts(new Date(iso));return(isToday(iso)?'Өнөөдөр':a.md)+' '+a.hm};
+async function renderStaff(){
+  try{staff=await DB.staff()}catch(e){$('#stList').innerHTML='<p class="muted">Ачаалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.</p>';return}
+  $('#stList').innerHTML=staff.map(a=>`<div class="stRow"><span class="stIc">${ic(a.owner?'shield-check':'user')}</span><div><b>${esc(a.name||a.email)}</b><small class="muted">${a.name?esc(a.email)+' · ':''}${a.last_at?'Сүүлд: '+stWhen(a.last_at):'Үйлдэл хийгээгүй'}</small></div>
+    ${a.owner?'<span class="tag ok">Эзэн</span>':`<button type="button" class="btn ghost sm icon delBtn" data-rm="${esc(a.id)}" aria-label="${esc(a.name||a.email)} хасах" title="Хасах">${ic('trash-2')}</button>`}</div>`).join('');
+  const w=$('#stWho').value;$('#stWho').innerHTML='<option value="">Бүх ажилтан</option>'+staff.map(a=>`<option value="${esc(a.id)}">${esc(a.name||a.email)}</option>`).join('');$('#stWho').value=staff.some(a=>a.id===w)?w:'';
+  paint();await stLoad();
+}
+async function stLoad(more){const seq=++stSeq;
+  let r;try{r=await DB.staffLog($('#stWho').value,more&&stRows.length?stRows.at(-1).id:null)}catch(e){return toast('Түүх ачаалж чадсангүй')}
+  if(seq!==stSeq)return;stRows=more?stRows.concat(r):r;$('#stMore').hidden=r.length<50;
+  $('#stHist').innerHTML=stRows.map(x=>`<div class="stH"><time class="muted">${stWhen(x.at)}</time><b>${esc(x.who)}</b><span>${esc(x.action)}</span></div>`).join('')||`<div class="empty"><span class="ei">${ic('history')}</span><b>Одоогоор түүх алга</b><span>Захиалга, цэс, буудал дээр хийсэн үйлдэл энд гарна.</span></div>`;paint()}
+$('#stWho').onchange=()=>stLoad();$('#stMore').onclick=()=>stLoad(true);
+$('#stList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=staff.find(x=>x.id===b.dataset.rm);if(!a)return;
+  askDel({title:'Энэ ажилтныг хасах уу?',name:a.name||a.email,note:'Админ эрх нь шууд хаагдана. Өмнө хийсэн үйлдлийн түүх нь үлдэнэ.',run:async()=>{await DB.staffRemove(a.id);toast(`${a.name||a.email}: хаслаа`,'ok');await renderStaff()}})});
+$('#stForm').onsubmit=async e=>{e.preventDefault();if(stBusy)return;const F=e.target,g=k=>F.elements[k].value.trim(),pw=F.elements.password.value,b=$('#stAdd');
+  if(!g('name'))return toast('Нэрээ бичнэ үү');if(pw.length<8)return toast('Нууц үг 8-аас доошгүй тэмдэгт байна');
+  stBusy=true;b.classList.add('loading');b.disabled=true;
+  try{await DB.staffAdd(g('name'),g('email').toLowerCase(),pw);toast(`${g('name')} нэмэгдлээ`,'ok');F.reset();await renderStaff()}
+  catch(err){const m=`${err.code||''} ${err.message||''}`;console.warn('staff add:',err);
+    toast(/email_taken/.test(m)?'Энэ имэйл өөр нууц үгээр бүртгэлтэй байна. Зөв нууц үг эсвэл өөр имэйл бичнэ үү':/exists/.test(m)?'Энэ хүн аль хэдийн админ байна':/weak_password|Password/i.test(m)?'Нууц үг хэт энгийн байна. Өөрийг бичнэ үү':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээнэ үү':/email|invalid/i.test(m)?'Имэйл хаягаа шалгана уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэмж чадсангүй. Дахин оролдоно уу')}
+  finally{stBusy=false;b.classList.remove('loading');b.disabled=false}};
+
 /* ---------- Эхлэл ---------- */
 function start(){
   DB.settings().then(x=>{S=x}).catch(()=>{});
   $('#login').hidden=true;$('#board').hidden=false;$('#demolink').hidden=!DEMO;$('#demoTag').hidden=!DEMO;$('#logout').hidden=DEMO;
   $('#kanban').innerHTML=COLS.map(()=>`<div class="col show"><div class="sk skCard"></div><div class="sk skCard"></div></div>`).join('');
-  paint();render();clearInterval(timer);timer=setInterval(render,8000);spInit();
+  paint();render();clearInterval(timer);timer=setInterval(render,8000);spInit();staffInit();
 }
 $('#logout').onclick=async()=>{try{await spDrop()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
 if(DEMO)start();else{
