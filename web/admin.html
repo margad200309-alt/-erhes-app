@@ -1,6 +1,6 @@
 <!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Эрхэс — Удирдлагын самбар</title>
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" type="image/png" href="logo.png"><link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Эрхэс Админ"><meta name="theme-color" content="#0b1f3a">
 <meta name="claude:search" content="Restaurant management dashboard with a sidebar, today's sales overview, a three-column order board with sound alerts and status actions, and a menu manager with availability switches and an edit panel. Deep blue and white look in Mongolian.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap">
@@ -28,6 +28,7 @@
     </nav>
     <div class="sFoot">
       <button type="button" class="btn ghost block soundBtn" id="sound"><i data-lucide="bell-off"></i><span>Дуу унтраалттай</span></button>
+      <button type="button" class="btn ghost block soundBtn" id="staffPush" hidden></button>
       <a class="btn ghost block" id="demolink" href="index.html" hidden><i data-lucide="store"></i><span>Захиалагчийн хуудас</span></a>
       <button type="button" class="btn ghost block" id="logout" hidden><i data-lucide="log-out"></i><span>Гарах</span></button>
     </div>

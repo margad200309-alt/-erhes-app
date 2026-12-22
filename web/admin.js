@@ -33,6 +33,32 @@ $('#sound').onclick=()=>setSound(!soundOn,true);
 // Өмнө нь асаасан бол: хөтөч дуу тоглуулахын өмнө нэг удаа дарахыг шаарддаг тул эхний дарахад асаана
 try{if(localStorage.getItem('erkhes_sound')==='1'){setSound(true,false);addEventListener('pointerdown',()=>{if(soundOn&&audio)audio.resume()},{once:true})}}catch(e){}
 
+/* ---------- Шинэ захиалгын мэдэгдэл (админ хаалттай үед ч энэ төхөөрөмжид ирнэ) ---------- */
+let spReg=null,spKey=null,spOn=false,spBusy=false;
+const spIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const spOk=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const spBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function spPaint(){const b=$('#staffPush'),t=spOn?'Мэдэгдэл асаалттай':'Мэдэгдэл асаах';b.hidden=false;b.classList.toggle('on',spOn);b.setAttribute('aria-pressed',String(spOn));b.setAttribute('aria-label',t);b.title=t;
+  b.innerHTML=`${ic(spOn?'smartphone-nfc':'smartphone')}<span>${t}</span>`;paint()}
+async function spInit(){if(DEMO)return;
+  try{for(let i=0;i<4&&!spKey;i++){if(i)await new Promise(r=>setTimeout(r,4000));spKey=await DB.pushKey()}
+    if(!spKey)return;if(!spOk()){if(spIOS)spPaint();return} // iPhone: дарахад нүүр дэлгэцэнд нэмэхийг заана
+    spReg=await navigator.serviceWorker.register('admin-sw.js',{scope:'admin.html'});
+    const s=await spReg.pushManager.getSubscription();if(s&&Notification.permission==='granted'){await DB.savePush(s.toJSON());spOn=true}
+    spPaint()}catch(e){console.warn('staff push:',e&&e.message)}}
+async function spDrop(){const s=spReg&&await spReg.pushManager.getSubscription();if(s)await Promise.allSettled([DB.deletePush(s.endpoint),s.unsubscribe()]);spOn=false}
+const spReady=()=>new Promise((ok,no)=>{if(spReg.active)return ok();const w=spReg.installing||spReg.waiting;if(!w)return no(Error('sw'));w.addEventListener('statechange',()=>{if(w.state==='activated')ok();if(w.state==='redundant')no(Error('sw'))})});
+$('#staffPush').onclick=async()=>{if(spBusy)return;
+  if(!spOk())return toast('iPhone: Safari-д Share → “Add to Home Screen” дараад, шинэ дүрснээс нь нээж нэвтэрнэ үү');
+  spBusy=true;
+  try{if(spOn){await spDrop();toast('Энэ төхөөрөмжид мэдэгдэл ирэхгүй','ok')}
+    else{const p=await Notification.requestPermission(); // iPhone: товч дарсан даруйд дуудах ёстой
+      if(p!=='granted')toast(p==='denied'?'Мэдэгдлийг хөтөч дээр хаасан байна. Сайтын тохиргооноос зөвшөөрнө үү':'Мэдэгдлийг зөвшөөрөөгүй байна');
+      else{await spReady();const s=await spReg.pushManager.getSubscription()||await spReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:spBytes(spKey)});
+        await DB.savePush(s.toJSON());spOn=true;toast('Шинэ захиалга ирэхэд энэ төхөөрөмжид мэдэгдэнэ','ok')}}}
+  catch(e){console.warn('staff push:',e);toast('Мэдэгдэл асааж чадсангүй. Дахин оролдоно уу')}finally{spBusy=false;spPaint()}};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if((e.data||{}).type==='staff-open'){go('orders');render()}});
+
 /* ---------- Навигаци ---------- */
 function go(v){viewName=v;document.querySelectorAll('.sNav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   for(const k of ['overview','orders','history','map','menu','hotel'])$('#v-'+k).hidden=k!==v;$('#vTitle').textContent=TITLES[v];
@@ -518,9 +544,9 @@ function start(){
   DB.settings().then(x=>{S=x}).catch(()=>{});
   $('#login').hidden=true;$('#board').hidden=false;$('#demolink').hidden=!DEMO;$('#demoTag').hidden=!DEMO;$('#logout').hidden=DEMO;
   $('#kanban').innerHTML=COLS.map(()=>`<div class="col show"><div class="sk skCard"></div><div class="sk skCard"></div></div>`).join('');
-  paint();render();clearInterval(timer);timer=setInterval(render,8000);
+  paint();render();clearInterval(timer);timer=setInterval(render,8000);spInit();
 }
-$('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.reload()};
+$('#logout').onclick=async()=>{try{await spDrop()}catch(e){}try{await sb.auth.signOut()}catch(e){}location.reload()};
 if(DEMO)start();else{
   const enter=async()=>{ // зөвхөн ажилтан орно; шалгаж чадаагүй (сүлжээ) бол орно — эрхийг сервер өөрөө хамгаална
     let ok=true;try{ok=await DB.isStaff()}catch(e){}

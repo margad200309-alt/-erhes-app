@@ -1,5 +1,6 @@
-# Апп-ыг веб болгож GitHub Pages руу байршуулна.
+# Захиалгын сайт ба админыг (web/) GitHub Pages руу байршуулна.
 # main салбар руу push хийх бүрт автоматаар ажиллана.
+# Утасны апп (src/)-ын код хэвээр үлдсэн, гэхдээ энд байршуулахаа больсон.
 name: Deploy web (GitHub Pages)
 
 on:
@@ -21,31 +22,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - name: Pages-ийн хаягт тохируулах
-        run: node scripts/web-pages.js
-        env:
-          BASE_URL: /${{ github.event.repository.name }}
-      - name: Веб build
-        run: npx expo export --platform web --output-dir dist
-        env:
-          CI: 1
-          # Утасны апп-тай яг ижил Supabase. Publishable түлхүүр нь нээлттэй явдаг тул аюулгүй
-          # (service_role / secret түлхүүрийг ЭНД ХЭЗЭЭ Ч бичихгүй).
-          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || 'https://swewuxxubpkuwhdifjtr.supabase.co' }}
-          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_s6kwnPH5wWpSNRXdEEjcyw_g_V_rbBz' }}
-      - name: Утсанд суулгадаг болгох (PWA)
-        run: node scripts/pwa.js dist
-        env:
-          BASE_URL: /${{ github.event.repository.name }}
-      - name: Шууд холбоос (/orders гэх мэт) ажиллуулах
-        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
-      - name: Вэб сайт ба админ самбарыг нэмэх (/web/)
-        run: cp -r web dist/web
+      - name: JS файлуудад алдаа байгаа эсэхийг шалгах
+        run: for f in web/*.js; do node --check "$f" || exit 1; done
+      - name: Сайтыг үндсэн хаяг дээр, хуучин /web/ хаяг дээр ч гаргах
+        run: |
+          cp -r web dist
+          cp -r web dist/web
+          touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -47,8 +47,15 @@ const DB={
     return sb.storage.from('menu').getPublicUrl(path).data.publicUrl;
   },
   // o: {type, scheduled_for, phone, address, note, lat, lng, vat_type, vat_reg, vat_name, payment, items:[{id,qty}]}
-  async place(o){
-    if(!DEMO){const{data,error}=await sb.rpc('place_order',{p:o});if(error)throw error;return data}
+  async place(o,key){
+    if(!DEMO){
+      const call=async(fn,args)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),20000); // хариу 20 секунд ирэхгүй бол зогсооно
+        try{return await sb.rpc(fn,args).abortSignal(c.signal)}finally{clearTimeout(t)}};
+      let r=await call('place_order_once',{p:o,p_key:key}),once=true;
+      if(r.error&&r.error.code==='PGRST202'){once=false;r=await call('place_order',{p:o})} // 017 SQL ажиллаагүй бол хуучнаар
+      // Серверийн өөрийнх нь хариу биш (code байхгүй) = холболт тасарсан. Ижил кодтой дахин илгээхэд давхардахгүй
+      if(r.error){if(once&&!r.error.code)throw Object.assign(Error('lost'),{lost:true});throw r.error}
+      return r.data}
     // демо: сервер дээрх шалгалтуудыг дуурайна
     const S=CONFIG,menu=demoMenu();
     if(!/^[0-9]{8}$/.test(o.phone))throw Error('invalid');

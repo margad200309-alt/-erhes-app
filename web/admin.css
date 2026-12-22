@@ -397,3 +397,7 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
 .pwTx{flex:1 1 180px;min-width:0;display:grid;gap:2px}.pwTx b{overflow-wrap:anywhere}.pwTx small,.pwCode small{color:var(--muted);font-size:var(--fs-sm)}
 .pwTx a{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 0;font-weight:700}.pwTx a svg{width:16px;height:16px}
 .pwCode b{display:block;font-size:26px;letter-spacing:.16em;font-variant-numeric:tabular-nums;line-height:1.1}.pwAct{display:flex;gap:8px}
+
+/* Жижиг утас: доод товч нэмэгдсэн тул идэвхтэй цэс зөвхөн дүрсээр гарна (нэр нь хуудасны гарчигт бий) */
+@media(max-width:430px){.sNav button.on span{display:none}.sNav button.on{width:44px;padding:0}}
+@media(max-width:430px){body.adm .sNav .nb{position:absolute;top:1px;right:0;min-width:16px;height:16px;padding:0 4px;font-size:10px}}

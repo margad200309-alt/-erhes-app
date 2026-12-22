@@ -274,7 +274,10 @@ $('#gps').onclick=()=>{
   navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('loading');const ll=L.latLng(p.coords.latitude,p.coords.longitude);setPos(ll);map.setView(ll,16)},
     ()=>{b.classList.remove('loading');toast(tx('gps_fail'))},{enableHighAccuracy:true,timeout:10000});
 };
-const errTx=e=>{const k=Object.keys(ERR).find(k=>String(e&&e.message||e).includes(k));return k?tx('err_'+k):tx('err_send',{p:CONFIG.PHONE})};
+// Захиалгын давтагдашгүй код: яг ижил захиалгыг 30 минутын дотор дахин илгээвэл ижил код явна (сервер давхардуулахгүй)
+function orderKey(o){const h=JSON.stringify(o),p=ls.get('erkhes_key',null);if(p&&p.h===h&&Date.now()-p.at<18e5)return p.k;
+  const k=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');ls.set('erkhes_key',{h,k,at:Date.now()});return k}
+const errTx=e=>{if(e&&e.lost)return tx('err_lost');const k=Object.keys(ERR).find(k=>String(e&&e.message||e).includes(k));return k?tx('err_'+k):tx('err_send',{p:CONFIG.PHONE})};
 function bad(el,msg){toast(msg);if(el){el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),300)}}
 F.onsubmit=async e=>{
   e.preventDefault();
@@ -295,7 +298,7 @@ F.onsubmit=async e=>{
   pushAuto();
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
   try{
-    const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
+    const r=await DB.place(o,orderKey(o));ls.set('erkhes_key',null);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
     ls.set('erkhes_my',[...refs(),user?{...ref,u:user.id}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
     rememberMe(o);track(ref);
   }catch(err){toast(errTx(err));if(String(err.message).includes('sold_out'))load()}
@@ -444,7 +447,7 @@ function openAcc(){
     <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">${tx('login')}</button><button type="button" data-reg="1" aria-pressed="${regMode}">${tx('register')}</button></div>
     <form id="inForm" novalidate>${regMode?`<label class="field"><span>${tx('name')}</span><input name="name" maxlength="80" placeholder="${tx('name_ph')}" autocomplete="name"></label>`:''}<label class="field"><span>${tx('phone')}</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="${tx('phone_ph')}" autocomplete="username"></label>
       <label class="field"><span>${tx('password')}</span><input name="password" type="password" maxlength="72" placeholder="${regMode?tx('pw_ph'):''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
-      <button class="btn primary lg block" id="gIn">${regMode?tx('register'):tx('login')}</button></form>
+      <button class="btn primary lg block" id="gIn">${regMode?tx('register'):tx('login')}</button>${regMode?`<p class="muted small regAgree">${tx('reg_agree')} <a href="privacy.html" target="_blank" rel="noopener">${tx('privacy')}</a>, <a href="privacy.html#terms" target="_blank" rel="noopener">${tx('terms')}</a></p>`:''}</form>
     <p class="hint">${regMode?tx('no_login'):`<button type="button" class="lnk" id="fgOpen">${tx('forgot_q')}</button>`}</p>`)+'</div>';
   paint();openOverlay('#sheet');
   if(!user){
@@ -553,7 +556,11 @@ async function initPush(){
 async function pushSub(){
   await navigator.serviceWorker.ready;
   const s=await pushReg.pushManager.getSubscription()||await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(pushK)});
-  await DB.savePush(s.toJSON());PUSH='on'}
+  await DB.savePush(s.toJSON());PUSH='on';
+  // Сайт үндсэн хаяг ба /web/ дээр хоёуланд нь нээгддэг: нөгөөгийнх нь бүртгэлийг хааж, мэдэгдэл давхар ирэхээс сэргийлнэ
+  const root=pushReg.scope.replace(/web\/$/,'');
+  for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope!==pushReg.scope&&(r.scope===root||r.scope===root+'web/')){
+    const x=await r.pushManager.getSubscription();if(x)await Promise.allSettled([DB.deletePush(x.endpoint),x.unsubscribe()])}}
 // Захиалга илгээх товч дарахад утас өөрөө нэг удаа асууна. Захиалгыг хүлээлгэхгүй; өөрөө унтраасан хүнээс дахин асуухгүй
 async function pushAuto(){
   if(!user||PUSH!=='off'||pushBusy||ls.get('erkhes_push_off',0))return;pushBusy=true;

@@ -605,3 +605,5 @@ main{flex:1 0 auto}
 @media(max-width:639px){.navR:has(.status.closed){gap:4px}.navR:has(.status.closed) .status{padding:0 2px;gap:4px}.navR:has(.status.closed) .langSw{flex-direction:column;gap:0;margin-inline:-4px}.navR:has(.status.closed) .langSw button{width:26px;height:24px}.navR:has(.status.closed) .langSw svg{width:21px;height:14px}}
 @media(max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw{flex-direction:column;gap:0;margin-inline:-4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw button{width:26px;height:24px}.navR:has(.navTrack:not([hidden]):not(.idle)) .langSw svg{width:21px;height:14px}}
 @media(min-width:640px) and (max-width:1199px){.navR:has(.navTrack:not([hidden]):not(.idle)){gap:4px}.navR:has(.navTrack:not([hidden]):not(.idle)) .status{padding:0 4px}}
+
+.regAgree{text-align:center;margin-top:var(--s3)}.regAgree a{color:inherit;text-decoration:underline}
