@@ -35,13 +35,13 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from site_admins where user_id = auth.uid() and owner);
 $$;
 
--- Түүхэнд бичих. Админ биш (захиалагч, систем) бол бичихгүй. 180 хоног хадгална
+-- Түүхэнд бичих. Админ биш (захиалагч, систем) бол бичихгүй. 30 хоног хадгална
 create or replace function admin_note(p_action text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   insert into admin_log(user_id, who, action)
   select user_id, coalesce(name, email, 'Админ'), left(p_action, 300) from site_admins where user_id = auth.uid();
-  if found then delete from admin_log where at < now() - interval '180 days'; end if;
+  if found then delete from admin_log where at < now() - interval '30 days'; end if;
 end $$;
 
 create or replace function admin_log_change() returns trigger
@@ -150,7 +150,19 @@ language plpgsql stable security definer set search_path = public as $$
 begin
   if not is_site_owner() then raise exception 'forbidden'; end if;
   return coalesce((select jsonb_agg(to_jsonb(x) order by x.id desc) from
-    (select id, at, who, action from admin_log where (p_user is null or user_id = p_user) and (p_before is null or id < p_before) order by id desc limit 50) x), '[]');
+    (select id, at, who, action from admin_log where at > now() - interval '30 days' and (p_user is null or user_id = p_user) and (p_before is null or id < p_before) order by id desc limit 50) x), '[]');
+end $$;
+
+-- Ажилтан админд нэвтрэхэд түүхэнд бичнэ (админ биш бол юу ч бичихгүй)
+create or replace function admin_login() returns void
+language sql security definer set search_path = public as $$ select admin_note('Админд нэвтэрсэн'); $$;
+
+-- 30 хоногоос хуучин түүхийг шөнө бүр устгана
+create or replace function purge_admin_log() returns void
+language sql security definer set search_path = public as $$ delete from admin_log where at < now() - interval '30 days'; $$;
+do $$ begin
+  perform cron.schedule('erhes-purge-admin-log', '5 19 * * *', 'select public.purge_admin_log()');
+exception when others then raise notice 'pg_cron: %', sqlerrm;
 end $$;
 
 -- ЗӨВХӨН SQL Editor-оос
@@ -170,9 +182,12 @@ do $$ begin
 end $$;
 
 revoke all on function is_site_owner(), admin_note(text), admin_log_change(), admin_list(), admin_add(uuid, text), admin_remove(uuid),
-  admin_history(uuid, bigint), set_site_owner(text) from public, anon, authenticated;
-grant execute on function admin_list(), admin_add(uuid, text), admin_remove(uuid), admin_history(uuid, bigint) to authenticated;
+  admin_history(uuid, bigint), set_site_owner(text), admin_login(), purge_admin_log() from public, anon, authenticated;
+grant execute on function admin_list(), admin_add(uuid, text), admin_remove(uuid), admin_history(uuid, bigint), admin_login() to authenticated;
 notify pgrst, 'reload schema';
 commit;
 
-select email as "Админ", case when owner then 'ЭЗЭН' else 'Ажилтан' end as "Эрх" from site_admins order by owner desc, created_at;
+select a.email as "Админ", case when a.owner then 'ЭЗЭН' else 'Ажилтан' end as "Эрх",
+  (select count(*) from admin_log l where l.user_id = a.user_id) as "Түүхийн тоо",
+  coalesce((select action from admin_log l where l.user_id = a.user_id order by id desc limit 1), '-') as "Сүүлийн үйлдэл"
+from site_admins a order by a.owner desc, a.created_at;

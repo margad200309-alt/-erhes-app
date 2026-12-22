@@ -223,7 +223,7 @@ async function render(){
   $('#newBanner').hidden=!fresh.length;
   $('#newText').textContent=`${fresh.length} шинэ захиалга хүлээж байна`;
   $('#sync').textContent=`Шинэчилсэн ${ubParts().hm} · 8 секунд тутам автоматаар`;
-  renderOrders();if(viewName==='overview')renderOverview();if(viewName==='map')renderMap();if(viewName==='hotel'&&!anyOpen()&&!hBusy)renderHotel();
+  renderOrders();if(viewName==='overview')renderOverview();if(viewName==='map')renderMap();if(viewName==='hotel'&&!anyOpen()&&!hBusy)renderHotel();if(viewName==='staff'&&stRows.length<=50)stLoad(false,true);
 }
 
 /* ---------- Нууц үг сэргээх хүсэлт ---------- */
@@ -540,16 +540,17 @@ const stWhen=iso=>{const a=ubParts(new Date(iso));return(isToday(iso)?'Өнөө�
 async function renderStaff(){
   try{staff=await DB.staff()}catch(e){$('#stList').innerHTML='<p class="muted">Ачаалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.</p>';return}
   $('#stList').innerHTML=staff.map(a=>`<div class="stRow"><span class="stIc">${ic(a.owner?'shield-check':'user')}</span><div><b>${esc(a.name||a.email)}</b><small class="muted">${a.name?esc(a.email)+' · ':''}${a.last_at?'Сүүлд: '+stWhen(a.last_at):'Үйлдэл хийгээгүй'}</small></div>
-    ${a.owner?'<span class="tag ok">Эзэн</span>':`<button type="button" class="btn ghost sm icon delBtn" data-rm="${esc(a.id)}" aria-label="${esc(a.name||a.email)} хасах" title="Хасах">${ic('trash-2')}</button>`}</div>`).join('');
+    <button type="button" class="btn secondary sm" data-log="${esc(a.id)}">${ic('history')}Түүх</button>${a.owner?'<span class="tag ok">Эзэн</span>':`<button type="button" class="btn ghost sm icon delBtn" data-rm="${esc(a.id)}" aria-label="${esc(a.name||a.email)} хасах" title="Хасах">${ic('trash-2')}</button>`}</div>`).join('');
   const w=$('#stWho').value;$('#stWho').innerHTML='<option value="">Бүх ажилтан</option>'+staff.map(a=>`<option value="${esc(a.id)}">${esc(a.name||a.email)}</option>`).join('');$('#stWho').value=staff.some(a=>a.id===w)?w:'';
   paint();await stLoad();
 }
-async function stLoad(more){const seq=++stSeq;
-  let r;try{r=await DB.staffLog($('#stWho').value,more&&stRows.length?stRows.at(-1).id:null)}catch(e){return toast('Түүх ачаалж чадсангүй')}
+async function stLoad(more,quiet){const seq=++stSeq;
+  let r;try{r=await DB.staffLog($('#stWho').value,more&&stRows.length?stRows.at(-1).id:null)}catch(e){if(!quiet)toast('Түүх ачаалж чадсангүй');return}
   if(seq!==stSeq)return;stRows=more?stRows.concat(r):r;$('#stMore').hidden=r.length<50;
   $('#stHist').innerHTML=stRows.map(x=>`<div class="stH"><time class="muted">${stWhen(x.at)}</time><b>${esc(x.who)}</b><span>${esc(x.action)}</span></div>`).join('')||`<div class="empty"><span class="ei">${ic('history')}</span><b>Одоогоор түүх алга</b><span>Захиалга, цэс, буудал дээр хийсэн үйлдэл энд гарна.</span></div>`;paint()}
 $('#stWho').onchange=()=>stLoad();$('#stMore').onclick=()=>stLoad(true);
-$('#stList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const a=staff.find(x=>x.id===b.dataset.rm);if(!a)return;
+$('#stList').addEventListener('click',e=>{const l=e.target.closest('[data-log]');if(l){$('#stWho').value=l.dataset.log;stLoad();$('.stLog').scrollIntoView({behavior:'smooth'});return}
+  const b=e.target.closest('[data-rm]');if(!b)return;const a=staff.find(x=>x.id===b.dataset.rm);if(!a)return;
   askDel({title:'Энэ ажилтныг хасах уу?',name:a.name||a.email,note:'Админ эрх нь шууд хаагдана. Өмнө хийсэн үйлдлийн түүх нь үлдэнэ.',run:async()=>{await DB.staffRemove(a.id);toast(`${a.name||a.email}: хаслаа`,'ok');await renderStaff()}})});
 $('#stForm').onsubmit=async e=>{e.preventDefault();if(stBusy)return;const F=e.target,g=k=>F.elements[k].value.trim(),pw=F.elements.password.value,b=$('#stAdd');
   if(!g('name'))return toast('Нэрээ бичнэ үү');if(pw.length<8)return toast('Нууц үг 8-аас доошгүй тэмдэгт байна');
@@ -574,7 +575,7 @@ if(DEMO)start();else{
     try{await sb.auth.signOut()}catch(e){}$('#login').hidden=false;paint();toast('Энэ хаяг админы эрхгүй байна')};
   sb.auth.getSession().then(({data})=>{if(data.session)enter();else{$('#login').hidden=false;paint()}});
   $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-    const{error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password')});if(!error)return enter();
+    const{error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password')});if(!error){DB.staffLogin();return enter()}
     const m=`${error.code||''} ${error.message||''}`;
     toast(/invalid_credentials|Invalid login/i.test(m)?'Имэйл эсвэл нууц үг буруу байна':/not_confirmed|not confirmed/i.test(m)?'Имэйл баталгаажаагүй байна. Supabase → Authentication → Users дээр баталгаажуулна уу':
       /rate|429/i.test(m+error.status)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээгээд дахин оролдоно уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэвтрэлт амжилтгүй: '+m.trim())};

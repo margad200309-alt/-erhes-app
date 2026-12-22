@@ -140,6 +140,7 @@ const DB={
     if(r.error)throw r.error;const id=r.data.user&&r.data.user.id;if(!id||!r.data.session)throw Error('no_session');
     const{error}=await sb.rpc('admin_add',{p_user:id,p_name:name});if(error)throw error},
   async staffRemove(id){const{error}=await sb.rpc('admin_remove',{p_user:id});if(error)throw error},
+  async staffLogin(){try{await sb.rpc('admin_login')}catch(e){}}, // түүхэнд "нэвтэрсэн" гэж бичнэ
   async staffLog(user,before){const{data,error}=await sb.rpc('admin_history',{p_user:user||null,p_before:before||null});if(error)throw error;return data||[]},
   async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 
