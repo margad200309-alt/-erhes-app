@@ -1,5 +1,5 @@
 // "Мэдэгдэл" хэсгийн жагсаалт: өөрийн захиалгуудын төлөв өөрчлөгдсөн түүхээс бүтээнэ.
-// Текст нь серверээс утсанд илгээх push мэдэгдэлтэй ижил (supabase/003_push.sql).
+// Текст нь серверээс утсанд илгээх push мэдэгдэлтэй ижил (supabase/huuchin/003_push.sql).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { money, ubParts } from './core';
 import { C } from './theme';
