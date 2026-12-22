@@ -48,3 +48,23 @@ yarn-error.*
 
 # Локал Claude тохиргоо
 .claude/
+
+# Нууц түлхүүр, нууц үг (нэмэлт хамгаалалт)
+.env.*
+!.env.example
+env.txt
+*.keystore
+*.pfx
+*service-account*.json
+*service_account*.json
+google-services.json
+GoogleService-Info.plist
+credentials.json
+secrets.*
+
+# Баазын нөөц: захиалагчийн утас, хаяг агуулна. (backup/ = өдөр тутмын цэсний хуулбар, нээлттэй)
+*.dump
+dump*.sql
+*backup*.sql
+BACKUP*
+/erhes-backup/
