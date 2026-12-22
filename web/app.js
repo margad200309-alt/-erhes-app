@@ -238,7 +238,7 @@ function renderPay(){
 }
 // Данс: IBAN-тай нь болон дангаар нь тусад нь хуулна. d байвал (захиалга өгсний дараа) дүн, гүйлгээний утга нэмэгдэнэ
 function bankBox(d){const b=S.BANK,row=(l,show,copy)=>`<div class="bkRow"><span><small>${l}</small><b>${esc(show)}</b></span>${copy?`<button type="button" class="btn secondary sm" data-copy="${esc(copy)}" aria-label="${l} хуулах">${ic('copy')}Хуулах</button>`:''}</div>`;
-  return`<div class="bank">${row('IBAN-тай данс',`${b.IBAN} ${b.ACCOUNT}`,b.IBAN+b.ACCOUNT)}${row('Дансны дугаар',b.ACCOUNT,b.ACCOUNT)}${row(b.NAME+' · Данс эзэмшигч',b.HOLDER)}${d?row('Шилжүүлэх дүн',money(d.total),String(Number(d.total)))+row('Гүйлгээний утга',String(Number(d.id)),String(Number(d.id))):''}</div>`}
+  return`<div class="bank">${row('Банк',b.NAME)}${row('IBAN-тай данс',`${b.IBAN} ${b.ACCOUNT}`,b.IBAN+b.ACCOUNT)}${row('Дансны дугаар',b.ACCOUNT,b.ACCOUNT)}${row('Данс эзэмшигч',b.HOLDER)}${d?row('Шилжүүлэх дүн',money(d.total),String(Number(d.total)))+row('Гүйлгээний утга',String(Number(d.id)),String(Number(d.id))):''}</div>`}
 async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){
   const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok)return toast('Хуулж чадсангүй. Дугаарыг дарж сонгоно уу.')}
   toast('Хууллаа: '+t,'ok')}
