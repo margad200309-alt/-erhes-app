@@ -64,8 +64,10 @@ const paint=()=>{try{window.lucide&&lucide.createIcons({attrs:{'stroke-width':1.
 // Газрын зураг: хиймэл дагуулын зураг + зам, газрын нэрийн давхарга (Esri — түлхүүр шаардахгүй)
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 function satLayer(map){
-  const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:18,...o});
-  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9}),t('Reference/World_Boundaries_and_Places')]).addTo(map);
+  // Даланзадгадад Esri-ийн зураг z17 хүртэл л бий (z18+ нь "зураг байхгүй" гэсэн саарал дөрвөлжин өгдөг) тул цааш нь z17-г томруулна.
+  // Замын давхарга z15-аас цааш хоосон. Газрын нэрийн давхарга Даланзадгадыг "Khankhongor" гэж буруу бичдэг тул ашиглахгүй.
+  const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
+  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]).addTo(map);
 }
 // Хэрэглэгчийн хуудас: хиймэл дагуул (үндсэн) + OpenStreetMap сонголт
 function baseLayers(map){
