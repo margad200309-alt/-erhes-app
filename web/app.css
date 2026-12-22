@@ -134,7 +134,7 @@
 .coMain{display:grid;gap:var(--s4)}
 fieldset.step{margin:0;min-inline-size:0}
 .step legend{float:left;width:100%;display:flex;align-items:center;gap:10px;font:800 var(--fs-md) var(--f-head);margin-bottom:var(--s4);padding:0}
-.step legend+*{clear:both}
+.step legend~*{clear:both}
 .num{width:28px;height:28px;border-radius:50%;background:var(--brand-100);color:var(--brand);display:grid;place-items:center;font:800 var(--fs-sm) var(--f-head)}
 .sub{margin-top:var(--s5)}
 .mapHead{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);margin-bottom:var(--s3);flex-wrap:wrap}.mapHead b,.mapHead small{display:block}
@@ -631,3 +631,97 @@ h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;lette
 .accHint{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;border-radius:4px;background:var(--brand-50);color:var(--ink-2);font:500 14px/1.4 var(--f-body);text-align:left;cursor:pointer}
 .accHint span{flex:1}.accHint b{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:639px){.overlay.center .sheetIn .dHead{position:sticky;top:0;z-index:3}}
+
+/* =====================================================================
+   УТАС — нягт, хурдан: цэс рүү ойрхон, давхардалгүй
+   ===================================================================== */
+.toast{width:max-content}
+@media(max-width:639px){
+  :root,body{--nav-h:56px}
+  html{scroll-padding-top:112px}
+  body{padding-bottom:0}
+  .nav .logo{width:40px;height:40px}.brandTx b{font-size:19px}
+
+  /* Толгой: хайлт + залгах нэг мөрөнд */
+  .appHead{padding:4px 0 14px}
+  .appHead .wrap{display:flex;gap:10px}
+  .ahTop{order:2;flex:none}.ahTop .addr{display:none}
+  .ahCall{width:46px;height:46px;background:var(--gold);color:var(--navy)}
+  .fakeSearch{margin:0;height:46px;flex:1;font-size:15px}
+
+  /* Баннер: танхимын зураг дэвсгэр, дээр нь бичиг ба мазаалай */
+  .promoImg{position:absolute;inset:0;height:auto;order:0}
+  .promoImg::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,rgb(16 41 77/.94) 30%,rgb(16 41 77/.62))}
+  .promoTx{padding:22px var(--s4) 22px;background-size:clamp(112px,35vw,150px) auto}
+  .promo h2{font-size:30px;margin-top:2px}
+  .promoBtn{min-height:44px;margin-top:10px}
+
+  /* Ангилал, онцлох */
+  .catSec{padding-top:10px}
+  .catSec .secHead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .catRow{grid-auto-columns:76px}.catBtn{padding:8px 2px;gap:6px;font-size:12.5px}.catBtn .ci,.catBtn:hover .ci{width:48px;height:48px}
+  .featured{padding-block:20px 18px}.featured::before{inset:6px calc(50% - 50vw) 0}
+  .secHead{margin-bottom:12px}.secHead h2,.catHead h2{font-size:23px}
+  .rail{grid-auto-columns:78%}
+  .fCard .pic{aspect-ratio:16/10}
+  .fCard .fTx{padding:11px 66px 13px 14px}.fCard .fTx b{font-size:18px}.fCard .price{font-size:17px}
+  .fCard .add{right:12px;bottom:12px;width:44px;height:44px}
+
+  /* Наалддаг мөр: зөвхөн ангилал. Хайлт нь хайх үед л нээгдэнэ */
+  .tabIn{gap:0;padding-block:0}
+  .tabbar .search{height:0;opacity:0;overflow:hidden}
+  .tabbar .search:focus-within,.tabbar .search:has(input:not(:placeholder-shown)){height:auto;opacity:1;overflow:visible;margin-top:8px}
+  .tabs{margin-inline:calc(var(--s4)*-1);padding-inline:6px;mask-image:none}
+  .tabs button{height:46px}
+
+  /* Хоолны мөр: нэр бүтэн, үнэ доор нь зургийн ёроолтой тэнцүү */
+  .menuWrap{padding-block:0 var(--s8)}
+  .cat{padding-top:22px}.catHead{padding-bottom:8px}
+  .dish{padding:14px 0;gap:14px;align-items:stretch}
+  .dish .dTx{display:flex;flex-direction:column;gap:3px;padding:0}
+  .dTx::before{display:none}
+  .dTx p{font-size:13.5px;line-height:1.4}
+  .meta{display:flex;margin-top:auto;padding-top:8px;gap:10px}
+  .meta .price{font-size:19px}
+  .dish .pic{width:100px;height:100px}
+  .dish .add{width:40px;height:40px;top:calc(14px + 100px - 40px)}
+  .dish .add::after{content:'';position:absolute;inset:-6px -6px -10px -10px}
+
+  /* Захиалга өгөх */
+  .checkout{padding-block:12px 0}
+  .coHead{gap:0;margin-bottom:14px}
+  .checkout .panel{padding:18px var(--s4)}
+  .opts{grid-template-columns:1fr 1fr;gap:10px}
+  .optBox{flex-direction:column;align-items:flex-start;gap:8px;height:100%;padding:12px}
+  .optBox .oi{width:34px;height:34px}.optBox b{line-height:1.3}
+  .mapHead{display:grid}.mapHead .btn{width:100%;min-height:46px;font-size:15px}
+  #map{height:300px}
+  .legend{gap:6px}.legend span{padding-inline:7px}
+  .vatRow .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.vatRow .seg span{justify-content:center;min-height:44px}
+  .sumHead .btn{min-height:44px;margin-right:-12px}
+  .fine{margin-bottom:0}
+
+  /* Сагс, хоолны цонх */
+  .dHead{padding:8px 8px 8px var(--s4)}.dHead h2{font-size:22px}
+  .dBody{padding-inline:var(--s4)}.dFoot{padding:4px var(--s4) max(16px,env(safe-area-inset-bottom))}
+  .sBody{padding:18px var(--s4) 14px}.sBody h2{font-size:27px}
+  .sFoot{padding:12px var(--s4) max(16px,env(safe-area-inset-bottom))}
+  .sFoot .stepper{height:52px}
+
+  /* Явц, захиалгууд */
+  .tMap{height:38vh;min-height:250px}
+  .tSheet{margin-top:0;padding:0 0 84px}.tSheet::before{display:none}
+  .tSheet>.tBlock{border-radius:0;margin-bottom:10px}
+  .tSheet>.btn{margin-inline:var(--s4);width:calc(100% - var(--s4)*2);background:#fff}
+  body:has(#ordersView:not([hidden])) :is(.livePill,.foot){display:none}
+  #ordersView{min-height:calc(100dvh - 56px);padding-block:18px 90px}
+  .foot{padding-block:20px calc(76px + env(safe-area-inset-bottom))}
+  body.hasCart .foot{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+  .foot a{display:inline-block;padding-block:8px}
+}
+@media(max-width:359px){.dish .pic{width:88px;height:88px}.dish .add{top:calc(14px + 88px - 40px)}.promo h2{font-size:27px}}
+@media(max-width:639px){
+  html{scroll-padding-top:101px}
+  .promoImg{z-index:0;isolation:isolate}
+  .mapHead{justify-content:stretch}
+}
