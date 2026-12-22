@@ -591,3 +591,7 @@ main{flex:1 0 auto}
 .pushBox{display:flex;align-items:center;gap:12px}.pushBox>svg{flex:none;width:22px;height:22px;color:var(--brand)}.pushBox>div{flex:1;min-width:0}
 .pushBox b,.pushBox small{display:block}.pushBox small{margin-top:2px;color:var(--ink-2);font-size:13px;line-height:1.45}.pushBox .btn{flex:none}
 .pushRow{margin-block:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r)}
+
+/* Нууц үг сэргээх */
+.lnk{background:none;border:0;padding:8px;font:inherit;font-weight:600;color:var(--navy);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fgTx{margin:0 0 4px;color:var(--ink-2);font-size:15px;line-height:1.5}.fgCode{letter-spacing:.3em;font-variant-numeric:tabular-nums}

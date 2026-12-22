@@ -113,6 +113,12 @@ const DB={
   async pushKey(){const{data,error}=await sb.rpc('push_key');if(error)throw error;return data},
   async savePush(sub){const{error}=await sb.rpc('save_push',{p_sub:sub});if(error)throw error},
   async deletePush(endpoint){const{error}=await sb.rpc('delete_push',{p_endpoint:endpoint});if(error)throw error},
+  // Нууц үг сэргээх (014_nuuts_ug.sql): хүсэлт → ажилтан залгаж код хэлнэ → шинэ нууц үг
+  async pwRequest(phone){const{error}=await sb.rpc('pw_request',{p_phone:phone});if(error)throw error},
+  async pwReset(phone,code,password){const{data,error}=await sb.rpc('pw_reset',{p_phone:phone,p_code:code,p_password:password});if(error)throw error;return data===true},
+  async pwList(){const{data,error}=await sb.rpc('pw_list');if(error)throw error;return data||[]},
+  async pwCode(phone){const{data,error}=await sb.rpc('pw_code',{p_phone:phone});if(error)throw error;return data},
+  async pwDismiss(phone){const{error}=await sb.rpc('pw_dismiss',{p_phone:phone});if(error)throw error},
   // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
   async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 

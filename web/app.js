@@ -438,10 +438,11 @@ function openAcc(){
     <form id="inForm" novalidate>${regMode?'<label class="field"><span>Нэр</span><input name="name" maxlength="80" placeholder="Таны нэр" autocomplete="name"></label>':''}<label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username"></label>
       <label class="field"><span>Нууц үг</span><input name="password" type="password" maxlength="72" placeholder="${regMode?'6-аас доошгүй тэмдэгт':''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
       <button class="btn primary lg block" id="gIn">${regMode?'Бүртгүүлэх':'Нэвтрэх'}</button></form>
-    <p class="hint">${regMode?'Нэвтрэхгүйгээр ч захиалга өгч болно.':`Нууц үгээ мартсан бол <a href="tel:${esc(S.PHONE)}">${esc(S.PHONE)}</a> руу залгана уу.`}</p>`)+'</div>';
+    <p class="hint">${regMode?'Нэвтрэхгүйгээр ч захиалга өгч болно.':'<button type="button" class="lnk" id="fgOpen">Нууц үгээ мартсан уу?</button>'}</p>`)+'</div>';
   paint();openOverlay('#sheet');
   if(!user){
     sh.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const o=$('#inForm').elements,ph=o.phone.value;if(o.name)regName=o.name.value;regMode=b.dataset.reg==='1';openAcc();const n=$('#inForm').elements;n.phone.value=ph;if(n.name)n.name.value=regName});
+    if($('#fgOpen'))$('#fgOpen').onclick=()=>openForgot(1,$('#inForm').elements.phone.value.trim());
     $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,nm=f.name?f.name.value.trim().replace(/\s+/g,' '):'',b=$('#gIn');
       if(regMode&&nm.length<2)return bad(f.name,'Нэрээ бичнэ үү.');
       if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
@@ -462,6 +463,34 @@ function openAcc(){
   $('#accOut').onclick=async()=>{await Promise.race([pushDrop().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);await DB.logout().catch(()=>{});
     // Нийтийн төхөөрөмж дээр бүртгэлийн мэдээлэл үлдээхгүй
     ls.set('erkhes_my',refs().filter(x=>!x.u));ls.set('erkhes_addr','');location.reload()};
+}
+// Нууц үг сэргээх: 1 = дугаараа илгээх, 2 = ажилтны хэлсэн код + шинэ нууц үг
+function openForgot(step,ph=''){
+  const tel=`<a href="tel:${esc(S.PHONE)}">${esc(S.PHONE)}</a>`,sh=$('#sheetIn');
+  sh.innerHTML=`<div class="dHead"><h2>Нууц үг сэргээх</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">
+    <p class="fgTx">${step===1?'Бүртгэлтэй утасны дугаараа бичнэ үү. Манай ажилтан тэр дугаар руу залгаж 6 оронтой код хэлнэ.':`Ажилтан ажлын цагаар (${esc(S.OPEN)}–${esc(S.CLOSE)}) залгана. Хэлсэн кодыг нь энд бичээд шинэ нууц үгээ тавина уу. Код 30 минут хүчинтэй.`}</p>
+    <form id="fgForm" novalidate><label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username" value="${esc(ph)}"></label>
+      ${step===2?`<label class="field"><span>Код</span><input name="code" class="fgCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code"></label>
+      <label class="field"><span>Шинэ нууц үг</span><input name="password" type="password" maxlength="72" placeholder="6-аас доошгүй тэмдэгт" autocomplete="new-password"></label>`:''}
+      <button class="btn primary lg block" id="fgGo">${step===1?'Код авах хүсэлт илгээх':'Нууц үг солих'}</button></form>
+    <p class="hint">${step===1?'<button type="button" class="lnk" id="fgStep">Код авсан, оруулах</button>':`Залгахгүй удвал ${tel} руу холбогдоно уу.`}</p>
+    <button type="button" class="btn ghost block" id="fgBack">Нэвтрэх хэсэг рүү буцах</button></div>`;
+  paint();openOverlay('#sheet');
+  const f=$('#fgForm').elements;$('#fgBack').onclick=()=>{regMode=false;const v=f.phone.value;openAcc();$('#inForm').elements.phone.value=v};
+  if(step===1)$('#fgStep').onclick=()=>openForgot(2,f.phone.value.trim());
+  $('#fgForm').onsubmit=async e=>{e.preventDefault();const p=f.phone.value.trim(),b=$('#fgGo');if(b.disabled)return;
+    if(!/^[0-9]{8}$/.test(p))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+    if(step===2){if(!/^[0-9]{6}$/.test(f.code.value.trim()))return bad(f.code,'Код 6 оронтой байна.');if(f.password.value.length<6)return bad(f.password,'Нууц үг 6-аас доошгүй тэмдэгт байна.')}
+    b.disabled=true;b.classList.add('loading');
+    try{
+      if(step===1){await DB.pwRequest(p);openForgot(2,p);return toast('Хүсэлт илгээлээ. Бүртгэлтэй дугаар бол бид залгана.','ok')}
+      const pw=f.password.value;
+      if(!await DB.pwReset(p,f.code.value.trim(),pw))return bad(f.code,'Код буруу эсвэл хугацаа нь дууссан байна.');
+      try{await DB.login(p,pw);await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast('Нууц үг солигдлоо. Нэвтэрлээ','ok')}
+      catch(err){regMode=false;openAcc();$('#inForm').elements.phone.value=p;toast('Нууц үг солигдлоо. Шинэ нууц үгээрээ нэвтэрнэ үү.','ok')}
+    }catch(err){const m=`${err.code||''} ${err.message||''}`;
+      toast(/pw_long/.test(m)?'Нууц үг хэт урт байна.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':`Одоогоор боломжгүй. ${S.PHONE} руу залгана уу.`)}
+    finally{b.disabled=false;b.classList.remove('loading')}};
 }
 function fillMe(){if(!prof)return;const e=F.elements;if(!e.phone.value&&prof.phone)e.phone.value=prof.phone;if(!e.address.value&&prof.address)e.address.value=prof.address}
 // Захиалга өгсний дараа утас, хаягийг дараагийн удаад санана

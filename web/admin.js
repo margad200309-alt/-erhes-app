@@ -191,6 +191,7 @@ function renderOverview(){
 
 /* ---------- Ачаалал ---------- */
 async function render(){
+  renderPw();
   try{orders=await DB.list()}catch(e){$('#sync').textContent='Холболт тасарлаа — дахин оролдож байна…';return}
   loaded=true;
   if(pfLast)payFind(pfLast);
@@ -204,6 +205,29 @@ async function render(){
   $('#sync').textContent=`Шинэчилсэн ${ubParts().hm} · 8 секунд тутам автоматаар`;
   renderOrders();if(viewName==='overview')renderOverview();if(viewName==='map')renderMap();if(viewName==='hotel'&&!anyOpen()&&!hBusy)renderHotel();
 }
+
+/* ---------- Нууц үг сэргээх хүсэлт ---------- */
+let pwOff=DEMO,pwRows=[],pwBusy=false;const pwCodes={}; // код зөвхөн энэ хуудсан дээр, хугацаа дуустал харагдана
+async function renderPw(){
+  if(pwOff||pwBusy)return;
+  try{pwRows=await DB.pwList()}catch(e){if(e&&e.code==='PGRST202')pwOff=true;return} // 014 SQL ажиллаагүй бол хэсэг харагдахгүй
+  drawPw();
+}
+function drawPw(){
+  const h=pwRows.map(r=>{const c=pwCodes[r.phone],ok=c&&r.code_until&&c.until===r.code_until;
+    return`<div class="pwRow"><div class="pwTx"><b>${esc(r.name||'Нэргүй')}</b><a href="tel:${esc(r.phone)}">${ic('phone')}${esc(r.phone)}</a><small>${esc(ubParts(new Date(r.requested_at)).hm)}-д хүсэлт илгээсэн</small></div>
+      ${ok?`<div class="pwCode"><b>${esc(c.code)}</b><small>${esc(ubParts(new Date(r.code_until)).hm)} хүртэл</small></div>`:''}
+      <div class="pwAct"><button type="button" class="btn ${ok?'secondary':'primary'} sm" data-pwcode="${esc(r.phone)}">${ok||r.code_until?'Шинэ код':'Код гаргах'}</button><button type="button" class="btn ghost sm" data-pwx="${esc(r.phone)}">Хаах</button></div></div>`}).join('');
+  $('#pwPanel').hidden=!pwRows.length;if(drawPw.h!==h){drawPw.h=h;$('#pwList').innerHTML=h;paint()}
+}
+$('#pwList').addEventListener('click',async e=>{
+  const g=e.target.closest('[data-pwcode]'),x=e.target.closest('[data-pwx]'),b=g||x;if(!b||pwBusy)return;pwBusy=true;b.disabled=true;b.classList.add('loading');
+  try{
+    if(g){const ph=g.dataset.pwcode,code=await DB.pwCode(ph);pwRows=await DB.pwList();const r=pwRows.find(y=>y.phone===ph);if(r)pwCodes[ph]={code,until:r.code_until}}
+    else{await DB.pwDismiss(x.dataset.pwx);delete pwCodes[x.dataset.pwx];pwRows=await DB.pwList();toast('Хүсэлтийг хаалаа','ok')}
+  }catch(err){toast(/no_request/.test(err&&err.message)?'Энэ хүсэлт хаагдсан эсвэл хугацаа нь дууссан байна.':saveErr(err).replace('Хадгалж чадсангүй','Болсонгүй').replace('Хадгалах эрхгүй','Энэ үйлдлийн эрхгүй'))}
+  finally{pwBusy=false;b.disabled=false;b.classList.remove('loading');drawPw()}
+});
 
 /* ---------- Хүргэлтийн газрын зураг ---------- */
 function renderMap(){
