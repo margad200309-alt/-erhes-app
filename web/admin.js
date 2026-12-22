@@ -421,6 +421,9 @@ if(DEMO)start();else{
     try{await sb.auth.signOut()}catch(e){}$('#login').hidden=false;paint();toast('Энэ хаяг админы эрхгүй байна')};
   sb.auth.getSession().then(({data})=>{if(data.session)enter();else{$('#login').hidden=false;paint()}});
   $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-    const{error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});error?toast('Нэвтрэлт амжилтгүй'):enter()};
+    const{error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password')});if(!error)return enter();
+    const m=`${error.code||''} ${error.message||''}`;
+    toast(/invalid_credentials|Invalid login/i.test(m)?'Имэйл эсвэл нууц үг буруу байна':/not_confirmed|not confirmed/i.test(m)?'Имэйл баталгаажаагүй байна. Supabase → Authentication → Users дээр баталгаажуулна уу':
+      /rate|429/i.test(m+error.status)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээгээд дахин оролдоно уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэвтрэлт амжилтгүй: '+m.trim())};
 }
 }

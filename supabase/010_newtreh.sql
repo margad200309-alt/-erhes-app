@@ -6,75 +6,75 @@
 begin;
 
 -- 1. Ажилтны жагсаалт. Эхний удаад одоо байгаа админ хэрэглэгчид автоматаар орно.
-create table if not exists staff (
+create table if not exists site_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text,
   created_at timestamptz not null default now()
 );
-alter table staff enable row level security;          -- бодлого байхгүй = хэн ч шууд уншихгүй, бичихгүй
-revoke all on staff from anon, authenticated;
+alter table site_admins enable row level security;          -- бодлого байхгүй = хэн ч шууд уншихгүй, бичихгүй
+revoke all on site_admins from anon, authenticated;
 
-insert into staff(user_id, email)
+insert into site_admins(user_id, email)
 select id, email from auth.users
-where not exists (select 1 from staff)
+where not exists (select 1 from site_admins)
   and coalesce(raw_app_meta_data->>'provider', 'email') = 'email';
 
 do $$ begin
-  if not exists (select 1 from staff) then
+  if not exists (select 1 from site_admins) then
     raise exception 'Админ хэрэглэгч алга. Эхлээд Authentication → Users → Add user дээр админаа үүсгээд, энэ файлыг дахин ажиллуулна уу.';
   end if;
 end $$;
 
-create or replace function is_staff() returns boolean
+create or replace function is_site_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from staff where user_id = auth.uid());
+  select exists (select 1 from site_admins where user_id = auth.uid());
 $$;
-revoke all on function is_staff() from public, anon;
-grant execute on function is_staff() to authenticated;
+revoke all on function is_site_admin() from public, anon;
+grant execute on function is_site_admin() to authenticated;
 
--- Дараа нь шинэ ажилтан нэмэх (зөвхөн SQL Editor-оос): select add_staff('name@mail.com');
-create or replace function add_staff(p_email text) returns text
+-- Дараа нь шинэ ажилтан нэмэх (зөвхөн SQL Editor-оос): select add_site_admin('name@mail.com');
+create or replace function add_site_admin(p_email text) returns text
 language plpgsql security definer set search_path = public as $$
 declare u uuid;
 begin
   select id into u from auth.users where lower(email) = lower(trim(p_email));
   if u is null then raise exception 'Ийм имэйлтэй хэрэглэгч алга: %', p_email; end if;
-  insert into staff(user_id, email) values (u, lower(trim(p_email))) on conflict (user_id) do nothing;
+  insert into site_admins(user_id, email) values (u, lower(trim(p_email))) on conflict (user_id) do nothing;
   return 'Нэмэгдлээ: ' || p_email;
 end $$;
-revoke all on function add_staff(text) from public, anon, authenticated;
+revoke all on function add_site_admin(text) from public, anon, authenticated;
 
 -- 2. "Нэвтэрсэн хүн бүр" биш, зөвхөн ажилтан
 drop policy if exists "staff write settings" on settings;
-create policy "staff write settings" on settings for update to authenticated using (is_staff()) with check (is_staff());
+create policy "staff write settings" on settings for update to authenticated using (is_site_admin()) with check (is_site_admin());
 drop policy if exists "staff write menu" on menu_items;
-create policy "staff write menu" on menu_items for all to authenticated using (is_staff()) with check (is_staff());
+create policy "staff write menu" on menu_items for all to authenticated using (is_site_admin()) with check (is_site_admin());
 drop policy if exists "staff all orders" on orders;
-create policy "staff all orders" on orders for all to authenticated using (is_staff()) with check (is_staff());
+create policy "staff all orders" on orders for all to authenticated using (is_site_admin()) with check (is_site_admin());
 drop policy if exists "staff all rooms" on rooms;
-create policy "staff all rooms" on rooms for all to authenticated using (is_staff()) with check (is_staff());
+create policy "staff all rooms" on rooms for all to authenticated using (is_site_admin()) with check (is_site_admin());
 drop policy if exists "staff all loyalty" on loyalty;
-create policy "staff all loyalty" on loyalty for all to authenticated using (is_staff()) with check (is_staff());
+create policy "staff all loyalty" on loyalty for all to authenticated using (is_site_admin()) with check (is_site_admin());
 drop policy if exists "staff read loyalty_log" on loyalty_log;
-create policy "staff read loyalty_log" on loyalty_log for select to authenticated using (is_staff());
+create policy "staff read loyalty_log" on loyalty_log for select to authenticated using (is_site_admin());
 drop policy if exists "menu images staff insert" on storage.objects;
-create policy "menu images staff insert" on storage.objects for insert to authenticated with check (bucket_id = 'menu' and public.is_staff());
+create policy "menu images staff insert" on storage.objects for insert to authenticated with check (bucket_id = 'menu' and public.is_site_admin());
 drop policy if exists "menu images staff update" on storage.objects;
-create policy "menu images staff update" on storage.objects for update to authenticated using (bucket_id = 'menu' and public.is_staff()) with check (bucket_id = 'menu' and public.is_staff());
+create policy "menu images staff update" on storage.objects for update to authenticated using (bucket_id = 'menu' and public.is_site_admin()) with check (bucket_id = 'menu' and public.is_site_admin());
 drop policy if exists "menu images staff delete" on storage.objects;
-create policy "menu images staff delete" on storage.objects for delete to authenticated using (bucket_id = 'menu' and public.is_staff());
+create policy "menu images staff delete" on storage.objects for delete to authenticated using (bucket_id = 'menu' and public.is_site_admin());
 
 -- Буудлын функцууд (check_in, check_out, set_loyalty, redeem_points) RLS-ийг тойрдог тул хүснэгт дээр нь хаалт тавина
-create or replace function guard_staff() returns trigger
+create or replace function guard_site_admin() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is not null and not is_staff() then raise exception 'forbidden'; end if;
+  if auth.uid() is not null and not is_site_admin() then raise exception 'forbidden'; end if;
   return null;
 end $$;
 drop trigger if exists rooms_guard on rooms;
-create trigger rooms_guard before insert or update or delete on rooms for each statement execute function guard_staff();
+create trigger rooms_guard before insert or update or delete on rooms for each statement execute function guard_site_admin();
 drop trigger if exists loyalty_guard on loyalty;
-create trigger loyalty_guard before insert or update or delete on loyalty for each statement execute function guard_staff();
+create trigger loyalty_guard before insert or update or delete on loyalty for each statement execute function guard_site_admin();
 
 -- 3. Захиалагчийн мэдээлэл: хүн бүр зөвхөн өөрийнхөө мөрийг харна
 create table if not exists customers (
@@ -109,4 +109,4 @@ commit;
 notify pgrst, 'reload schema';
 
 -- Доор админ хүмүүсийн имэйл гарна. Танихгүй имэйл байх ёсгүй.
-select email as admin_email, created_at from staff order by created_at;
+select email as admin_email, created_at from site_admins order by created_at;

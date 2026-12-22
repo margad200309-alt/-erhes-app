@@ -94,7 +94,7 @@ const DB={
   async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},
   async myOrders(){const{data,error}=await sb.rpc('my_orders');if(error)throw error;return data||[]},
   // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
-  async isStaff(){const{data,error}=await sb.rpc('is_staff');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
+  async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 
   /* ---------- Зочид буудал ---------- */
   async rooms(){
