@@ -250,7 +250,8 @@ function drawMenu(){
       <span class="mCat muted small">${esc(m.cat)}</span><span class="mPrice">${money(m.price)}</span>
       <label class="switch"><input type="checkbox" data-avail="${m.id}"${m.available!==false?' checked':''}><span class="sw"></span><span class="st">${m.available!==false?'Байгаа':'Дууссан'}</span></label>
       <span class="mActs"><button type="button" class="btn ghost sm icon" data-edit="${m.id}" aria-label="${esc(m.name)} засах" title="Засах">${ic('pencil')}</button>
-        <button type="button" class="btn ghost sm icon" data-active="${m.id}" aria-label="${m.active===false?'Цэсэнд буцааж нэмэх':'Цэснээс хасах'}" title="${m.active===false?'Цэсэнд буцааж нэмэх':'Цэснээс хасах'}">${ic(m.active===false?'eye':'eye-off')}</button></span></div>`;
+        <button type="button" class="btn ghost sm icon" data-active="${m.id}" aria-label="${m.active===false?'Цэсэнд буцааж нэмэх':'Цэснээс хасах'}" title="${m.active===false?'Цэсэнд буцааж нэмэх':'Цэснээс хасах'}">${ic(m.active===false?'eye':'eye-off')}</button>
+        <button type="button" class="btn ghost sm icon delBtn" data-del="${m.id}" aria-label="${esc(m.name)} устгах" title="Устгах">${ic('trash-2')}</button></span></div>`;
   }
   $('#items').innerHTML=html||`<div class="empty"><span class="ei">${ic('search')}</span><b>Хоол олдсонгүй</b></div>`;
   $('#items').querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove());paint();
@@ -261,8 +262,17 @@ $('#items').addEventListener('change',async e=>{const id=+e.target.dataset.avail
 $('#items').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]'),ac=e.target.closest('[data-active]');
   if(ed)openEdit(menuAll.find(x=>x.id===+ed.dataset.edit));
+  const dl=e.target.closest('[data-del]');if(dl)askDelete(menuAll.find(x=>x.id===+dl.dataset.del));
   if(ac){const m=menuAll.find(x=>x.id===+ac.dataset.active);try{await DB.saveItem({...m,active:m.active===false});toast(m.active===false?'Цэсэнд буцааж нэмлээ':'Цэснээс хаслаа','ok');renderMenu()}catch(err){toast(saveErr(err))}}
 });
+// Хоол устгах: заавал баталгаажуулна
+let delCur=null;
+function askDelete(m){delCur=m;$('#delName').textContent=`${m.name} · ${money(m.price)}`;$('#delDlg').showModal();$('#delNo').focus()}
+$('#delNo').onclick=()=>$('#delDlg').close();
+$('#delYes').onclick=async()=>{const m=delCur,b=$('#delYes');if(!m||b.disabled)return;b.disabled=true;b.classList.add('loading');
+  try{await DB.deleteItem(m.id);$('#delDlg').close();toast(`${m.name}: устгалаа`,'ok');await renderMenu()}
+  catch(err){$('#delDlg').close();toast(saveErr(err).replace('Хадгалж чадсангүй','Устгаж чадсангүй').replace('Хадгалах эрхгүй','Устгах эрхгүй'))}
+  finally{b.disabled=false;b.classList.remove('loading')}};
 // Supabase-ийн алдааг ойлгомжтой болгоно (юу хийхийг хэлнэ)
 const saveErr=e=>{const m=String(e&&(e.message||e.details)||e||'');console.warn('save failed:',e);
   return /duplicate key|_pkey/i.test(m)?'Хадгалж чадсангүй: дугаарлалт зөрсөн. Supabase дээр ERHES_SHINE.sql-ийг ажиллуулна уу.'

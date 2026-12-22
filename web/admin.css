@@ -379,3 +379,10 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
 .tyB{position:absolute;top:4px;right:4px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(11 31 58/.78);color:#fff;cursor:pointer}.tyB.l{right:auto;left:4px}.tyB svg{width:16px;height:16px}
 .tyMain{position:absolute;left:6px;top:6px;padding:3px 9px;border-radius:99px;background:var(--star);color:var(--ink);font-size:12px;font-weight:600}
 @media(max-width:700px){#v-hotel .pfHead:has(#addType)>div{flex:1 1 calc(100% - 60px)!important}#addType{width:100%}}
+
+/* ---------- Хоол устгах ---------- */
+@media(min-width:821px){.mHead,.mRow{grid-template-columns:minmax(0,2.4fr) minmax(0,1.2fr) 110px 150px 144px}}
+.mActs .delBtn{color:var(--danger)}.mActs .delBtn:hover{background:var(--danger-100)}
+.delDlg{text-align:center}.delDlg h2{margin:14px 0 6px;font-size:20px}.delDlg p{margin:0}.delName{font-weight:600;margin-bottom:10px!important;overflow-wrap:anywhere}
+.delIc{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--danger-100);color:var(--danger)}.delIc svg{width:24px;height:24px}
+.delAct{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.delYes{--bg:var(--danger);--fg:#fff}.delYes:hover{--bg:#a62626}

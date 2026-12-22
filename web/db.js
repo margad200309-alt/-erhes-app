@@ -31,6 +31,12 @@ const DB={
     if(DEMO){const a=[...demoMenu()],i=a.findIndex(x=>x.id===m.id);if(i>=0)a[i]=m;else a.push({...m,id:Math.max(0,...a.map(x=>x.id))+1});ls.set(MK,a);return}
     const{error}=m.id?await sb.from('menu_items').update(toRow(m)).eq('id',m.id):await sb.from('menu_items').insert(toRow(m));if(error)throw error;
   },
+  // Хоолыг бүрмөсөн устгана. Хуучин захиалгууд нэр, үнээ өөртөө хадгалдаг тул өөрчлөгдөхгүй
+  async deleteItem(id){
+    if(DEMO){ls.set(MK,demoMenu().filter(x=>x.id!==id));return}
+    const{data,error}=await sb.from('menu_items').delete().eq('id',id).select('id');if(error)throw error;
+    if(!data.length&&(await sb.from('menu_items').select('id').eq('id',id)).data?.length)throw Error('permission denied'); // эрхгүй бол алдаагүйгээр 0 мөр буцдаг
+  },
   // Хоолны зургийг Supabase Storage-ийн "menu" bucket руу хуулж, нийтийн холбоосыг буцаана
   async uploadImage(blob){
     if(DEMO)return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});

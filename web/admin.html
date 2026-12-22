@@ -137,6 +137,14 @@
   </div>
 </div>
 
+<dialog id="delDlg" class="ciDlg delDlg" aria-labelledby="delTitle">
+  <span class="delIc"><i data-lucide="trash-2"></i></span>
+  <h2 id="delTitle">Энэ хоолыг устгах уу?</h2>
+  <p class="delName" id="delName"></p>
+  <p class="muted small">Цэснээс бүрмөсөн устах бөгөөд буцаах боломжгүй. Өмнөх захиалгууд хэвээр үлдэнэ. Түр хасах бол “нүд” товчоор нуугаарай.</p>
+  <div class="delAct"><button type="button" class="btn secondary" id="delNo">Болих</button><button type="button" class="btn delYes" id="delYes"><i data-lucide="trash-2"></i>Тийм, устгах</button></div>
+</dialog>
+
 <div class="overlay" id="editPanel" hidden><aside class="edit" role="dialog" aria-modal="true" aria-labelledby="formTitle">
   <form id="itemForm">
     <div class="eHead"><h2 id="formTitle">Хоол нэмэх</h2><button type="button" class="btn ghost icon" id="closeEdit" aria-label="Хаах"><i data-lucide="x"></i></button></div>
