@@ -361,3 +361,21 @@ body.adm .overlay{background:rgb(11 31 58/.42)}
 body.adm .edit{box-shadow:var(--sh-3)}
 body.adm .eHead h2{font-size:19px;letter-spacing:-.02em}
 body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{background:#fbe6e3;color:#b42318}
+
+/* ---------- Сайтын буудлын цэс ---------- */
+.typeList{display:grid}
+.tyRow{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.tyRow:first-child{border-top:0}
+.tyRow.off .tyTh,.tyRow.off .tyTx{opacity:.5}
+.tyTh{position:relative;flex:none;width:84px;height:60px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--surface-2);color:var(--muted)}
+.tyTh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tyTx{flex:1;min-width:0}.tyTx b,.tyTx small{display:block}.tyTx small{color:var(--muted);font-size:var(--fs-sm)}
+.tyRow .switch{flex:none}
+@media(max-width:700px){.tyRow{flex-wrap:wrap}.tyTx{flex:1 1 calc(100% - 110px)}.tyRow .switch{margin-right:auto}}
+.tyLost{display:flex;gap:8px;margin:12px 0 0;padding:12px 14px;border-radius:var(--r);background:var(--warn-100);color:var(--warn);font-size:var(--fs-sm)}.tyLost svg{flex:none;width:18px;height:18px}
+.tyPics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tyPic,.tyAdd{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden}
+.tyPic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tyAdd{display:grid;place-content:center;justify-items:center;gap:4px;border:2px dashed var(--line-2);background:none;color:var(--ink-2);font:600 13px var(--f-body);cursor:pointer}.tyAdd:hover{border-color:var(--brand);background:var(--info-100)}
+.tyB{position:absolute;top:4px;right:4px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(11 31 58/.78);color:#fff;cursor:pointer}.tyB.l{right:auto;left:4px}.tyB svg{width:16px;height:16px}
+.tyMain{position:absolute;left:6px;top:6px;padding:3px 9px;border-radius:99px;background:var(--star);color:var(--ink);font-size:12px;font-weight:600}
+@media(max-width:700px){#v-hotel .pfHead:has(#addType)>div{flex:1 1 calc(100% - 60px)!important}#addType{width:100%}}

@@ -3,9 +3,10 @@ const DEMO=!CONFIG.SUPABASE_URL;
 const sb=DEMO?null:supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,
   // Захиалагч, админ хоёрын нэвтрэлт нэг browser дээр холилдохгүй
   document.getElementById('loginForm')?{}:{auth:{storageKey:'erkhes-customer',detectSessionInUrl:false}});
-const OK='erkhes_orders2',MK='erkhes_menu2',RK='erkhes_rooms3',LK='erkhes_loyalty2';
+const OK='erkhes_orders2',MK='erkhes_menu2',RK='erkhes_rooms3',LK='erkhes_loyalty2',TK='erkhes_types1';
 // Демо горим: 27 өрөө (101–109, 201–209, 301–309)
 const DEMO_ROOMS=Array.from({length:27},(_,i)=>({id:i+1,number:String(i+1),type:'Стандарт',status:'free',guest_phone:null,guest_name:null,checked_in_at:null,sort:i+1}));
+const DEMO_TYPES=[{id:1,name:'Стандарт',price:null,capacity:2,amenities:'',description:'',images:[],active:true}];
 // Демо: оноо нэмэх/хасах (Supabase дээр _loyalty_add хийнэ). 100-г давбал reached=true
 function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(x=>x.phone===phone);const now=new Date().toISOString();
   if(!l){l={phone,name:null,points:0,stays:0,redeemed:0,created_at:now};a.push(l)}if(name)l.name=name;const before=l.points;
@@ -104,6 +105,27 @@ const DB={
   async myOrders(){const{data,error}=await sb.rpc('my_orders');if(error)throw error;return data||[]},
   // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
   async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
+
+  /* ---------- Өрөөний төрөл (сайтын "Буудал" цэс) ---------- */
+  // Сайт: зөвхөн идэвхтэй төрөл + сул өрөөний тоо. Зочны мэдээлэл хэзээ ч ирэхгүй
+  async hotel(){
+    if(DEMO){const r=ls.get(RK,DEMO_ROOMS);return ls.get(TK,DEMO_TYPES).filter(t=>t.active!==false).map(t=>{const a=r.filter(x=>x.type===t.name);return{...t,total:a.length,free:a.filter(x=>x.status==='free').length}})}
+    const{data,error}=await sb.rpc('hotel_rooms');if(error)throw error;return data||[];
+  },
+  async roomTypes(){
+    if(DEMO)return ls.get(TK,DEMO_TYPES);
+    const{data,error}=await sb.from('hotel_room_types').select('*').order('sort').order('id');if(error)throw error;return data;
+  },
+  async saveRoomType(t){
+    const row={name:t.name,price:t.price,capacity:t.capacity,amenities:t.amenities||null,description:t.description||null,images:t.images||[],active:t.active!==false};
+    if(DEMO){const a=ls.get(TK,DEMO_TYPES);if(a.some(x=>x.id!==t.id&&x.name===t.name))throw Error('duplicate');
+      const o=a.find(x=>x.id===t.id);if(o){const r=ls.get(RK,DEMO_ROOMS);r.forEach(x=>{if(x.type===o.name)x.type=t.name});ls.set(RK,r);Object.assign(o,row)}else a.push({...row,id:Math.max(0,...a.map(x=>x.id))+1});ls.set(TK,a);return}
+    const{error}=t.id?await sb.from('hotel_room_types').update({...row,updated_at:new Date().toISOString()}).eq('id',t.id):await sb.from('hotel_room_types').insert(row);if(error)throw error;
+  },
+  async deleteRoomType(id){
+    if(DEMO){ls.set(TK,ls.get(TK,DEMO_TYPES).filter(x=>x.id!==id));return}
+    const{error}=await sb.from('hotel_room_types').delete().eq('id',id);if(error)throw error;
+  },
 
   /* ---------- Зочид буудал ---------- */
   async rooms(){

@@ -18,10 +18,11 @@ const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx)
 
 /* ---------- Харагдац ---------- */
 function view(v){
-  $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';
+  $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
   if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
-  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':'home')));
+  document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':v==='hotel'?'hotel':'home')));
+  document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',(b.dataset.place==='hotel')===(v==='hotel')));
   updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});holdBack();
 }
 // Утасны "буцах" товч: эхлээд нээлттэй цонхыг хааж, дараа нь нүүр рүү буцна (сайтаас шууд гарахгүй)
@@ -31,7 +32,7 @@ function holdBack(){if(!guard&&(openOv()||current()!=='menu')){history.pushState
 addEventListener('popstate',()=>{guard=false;const o=openOv();
   if(o)closeOverlay(o);else if(current()==='track'&&mine().length>1)renderOrders();else if(current()!=='menu')view('menu');
   holdBack()});
-const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':'orders';
+const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':!$('#hotelView').hidden?'hotel':'orders';
 
 /* Газрын зураг (зөвхөн сайт): Даланзадгадад зураг z17 хүртэл л бий тул цааш нь томруулна; буруу нэртэй "Khankhongor" давхаргыг ашиглахгүй */
 satLayer=function(map){
@@ -129,6 +130,7 @@ function updateCart(){
 function openItem(m){
   const inCart=cart.get(m.id)||0;let q=inCart||1;
   const sh=$('#sheetIn'),off=m.available===false;
+  sh.setAttribute('aria-label','Хоолны дэлгэрэнгүй');
   sh.innerHTML=`<div class="sheetPic">${pic(m,'pic sheetPicIn').replace('class="pic sheetPicIn"','class="pic" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0"')}
       <button type="button" class="xBtn" data-close aria-label="Хаах">${ic('x')}</button></div>
     <div class="sBody"><h2>${esc(m.name)}</h2><div class="sPrice">${money(m.price)}</div>
@@ -484,10 +486,43 @@ async function loadMe(){
 }
 $('#accBtn').onclick=openAcc;$('#coLogin').onclick=openAcc;
 
+/* ---------- Буудал: өрөөний төрөл, үнэ, зураг, сул өрөө ---------- */
+let HT=[];
+const htPhone=()=>S.HOTEL_PHONE||S.PHONE,htPrice=t=>t.price!=null?`<b>${money(t.price)}</b> / хоног`:'<b>Үнийг утсаар лавлана</b>';
+const htFree=t=>!t.total?'':Number(t.free)?`<span class="tag ok">${Number(t.free)} өрөө сул</span>`:'<span class="tag danger">Одоо дүүрсэн</span>';
+const htPics=t=>(Array.isArray(t.images)?t.images:[]).filter(u=>/^(https:\/\/|data:image\/)/.test(u));
+const htImg=(t,u,eager)=>`<span class="htPic"><span class="ph">${ic('bed-double')}</span>${u?`<img ${eager?'':'loading="lazy" '}alt="${esc(t.name)} өрөө" src="${esc(u)}">`:''}</span>`;
+const htCap=t=>t.capacity?`<li>${ic('users')}${Number(t.capacity)} хүн</li>`:'';
+const htAm=t=>String(t.amenities||'').split(',').map(x=>x.trim()).filter(Boolean);
+async function loadHotel(){
+  try{HT=await DB.hotel()}catch(e){if(!HT.length)return} // SQL ажиллаагүй бол "Буудал" цэс харагдахгүй
+  const on=HT.length>0;document.querySelectorAll('[data-hotel]').forEach(x=>x.hidden=!on);
+  if(!on){if(current()==='hotel')view('menu');return}
+  const ps=HT.map(t=>t.price).filter(p=>p!=null),first=HT.find(t=>htPics(t).length)||HT[0];
+  $('#htCard').innerHTML=`${htImg(first,htPics(first)[0])}<span class="htCTx"><b>Эрхэс зочид буудал</b><span>${ps.length?`1 хоног ${money(Math.min(...ps))}-аас`:'Тав тухтай өрөө, рестораны дэргэд'}</span></span><span class="htGo">Өрөө үзэх${ic('chevron-right')}</span>`;
+  fixImgs($('#htCard'));if(current()==='hotel')renderHotel();paint()}
+function renderHotel(){
+  const h=$('#hotelView');
+  h.innerHTML=`<div class="htHead"><div><h1>Эрхэс зочид буудал</h1><p class="muted">${esc(S.ADDRESS)}</p></div><a class="btn primary lg" href="tel:${esc(htPhone())}">${ic('phone')}${esc(htPhone())}</a></div>
+    <div class="htGrid">${HT.map((t,i)=>`<article class="htRoom">${htImg(t,htPics(t)[0],i<2)}<div class="htTx"><div class="htTop"><h3>${esc(t.name)}</h3>${htFree(t)}</div><ul class="htMeta">${htCap(t)}${htAm(t).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="htPr">${htPrice(t)}</p></div><button type="button" class="open" data-ht="${Number(t.id)}" aria-label="${esc(t.name)} дэлгэрэнгүй"></button></article>`).join('')}</div>
+    <p class="htNote">${ic('info')}<span>Сул өрөөний тоо яг одоогийн байдлаар. Ирэх өдрөө утсаар захиалж баталгаажуулна уу.</span></p>`;
+  h.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>openRoomType(HT.find(t=>t.id===+b.dataset.ht)));fixImgs(h);paint()}
+function openRoomType(t){
+  const ps=htPics(t),sh=$('#sheetIn');
+  sh.innerHTML=`<div class="htGal"><div class="htRail" tabindex="0" aria-label="Өрөөний зураг">${(ps.length?ps:['']).map((u,i)=>htImg(t,u,!i)).join('')}</div>${ps.length>1?`<span class="htCnt">1 / ${ps.length}</span><button type="button" class="htAr l" data-go="-1" aria-label="Өмнөх зураг">${ic('chevron-left')}</button><button type="button" class="htAr" data-go="1" aria-label="Дараагийн зураг">${ic('chevron-right')}</button>`:''}<button type="button" class="xBtn" data-close aria-label="Хаах">${ic('x')}</button></div>
+    <div class="sBody"><div class="htTop"><h2>${esc(t.name)}</h2>${htFree(t)}</div><p class="htPr">${htPrice(t)}</p>${t.description?`<p class="sDesc">${esc(t.description)}</p>`:''}<ul class="htMeta">${htCap(t)}${htAm(t).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="sFoot"><a class="btn primary lg block" href="tel:${esc(htPhone())}">${ic('phone')}Залгаж захиалах · ${esc(htPhone())}</a></div>`;
+  const r=sh.querySelector('.htRail'),c=sh.querySelector('.htCnt');
+  if(c){r.onscroll=()=>{c.textContent=`${Math.round(r.scrollLeft/r.clientWidth)+1} / ${ps.length}`};sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=(Math.round(r.scrollLeft/r.clientWidth)+ +b.dataset.go+ps.length)%ps.length;r.scrollTo({left:n*r.clientWidth,behavior:'smooth'})})}
+  sh.setAttribute('aria-label','Өрөөний дэлгэрэнгүй');fixImgs(sh);paint();openOverlay('#sheet')}
+function openHotel(){renderHotel();view('hotel');loadHotel()}
+$('#htCard').onclick=openHotel;
+document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>b.dataset.place==='hotel'?openHotel():view('menu'));
+
 /* Доод навигаци */
 const goSearch=()=>{view('menu');setTimeout(()=>{$('#menuTop').scrollIntoView({behavior:'smooth'});$('#q').focus({preventScroll:true})},50)};
 $('#bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
-  if(t==='home')view('menu');else if(t==='search')goSearch();else if(t==='cart')openCart();else renderOrders()};
+  if(t==='home')view('menu');else if(t==='search')goSearch();else if(t==='cart')openCart();else if(t==='hotel')openHotel();else renderOrders()};
 $('#fakeSearch').onclick=goSearch;
 $('#addrBtn').onclick=()=>toast('Хүргэх цэгээ захиалга хийхдээ газрын зураг дээр сонгоно.','ok');
 
@@ -516,6 +551,7 @@ async function load(){
   $('#ahCall').href='tel:'+S.PHONE;
   $('#promoSub').textContent=`Хүргэлт ${money(S.ZONES[0].fee)}-аас · Очиж авбал үнэгүй`;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
-  await Promise.all([load(),pruneGuest()]);refreshLive();initLogin();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+  await Promise.all([load(),pruneGuest()]);refreshLive();initLogin();loadHotel();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+  setInterval(()=>{if(current()==='hotel'&&!document.hidden&&!openOv())loadHotel()},60000);
 })();
 }

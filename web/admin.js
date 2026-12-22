@@ -265,11 +265,11 @@ $('#items').addEventListener('click',async e=>{
 });
 // Supabase-ийн алдааг ойлгомжтой болгоно (юу хийхийг хэлнэ)
 const saveErr=e=>{const m=String(e&&(e.message||e.details)||e||'');console.warn('save failed:',e);
-  return /duplicate key|_pkey/i.test(m)?'Хадгалж чадсангүй: дугаарлалт зөрсөн. Supabase дээр BUGD_NEG_DOR.sql-ийг ажиллуулна уу.'
+  return /duplicate key|_pkey/i.test(m)?'Хадгалж чадсангүй: дугаарлалт зөрсөн. Supabase дээр ERHES_SHINE.sql-ийг ажиллуулна уу.'
     :/row-level security|permission denied|42501/i.test(m)?'Хадгалах эрхгүй байна. Гараад дахин нэвтэрнэ үү.'
     :/JWT|token.*expired/i.test(m)?'Нэвтрэлтийн хугацаа дууссан. Хуудсыг дахин ачаалж нэвтэрнэ үү.'
     :/Failed to fetch|NetworkError|network/i.test(m)?'Интернэт холболтоо шалгана уу.'
-    :/does not exist|PGRST20/i.test(m)?'Supabase бүрэн тохируулагдаагүй байна. BUGD_NEG_DOR.sql-ийг ажиллуулна уу.'
+    :/does not exist|PGRST20/i.test(m)?'Supabase бүрэн тохируулагдаагүй байна. ERHES_SHINE.sql-ийг ажиллуулна уу.'
     :'Хадгалж чадсангүй: '+m};
 const IF=$('#itemForm');
 function preview(){const u=IF.elements.img.value.trim();
@@ -328,22 +328,22 @@ IF.onsubmit=async e=>{e.preventDefault();if(uploading)return toast('Зураг �
 /* ---------- Зочид буудал: өрөө ба урамшууллын оноо ---------- */
 const HOTEL={PER_STAY:3,GOAL:100,DISCOUNT:30000};
 let rooms=[],loyal=[],ciRoom=null,lCur=null,hBusy=false;
-const hErr=e=>{const m=String(e&&e.message||e);toast(m.includes('room_taken')?'Энэ өрөө аль хэдийн хүнтэй байна':m.includes('duplicate')||m.includes('room_dup')?'Ийм дугаартай өрөө байна':m.includes('not_enough')?'Оноо 100 хүрээгүй байна':m.includes('invalid')?'Утасны дугаар 8 оронтой байна':/function|PGRST202|does not exist/i.test(m)?'Supabase дээр 008_hotel_zasvar.sql-ийг ажиллуулна уу':'Хадгалж чадсангүй: '+m);renderHotel()};
+const hErr=e=>{const m=String(e&&e.message||e);toast(m.includes('room_taken')?'Энэ өрөө аль хэдийн хүнтэй байна':m.includes('duplicate')||m.includes('room_dup')?'Ийм дугаартай өрөө байна':m.includes('not_enough')?'Оноо 100 хүрээгүй байна':m.includes('invalid')?'Утасны дугаар 8 оронтой байна':/function|PGRST202|does not exist/i.test(m)?'Supabase дээр ERHES_SHINE.sql-ийг ажиллуулна уу':'Хадгалж чадсангүй: '+m);renderHotel()};
 // Давхар дарахаас хамгаална: нэг үйлдэл дуусахаас өмнө дахин ажиллахгүй
 async function once(btn,fn){if(hBusy)return;hBusy=true;btn&&btn.classList.add('loading');try{await fn()}catch(e){hErr(e)}finally{hBusy=false;btn&&btn.classList.remove('loading')}}
 const reachedMsg=r=>{if(!r||!r.reached)return;
   toast(DEMO?`🎉 ${r.phone} — 100 оноо хүрлээ! (туршилтын горимд мэдэгдэл илгээхгүй)`:r.sent?`🎉 ${r.phone} — 100 оноо хүрлээ! Аппаар мэдэгдэл илгээлээ`:`🎉 ${r.phone} — 100 оноо хүрлээ! Энэ дугаараар аппаас захиалга өгөөгүй тул мэдэгдэл очсонгүй — утсаар мэдэгдээрэй`,'ok')};
-const anyOpen=()=>$('#ciDlg').open||$('#lDlg').open;
+const anyOpen=()=>$('#ciDlg').open||$('#lDlg').open||!$('#typePanel').hidden;
 async function renderHotel(){
   try{[rooms,loyal]=await Promise.all([DB.rooms(),DB.loyalty()])}
-  catch(e){$('#roomGrid').innerHTML=`<p class="muted">Буудлын мэдээлэл ачаалж чадсангүй. Supabase дээр 007_hotel.sql, 008_hotel_zasvar.sql ажиллуулсан эсэхээ шалгана уу.</p>`;return}
+  catch(e){$('#roomGrid').innerHTML=`<p class="muted">Буудлын мэдээлэл ачаалж чадсангүй. Supabase дээр ERHES_SHINE.sql ажиллуулсан эсэхээ шалгана уу.</p>`;return}
   const free=rooms.filter(r=>r.status==='free').length;
   $('#roomSum').textContent=`Нийт ${rooms.length} өрөө · ${free} сул · ${rooms.length-free} хүнтэй`;
   $('#roomGrid').innerHTML=rooms.map(r=>{const ok=r.status==='free';return`<div class="room ${ok?'free':'busy'}"><button type="button" class="roomBtn" data-room="${Number(r.id)}" aria-label="${esc(r.number)} тоот, ${ok?'сул':'хүнтэй'}">
       <span class="rNo">${esc(r.number)}</span><span class="rType">${esc(r.type||'')}</span>
       ${ok?'<span class="rSt">Сул</span>':`<span class="rGuest">${esc(r.guest_phone||r.guest_name||'Зочин')}</span><span class="rSt">Хүнтэй</span>`}</button></div>`}).join('')||'<p class="muted">Өрөө алга. “Өрөө нэмэх” товч дарна уу.</p>';
   $('#roomGrid').querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(rooms.find(x=>x.id===+b.dataset.room)));
-  renderLoyal();paint();
+  renderLoyal();await renderTypes();paint();
 }
 $('#addRoom').onclick=e=>once(e.currentTarget,async()=>{const n=Math.max(0,...rooms.map(r=>parseInt(r.number)||0))+1;await DB.addRoom(String(n));toast(`${n} тоот өрөө нэмэгдлээ`,'ok');await renderHotel()});
 // Өрөөн дээр дарахад: сул бол зочин оруулах, хүнтэй бол чөлөөлөх; доор нь дугаар/төрөл засах
@@ -373,6 +373,57 @@ $('#reForm').onsubmit=e=>{e.preventDefault();const r=ciRoom,F=e.target,n=F.eleme
   once(F.querySelector('[type=submit]'),async()=>{await DB.updateRoom(r.id,{number:n,type:t});$('#ciDlg').close();toast('Өрөө хадгаллаа','ok');await renderHotel()})};
 $('#reDel').onclick=e=>{const r=ciRoom;if(r.status!=='free')return toast('Хүнтэй өрөөг эхлээд чөлөөлнө үү');if(!confirm(`${r.number} тоот өрөөг устгах уу?`))return;
   once(e.currentTarget,async()=>{await DB.deleteRoom(r.id);$('#ciDlg').close();toast('Өрөө устгалаа','ok');await renderHotel()})};
+/* Сайтын буудлын цэс: өрөөний төрөл (үнэ, зураг, тайлбар) */
+let types=[],tyCur=null,tyPics=[],tyBusy=false;
+const TF=$('#typeForm');
+const tyErr=e=>{const m=`${e&&e.code||''} ${e&&e.message||e}`;return/duplicate|23505/i.test(m)?'Ийм нэртэй төрөл байна':/PGRST205|PGRST202|42P01|does not exist|schema cache/i.test(m)?'Supabase дээр 011_buudal.sql-ийг ажиллуулна уу':saveErr(e)};
+const roomsOf=n=>rooms.filter(r=>String(r.type||'').trim()===n);
+async function renderTypes(){
+  try{types=await DB.roomTypes();$('#addType').hidden=false}
+  catch(e){const no=/PGRST205|42P01|schema cache/i.test(`${e.code} ${e.message}`);if(no)$('#addType').hidden=true;
+    $('#typeList').innerHTML=`<p class="muted" style="margin:0">${no?'Энэ хэсгийг ашиглахын тулд Supabase → SQL Editor дээр <b>011_buudal.sql</b>-ийг нэг удаа ажиллуулна.':'Ачаалж чадсангүй. Интернэт холболтоо шалгана уу.'}</p>`;return}
+  const names=new Set(types.map(t=>t.name)),lost=[...new Set(rooms.map(r=>String(r.type||'').trim()).filter(n=>n&&!names.has(n)))];
+  $('#roomTypes').innerHTML=types.map(t=>`<option value="${esc(t.name)}">`).join('');
+  $('#typeList').innerHTML=types.map(t=>{const a=roomsOf(t.name),f=a.filter(r=>r.status==='free').length,im=(t.images||[])[0];return`<div class="tyRow${t.active===false?' off':''}">
+      <span class="tyTh">${ic('bed-double')}${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}</span>
+      <div class="tyTx"><b>${esc(t.name)}</b><small>${t.price!=null?money(t.price)+' / хоног':'Үнэ оруулаагүй'} · ${a.length} өрөө, ${f} сул · ${(t.images||[]).length} зураг</small></div>
+      <label class="switch"><input type="checkbox" data-tyon="${Number(t.id)}"${t.active!==false?' checked':''}><span class="sw"></span><span class="st">${t.active!==false?'Сайтад харагдана':'Нуусан'}</span></label>
+      <button type="button" class="btn secondary sm" data-tyed="${Number(t.id)}">${ic('pencil')}Засах</button></div>`}).join('')||'<p class="muted" style="margin:0">Төрөл алга. “Төрөл нэмэх” товч дарна уу.</p>';
+  if(lost.length)$('#typeList').insertAdjacentHTML('beforeend',`<p class="tyLost">${ic('triangle-alert')}<span>Сайтад харагдахгүй байгаа төрөл: <b>${lost.map(esc).join(', ')}</b>. Энэ нэрээр төрөл нэмнэ, эсвэл өрөөн дээр дарж төрлийг нь солино.</span></p>`);
+  $('#typeList').querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove());
+}
+$('#typeList').addEventListener('click',e=>{const b=e.target.closest('[data-tyed]');if(b)openType(types.find(t=>t.id===+b.dataset.tyed))});
+$('#typeList').addEventListener('change',async e=>{const id=+e.target.dataset.tyon;if(!id)return;const t=types.find(x=>x.id===id),on=e.target.checked;
+  try{await DB.saveRoomType({...t,active:on});toast(on?`${t.name}: сайтад харагдана`:`${t.name}: сайтаас нуулаа`,'ok')}catch(err){toast(tyErr(err))}await renderTypes();paint()});
+function drawPics(){
+  $('#tyPics').innerHTML=tyPics.map((u,i)=>`<div class="tyPic"><img alt="Зураг ${i+1}" src="${esc(u)}">${i?`<button type="button" class="tyB l" data-first="${i}" aria-label="Нүүр зураг болгох" title="Нүүр зураг болгох">${ic('star')}</button>`:'<span class="tyMain">Нүүр</span>'}<button type="button" class="tyB" data-rm="${i}" aria-label="Зураг хасах" title="Хасах">${ic('x')}</button></div>`).join('')
+    +(tyPics.length<8?`<button type="button" class="tyAdd${tyBusy?' loading':''}" id="tyAdd"${tyBusy?' disabled':''}>${ic('image-plus')}<span>${tyBusy?'Ачаалж байна…':'Зураг нэмэх'}</span></button>`:'');
+  $('#saveType').disabled=tyBusy;paint()}
+$('#tyPics').onclick=e=>{const f=e.target.closest('[data-first]'),r=e.target.closest('[data-rm]');
+  if(e.target.closest('#tyAdd'))return $('#typeFile').click();if(tyBusy)return;
+  if(f){const[u]=tyPics.splice(+f.dataset.first,1);tyPics.unshift(u);drawPics()}if(r){tyPics.splice(+r.dataset.rm,1);drawPics()}};
+$('#typeFile').onchange=async e=>{const all=[...e.target.files].filter(f=>/^image\//.test(f.type)),fs=all.slice(0,8-tyPics.length),cur=tyCur;e.target.value='';
+  if(!fs.length)return toast('Зөвхөн зураг (JPG, PNG) сонгоно уу');if(all.length>fs.length)toast('Нэг төрөлд 8 хүртэл зураг орно');
+  tyBusy=true;drawPics();let bad=0,why;
+  for(const f of fs){try{let b;try{if(f.size>30e6)throw 0;b=await shrink(f,DEMO?480:1600)}catch(x){throw Error('decode')}
+      const u=await DB.uploadImage(b);if(tyCur!==cur||$('#typePanel').hidden){tyBusy=false;return}tyPics.push(u);drawPics()}catch(err){bad++;why=err}}
+  tyBusy=false;drawPics();
+  toast(bad?(why.message==='decode'?`${bad} зургийг уншиж чадсангүй. JPG, PNG сонгоно уу (iPhone-ы HEIC-ийг эхлээд JPG болгоно).`:tyErr(why)):'Зураг орлоо. “Хадгалах” дарна уу.',bad?undefined:'ok')};
+function openType(t){tyCur=t||{};tyPics=[...(tyCur.images||[])];TF.reset();$('#typeTitle').textContent=t?'Төрөл засах':'Төрөл нэмэх';$('#delType').hidden=!t;
+  for(const k of ['name','price','capacity','amenities','description'])TF.elements[k].value=t?t[k]??'':'';
+  tyBusy=false;drawPics();$('#typePanel').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>TF.elements.name.focus(),50)}
+function closeType(){$('#typePanel').hidden=true;tyBusy=false;document.body.style.overflow=''}
+$('#addType').onclick=()=>openType(null);$('#closeType').onclick=$('#cancelType').onclick=closeType;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#typePanel').hidden)closeType()});
+TF.onsubmit=async e=>{e.preventDefault();if(tyBusy)return toast('Зураг ачаалж байна, түр хүлээнэ үү');
+  const v=k=>TF.elements[k].value.trim(),b=$('#saveType');if(!v('name'))return toast('Төрлийн нэр бичнэ үү');
+  b.disabled=true;b.classList.add('loading');
+  try{await DB.saveRoomType({...tyCur,name:v('name'),price:v('price')===''?null:Math.round(+v('price')),capacity:v('capacity')===''?null:+v('capacity'),amenities:v('amenities'),description:v('description'),images:tyPics});
+    closeType();toast('Хадгаллаа','ok');await renderHotel()}
+  catch(err){toast(tyErr(err))}finally{b.disabled=false;b.classList.remove('loading')}};
+$('#delType').onclick=async()=>{const n=roomsOf(tyCur.name).length;if(n)return toast(`${n} өрөө энэ төрөлтэй байна. Сайтаас нуух бол жагсаалт дээрх товчийг унтраана.`);
+  if(!confirm(`“${tyCur.name}” төрлийг устгах уу?`))return;
+  try{await DB.deleteRoomType(tyCur.id);closeType();toast('Устгалаа','ok');await renderHotel()}catch(err){toast(tyErr(err))}};
 function renderLoyal(){
   const q=($('#lq').value||'').trim().toLowerCase();
   const list=loyal.filter(l=>!q||l.phone.includes(q)||(l.name||'').toLowerCase().includes(q));
@@ -407,7 +458,7 @@ $('#lEdit').elements.points.addEventListener('input',e=>{const F=$('#lEdit'),p=p
 $('#lX').onclick=()=>$('#lDlg').close();
 $('#lEdit').onsubmit=e=>{e.preventDefault();const F=e.target,p=parseInt(F.elements.points.value),st=parseInt(F.elements.stays.value);
   if(!(p>=0)||!(st>=0))return toast('Тоо буруу байна');
-  once(F.querySelector('[type=submit]'),async()=>{const r=await DB.saveLoyalty(lCur.phone,F.elements.name.value.trim(),p,st);$('#lDlg').close();toast(`${lCur.phone} · ${p} оноо болголоо`,'ok');setTimeout(()=>r&&r.needs008?toast('Анхаар: Supabase дээр 008_hotel_zasvar.sql ажиллуулаагүй байна — өрөө 1–27 болон давхар онооны хамгаалалт идэвхжээгүй'):reachedMsg(r),2400);await renderHotel()})};
+  once(F.querySelector('[type=submit]'),async()=>{const r=await DB.saveLoyalty(lCur.phone,F.elements.name.value.trim(),p,st);$('#lDlg').close();toast(`${lCur.phone} · ${p} оноо болголоо`,'ok');setTimeout(()=>r&&r.needs008?toast('Анхаар: Supabase дээр ERHES_SHINE.sql ажиллуулаагүй байна — өрөө 1–27 болон давхар онооны хамгаалалт идэвхжээгүй'):reachedMsg(r),2400);await renderHotel()})};
 $('#lDel').onclick=e=>{if(!confirm(`${lCur.phone} дугаарыг онооны жагсаалтаас устгах уу?`))return;
   once(e.currentTarget,async()=>{await DB.deleteLoyalty(lCur.phone);$('#lDlg').close();toast('Устгалаа','ok');await renderHotel()})};
 $('#lq').oninput=renderLoyal;

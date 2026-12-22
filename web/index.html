@@ -12,6 +12,7 @@
     <span class="logo"><img id="logo" alt=""><span class="logoFb" aria-hidden="true">Э</span></span>
     <span class="brandTx"><b>Эрхэс</b><small id="brandSub">Даланзадгад</small></span>
   </a>
+  <div class="place" data-hotel hidden role="group" aria-label="Ресторан эсвэл буудал"><button type="button" data-place="menu" class="on">Ресторан</button><button type="button" data-place="hotel">Буудал</button></div>
   <div class="navR">
     <span class="status" id="openBadge"></span>
     <button class="btn ghost navTrack" id="trackBtn" hidden><i data-lucide="package"></i><span>Миний захиалга</span></button>
@@ -21,6 +22,7 @@
 </div></header>
 <div class="closed" id="closedNote" hidden></div>
 
+<div class="placeBar" data-hotel hidden><div class="place" role="group" aria-label="Ресторан эсвэл буудал"><button type="button" data-place="menu" class="on">Ресторан</button><button type="button" data-place="hotel">Буудал</button></div></div>
 <main id="main">
 <div id="homeView">
   <section class="appHead"><div class="wrap">
@@ -54,6 +56,7 @@
     <div class="secHead"><h2>Санал болгох хоол</h2></div>
     <div class="rail" id="featured"></div>
   </section>
+  <section class="wrap htSec" data-hotel hidden><button type="button" class="htCard" id="htCard"></button></section>
 
   <div class="tabbar" id="menuTop"><div class="wrap tabIn">
     <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Хоол хайх" aria-label="Хоол хайх" autocomplete="off"></label>
@@ -143,6 +146,7 @@
 
 <section id="trackView" class="trackWrap" hidden></section>
 <section id="ordersView" class="wrap ordersWrap" hidden></section>
+<section id="hotelView" class="wrap hotelWrap" hidden></section>
 </main>
 
 <footer class="foot"><div class="wrap footIn">
@@ -166,6 +170,7 @@
 <nav class="bnav" id="bnav" aria-label="Үндсэн цэс">
   <button type="button" data-tab="home" class="on"><i data-lucide="house"></i><span>Нүүр</span></button>
   <button type="button" data-tab="search"><i data-lucide="search"></i><span>Хайх</span></button>
+  <button type="button" data-tab="hotel" data-hotel hidden><i data-lucide="bed-double"></i><span>Буудал</span></button>
   <button type="button" data-tab="cart"><span class="bi"><i data-lucide="shopping-bag"></i><em id="bnCount" hidden>0</em></span><span>Сагс</span></button>
   <button type="button" data-tab="orders"><i data-lucide="receipt"></i><span>Захиалга</span></button>
 </nav>

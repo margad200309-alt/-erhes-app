@@ -86,6 +86,11 @@
         <p class="muted small">Ногоон өрөөн дээр дарж зочны утасны дугаарыг оруулбал өрөө <b>хүнтэй</b> болж, тэр дугаарт <b>+3 оноо</b> автоматаар нэмэгдэнэ (нэг буудаллалтад нэг удаа). Улаан өрөөн дээр дарж чөлөөлнө. Өрөөний дугаар, төрлийг засах, устгах бол өрөөн дээр дарна.</p>
       </div>
       <div class="panel" style="margin-top:var(--s5)">
+        <div class="pfHead"><span class="pfIc"><i data-lucide="image"></i></span><div style="flex:1"><h2 class="pTitle">Сайтын буудлын цэс</h2><p class="muted small">Өрөөний төрөл бүрийн үнэ, зураг, тайлбар. Энд засмагц сайтын “Буудал” хуудсанд гарна. Сул өрөөний тоо дээрх өрөөнүүдээс автоматаар бодогдоно.</p></div>
+          <button type="button" class="btn primary" id="addType"><i data-lucide="plus"></i><span>Төрөл нэмэх</span></button></div>
+        <div id="typeList" class="typeList"></div>
+      </div>
+      <div class="panel" style="margin-top:var(--s5)">
         <div class="pfHead"><span class="pfIc" style="background:var(--star-100);color:#a77d00"><i data-lucide="star"></i></span><div style="flex:1"><h2 class="pTitle">Урамшууллын оноо</h2><p class="muted small">Оноо зөвхөн өрөөнд зочин оруулахад автоматаар нэмэгдэнэ: нэг удаа буудалд орход 3 оноо · 100 оноо хүрмэгц үйлчлүүлэгчийн Эрхэс апп руу “30,000₮-ийн хөнгөлөлт эдлэх эрхтэй боллоо” мэдэгдэл очно.</p></div></div>
         <div class="lStats" id="lStats"></div>
         <div class="lTools"><label class="mSearch"><i data-lucide="search"></i><input id="lq" type="search" inputmode="search" placeholder="Утасны дугаар эсвэл нэрээр хайх" aria-label="Хайх"></label></div>
@@ -106,7 +111,7 @@
           <form id="reForm" class="reForm" autocomplete="off">
             <label class="field"><span>Дугаар</span><input name="number" required maxlength="10"></label>
             <label class="field"><span>Төрөл</span><input name="type" maxlength="40" list="roomTypes" placeholder="Стандарт"></label>
-            <datalist id="roomTypes"><option value="Стандарт"><option value="Люкс"><option value="Хагас люкс"><option value="Гэр бүлийн"></datalist>
+            <datalist id="roomTypes"></datalist>
             <div class="reAct"><button type="button" class="btn ghost danger" id="reDel"><i data-lucide="trash-2"></i>Өрөө устгах</button><button type="submit" class="btn secondary"><i data-lucide="check"></i>Хадгалах</button></div>
           </form>
         </details>
@@ -154,6 +159,23 @@
       </div>
     </div>
     <div class="eFoot"><button type="button" class="btn secondary" id="cancelEdit">Болих</button><button class="btn primary" id="saveItem">Хадгалах</button></div>
+  </form>
+</aside></div>
+
+<div class="overlay" id="typePanel" hidden><aside class="edit" role="dialog" aria-modal="true" aria-labelledby="typeTitle">
+  <form id="typeForm" autocomplete="off">
+    <div class="eHead"><h2 id="typeTitle">Төрөл нэмэх</h2><button type="button" class="btn ghost icon" id="closeType" aria-label="Хаах"><i data-lucide="x"></i></button></div>
+    <div class="eBody">
+      <label class="field"><span>Төрлийн нэр</span><input name="name" maxlength="40" placeholder="Жишээ: Люкс" required></label>
+      <div class="two"><label class="field"><span>1 хоногийн үнэ (₮)</span><input name="price" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="Хоосон бол утсаар лавлана"></label>
+        <label class="field"><span>Хэдэн хүн</span><input name="capacity" type="number" min="1" max="20" step="1" inputmode="numeric"></label></div>
+      <label class="field"><span>Өрөөнд байгаа зүйлс</span><input name="amenities" maxlength="300" placeholder="WiFi, ТВ, Халуун ус, Өглөөний цай"></label>
+      <label class="field"><span>Тайлбар</span><textarea name="description" maxlength="600" rows="3"></textarea></label>
+      <div class="field"><span>Зураг (8 хүртэл, эхнийх нь нүүр зураг)</span>
+        <input id="typeFile" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        <div class="tyPics" id="tyPics"></div></div>
+    </div>
+    <div class="eFoot"><button type="button" class="btn ghost danger" id="delType" style="margin-right:auto"><i data-lucide="trash-2"></i>Устгах</button><button type="button" class="btn secondary" id="cancelType">Болих</button><button class="btn primary" id="saveType">Хадгалах</button></div>
   </form>
 </aside></div>
 
