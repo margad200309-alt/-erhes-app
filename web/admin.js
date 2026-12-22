@@ -555,9 +555,9 @@ $('#stList').addEventListener('click',e=>{const l=e.target.closest('[data-log]')
 $('#stForm').onsubmit=async e=>{e.preventDefault();if(stBusy)return;const F=e.target,g=k=>F.elements[k].value.trim(),pw=F.elements.password.value,b=$('#stAdd');
   if(!g('name'))return toast('Нэрээ бичнэ үү');if(pw.length<8)return toast('Нууц үг 8-аас доошгүй тэмдэгт байна');
   stBusy=true;b.classList.add('loading');b.disabled=true;
-  try{await DB.staffAdd(g('name'),g('email').toLowerCase(),pw);toast(`${g('name')} нэмэгдлээ`,'ok');F.reset();await renderStaff()}
+  try{await DB.staffAdd(g('name'),g('email').toLowerCase(),pw,F);toast(`${g('name')} нэмэгдлээ`,'ok');F.reset();await renderStaff()}
   catch(err){const m=`${err.code||''} ${err.message||''}`;console.warn('staff add:',err);
-    toast(/email_taken/.test(m)?'Энэ имэйл өөр нууц үгээр бүртгэлтэй байна. Зөв нууц үг эсвэл өөр имэйл бичнэ үү':/exists/.test(m)?'Энэ хүн аль хэдийн админ байна':/weak_password|Password/i.test(m)?'Нууц үг хэт энгийн байна. Өөрийг бичнэ үү':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээнэ үү':/email|invalid/i.test(m)?'Имэйл хаягаа шалгана уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэмж чадсангүй. Дахин оролдоно уу')}
+    toast(isCaptcha(err)?'Робот шалгалт амжилтгүй. Дахин оролдоно уу':/email_taken/.test(m)?'Энэ имэйл өөр нууц үгээр бүртгэлтэй байна. Зөв нууц үг эсвэл өөр имэйл бичнэ үү':/exists/.test(m)?'Энэ хүн аль хэдийн админ байна':/weak_password|Password/i.test(m)?'Нууц үг хэт энгийн байна. Өөрийг бичнэ үү':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээнэ үү':/email|invalid/i.test(m)?'Имэйл хаягаа шалгана уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэмж чадсангүй. Дахин оролдоно уу')}
   finally{stBusy=false;b.classList.remove('loading');b.disabled=false}};
 
 /* ---------- Эхлэл ---------- */
@@ -575,9 +575,10 @@ if(DEMO)start();else{
     try{await sb.auth.signOut()}catch(e){}$('#login').hidden=false;paint();toast('Энэ хаяг админы эрхгүй байна')};
   sb.auth.getSession().then(({data})=>{if(data.session)enter();else{$('#login').hidden=false;paint()}});
   $('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);
-    const{error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password')});if(!error){DB.staffLogin();return enter()}
+    let captchaToken;try{captchaToken=await human(e.target)}catch(err){return toast('Робот шалгалт амжилтгүй. Хуудсаа дахин ачаалаад оролдоно уу')}
+    const{error}=await sb.auth.signInWithPassword({email:String(f.get('email')).trim(),password:f.get('password'),options:{captchaToken}});if(!error){DB.staffLogin();return enter()}
     const m=`${error.code||''} ${error.message||''}`;
-    toast(/invalid_credentials|Invalid login/i.test(m)?'Имэйл эсвэл нууц үг буруу байна':/not_confirmed|not confirmed/i.test(m)?'Имэйл баталгаажаагүй байна. Supabase → Authentication → Users дээр баталгаажуулна уу':
+    toast(/captcha/i.test(m)?'Робот шалгалт амжилтгүй. Хуудсаа дахин ачаалаад оролдоно уу':/invalid_credentials|Invalid login/i.test(m)?'Имэйл эсвэл нууц үг буруу байна':/not_confirmed|not confirmed/i.test(m)?'Имэйл баталгаажаагүй байна. Supabase → Authentication → Users дээр баталгаажуулна уу':
       /rate|429/i.test(m+error.status)?'Хэт олон удаа оролдлоо. Хэдэн минут хүлээгээд дахин оролдоно уу':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу':'Нэвтрэлт амжилтгүй: '+m.trim())};
 }
 }

@@ -411,3 +411,4 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
 @media(max-width:960px){.stGrid{grid-template-columns:1fr}}
 @media(max-width:600px){.stH{grid-template-columns:1fr auto;gap:2px 12px}.stH time{grid-column:2;grid-row:1}.stH b{grid-row:1}.stH span{grid-column:1/-1}}
 @media(min-width:521px) and (max-width:959px){.sNav:has(#navStaff:not([hidden])) button:not(.on) span{display:none}}
+.humanBox:not(:empty){margin-top:12px}

@@ -82,7 +82,9 @@ const DB={
   // Өнгөрсөн захиалгын түүх: from-оос хойш (ISO цаг), шинэ нь эхэндээ
   async history(from){
     if(DEMO)return ls.get(OK,[]).filter(o=>o.created_at>=from).sort((a,b)=>b.created_at.localeCompare(a.created_at));
-    const{data,error}=await sb.from('orders').select('*').gte('created_at',from).order('id',{ascending:false}).limit(3000);if(error)throw error;return data;
+    // Сервер нэг удаад дээд тал нь 1000 мөр өгдөг тул 500-аар хэсэгчлэн бүгдийг авна
+    const all=[];for(;;){let q=sb.from('orders').select('*').gte('created_at',from).order('id',{ascending:false}).limit(500);if(all.length)q=q.lt('id',all.at(-1).id);
+      const{data,error}=await q;if(error)throw error;all.push(...data);if(data.length<500)return all}
   },
   // Шилжүүлэг шалгах: дугаараар (1004) эсвэл утсаар (8 орон) хайна. Хуучин захиалга ч олдоно.
   async find(q){
@@ -112,8 +114,8 @@ const DB={
   },
   loginId:phone=>`${phone}@${new URL(CONFIG.SUPABASE_URL).host}`,
   async user(){if(DEMO)return null;try{const{data}=await sb.auth.getSession();return data.session?data.session.user:null}catch(e){return null}},
-  async login(phone,password){const{data,error}=await sb.auth.signInWithPassword({email:DB.loginId(phone),password});if(error)throw error;return data.user},
-  async register(phone,password,name){const{data,error}=await sb.auth.signUp({email:DB.loginId(phone),password,options:{data:{name}}});if(error)throw error;if(!data.session)throw Error('no_session');return data.user},
+  async login(phone,password,form){const captchaToken=await human(form),{data,error}=await sb.auth.signInWithPassword({email:DB.loginId(phone),password,options:{captchaToken}});if(error)throw error;return data.user},
+  async register(phone,password,name,form){const captchaToken=await human(form),{data,error}=await sb.auth.signUp({email:DB.loginId(phone),password,options:{data:{name},captchaToken}});if(error)throw error;if(!data.session)throw Error('no_session');return data.user},
   async logout(){await sb.auth.signOut({scope:'local'})},
   async profile(){const{data,error}=await sb.from('customers').select('name,phone,address,lat,lng').maybeSingle();if(error)throw error;return data},
   async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},
@@ -132,11 +134,11 @@ const DB={
   // Ажилтан (018_ajiltan.sql). Зөвхөн эзэнд зөвшөөрнө, бусдад сервер алдаа буцаана
   async staff(){const{data,error}=await sb.rpc('admin_list');if(error)throw error;return data||[]},
   // Шинэ хүний нэвтрэх эрхийг түр холболтоор үүсгэнэ: эзэн өөрөө нэвтэрсэн хэвээр үлдэнэ
-  async staffAdd(name,email,password){
+  async staffAdd(name,email,password,form){
     const t=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'erkhes-tmp'}});
-    let r=await t.auth.signUp({email,password});
+    let r=await t.auth.signUp({email,password,options:{captchaToken:await human(form)}});
     // Өмнө нь бүртгэлтэй имэйл: нууц үг нь таарвал л эрх өгнө (өөр хүн урьдчилж бүртгүүлсэн байж болзошгүй)
-    if(r.error&&/already|user_already_exists/i.test(`${r.error.code||''} ${r.error.message||''}`)){r=await t.auth.signInWithPassword({email,password});if(r.error&&/invalid_credentials|Invalid login/i.test(`${r.error.code||''} ${r.error.message||''}`))throw Error('email_taken')}
+    if(r.error&&/already|user_already_exists/i.test(`${r.error.code||''} ${r.error.message||''}`)){r=await t.auth.signInWithPassword({email,password,options:{captchaToken:await human(form)}});if(r.error&&/invalid_credentials|Invalid login/i.test(`${r.error.code||''} ${r.error.message||''}`))throw Error('email_taken')}
     if(r.error)throw r.error;const id=r.data.user&&r.data.user.id;if(!id||!r.data.session)throw Error('no_session');
     const{error}=await sb.rpc('admin_add',{p_user:id,p_name:name});if(error)throw error},
   async staffRemove(id){const{error}=await sb.rpc('admin_remove',{p_user:id});if(error)throw error},

@@ -431,7 +431,7 @@ function paintAcc(){
   b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(accLabel()):tx('login')}</span>`;b.setAttribute('aria-label',user?`${tx('my_account')}: ${accLabel()}`:tx('login'));b.title=user?accLabel():'';paint();
 }
 const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
-  return/invalid_credentials|Invalid login/i.test(m)?tx('bad_login'):/already|user_already_exists/i.test(m)?tx('have_acc'):
+  return/captcha/i.test(m)?tx('captcha'):/invalid_credentials|Invalid login/i.test(m)?tx('bad_login'):/already|user_already_exists/i.test(m)?tx('have_acc'):
     /weak_password|at least/i.test(m)?tx('pw_short'):/rate|429/i.test(m)?tx('rate'):/fetch|network/i.test(m)?tx('err_net'):tx('unavail')};
 let regMode=false,regName='';
 function openAcc(){
@@ -459,7 +459,7 @@ function openAcc(){
       if(pw.length<6)return bad(f.password,regMode?tx('pw_short'):tx('need_pw'));
       b.disabled=true;b.classList.add('loading');
       try{
-        if(regMode){const u=await DB.register(ph,pw,nm);await DB.saveProfile(u.id,{name:nm,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw);
+        if(regMode){const u=await DB.register(ph,pw,nm,e.target);await DB.saveProfile(u.id,{name:nm,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw,e.target);
         const isNew=regMode;regMode=false;regName='';await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?tx('reg_ok'):tx('login_ok'),'ok');
       }catch(err){toast(AUTH_ERR(err))}finally{b.disabled=false;b.classList.remove('loading')}};
     return}
@@ -496,7 +496,7 @@ function openForgot(step,ph=''){
       if(step===1){await DB.pwRequest(p);openForgot(2,p);return toast(tx('fg_sent'),'ok')}
       const pw=f.password.value;
       if(!await DB.pwReset(p,f.code.value.trim(),pw))return bad(f.code,tx('fg_bad'));
-      try{await DB.login(p,pw);await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(tx('fg_ok'),'ok')}
+      try{await DB.login(p,pw,e.target);await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(tx('fg_ok'),'ok')}
       catch(err){regMode=false;openAcc();$('#inForm').elements.phone.value=p;toast(tx('fg_ok2'),'ok')}
     }catch(err){const m=`${err.code||''} ${err.message||''}`;
       toast(/pw_long/.test(m)?tx('pw_long'):/fetch|network/i.test(m)?tx('err_net'):tx('fg_fail',{p:S.PHONE}))}
