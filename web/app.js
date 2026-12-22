@@ -9,7 +9,9 @@ const item=id=>MENU_NOW.find(m=>m.id===id);
 const cartList=()=>[...cart].map(([id,qty])=>({m:item(id),qty})).filter(x=>x.m);
 const subtotal=()=>cartList().reduce((s,x)=>s+x.m.price*x.qty,0);
 const count=()=>cartList().reduce((s,x)=>s+x.qty,0);
-const mine=()=>ls.get('erkhes_my',[]);
+// Энэ хөтөч дээрх захиалгын лавлагаа. u = бүртгэлийн id; нэвтрээгүй өгсөн бол u байхгүй.
+// Хүн бүр зөвхөн өөрийнхөө захиалгыг харна (нэвтрээгүй захиалга бүртгэлийн жагсаалтад холилдохгүй)
+const refs=()=>ls.get('erkhes_my',[]),mine=()=>refs().filter(x=>user?x.u===user.id:!x.u);
 let user=null,prof=null,loginOn=false;
 const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')}</span>${dishSrc(m)?`<img loading="lazy" alt="" src="${esc(dishSrc(m))}" onerror="this.remove()">`:''}</span>`;
 const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
@@ -279,7 +281,7 @@ F.onsubmit=async e=>{
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
   try{
     const r=await DB.place(o);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
-    ls.set('erkhes_my',[...mine(),user?{...ref,u:1}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
+    ls.set('erkhes_my',[...refs(),user?{...ref,u:user.id}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
     rememberMe(o);track(ref);
   }catch(err){toast(errText(err));if(String(err.message).includes('sold_out'))load()}
   finally{btn.disabled=false;btn.classList.remove('loading')}
@@ -396,6 +398,7 @@ async function renderOrders(){
   const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
 }
 /* ---------- Нэвтрэлт (заавал биш) ---------- */
+const ADDR0=$('#addrTx').textContent;
 const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'';
 const myPhone=()=>((user&&user.email||'').match(/^(\d{8})@/)||[])[1]||(prof&&prof.phone)||'';
 const accLabel=()=>myName().trim()||myPhone()||'Бүртгэл'; // товч дээр: нэр, нэргүй бол утасны дугаар
@@ -443,7 +446,7 @@ function openAcc(){
   $('#accOrders').onclick=()=>{closeOverlay('#sheet');renderOrders()};
   $('#accOut').onclick=async()=>{await DB.logout().catch(()=>{});
     // Нийтийн төхөөрөмж дээр бүртгэлийн мэдээлэл үлдээхгүй
-    ls.set('erkhes_my',mine().filter(x=>!x.u));ls.set('erkhes_addr','');location.reload()};
+    ls.set('erkhes_my',refs().filter(x=>!x.u));ls.set('erkhes_addr','');location.reload()};
 }
 function fillMe(){if(!prof)return;const e=F.elements;if(!e.phone.value&&prof.phone)e.phone.value=prof.phone;if(!e.address.value&&prof.address)e.address.value=prof.address}
 // Захиалга өгсний дараа утас, хаягийг дараагийн удаад санана
@@ -451,14 +454,22 @@ function rememberMe(o){if(!user)return;const d=o.type==='delivery',old=prof||{};
   const n={name:old.name||null,phone:o.phone,address:d?o.address:old.address||null,lat:d?o.lat:old.lat??null,lng:d?o.lng:old.lng??null};
   if(!n.name&&myName())n.name=myName().slice(0,80);
   prof=n;DB.saveProfile(user.id,n).catch(e=>console.warn('profile:',e))}
+// Нэвтрээгүй өгсөн захиалга: дууссан, цуцлагдсаныг сайт нээгдэх бүрд арилгана. Явж байгааг нь дуустал үлдээнэ
+async function pruneGuest(){
+  const drop=new Set();let left=0;
+  await Promise.all(refs().filter(x=>!x.u).map(async r=>{try{const d=await trackOrder(r);if(!d||['done','cancelled'].includes(d.status))drop.add(r.id);else left++}catch(e){left++}}));
+  if(drop.size)ls.set('erkhes_my',refs().filter(x=>x.u||!drop.has(x.id)));
+  if(!left)ls.set('erkhes_addr','');
+  const sa=ls.get('erkhes_addr','');if(sa&&!user)$('#addrTx').textContent=sa;
+}
 async function initLogin(){loginOn=await DB.loginReady();if(loginOn)await loadMe();if(!F.hidden)fillMe();paintAcc()}
 async function loadMe(){
   user=await DB.user();
   if(user){
-    const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>[])]);prof=p;
-    const m=new Map(mine().map(x=>[x.id,x]));o.forEach(x=>m.set(Number(x.id),{...m.get(Number(x.id)),id:Number(x.id),token:String(x.token),u:1}));
-    ls.set('erkhes_my',[...m.values()].sort((a,b)=>a.id-b.id).slice(-15));
-    if(p&&p.address)$('#addrTx').textContent=p.address;refreshLive();
+    const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>null)]);prof=p;
+    if(o){const old=new Map(mine().map(x=>[x.id,x])); // серверийн жагсаалт = энэ хүний захиалга; өөр хүний үлдэгдэл арилна
+      ls.set('erkhes_my',[...refs().filter(x=>!x.u),...o.map(x=>({...old.get(Number(x.id)),id:Number(x.id),token:String(x.token),u:user.id}))])}
+    $('#addrTx').textContent=p&&p.address||ADDR0;refreshLive();
   }
   paintAcc();
 }
@@ -493,9 +504,9 @@ async function load(){
   $('#pickupBox').innerHTML=`<span><b>${esc(S.NAME)}</b><span>${esc(S.ADDRESS)}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}Зам заах</a>`;
   $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
   renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
-  const sa=ls.get('erkhes_addr','');if(sa)$('#addrTx').textContent=sa;$('#ahCall').href='tel:'+S.PHONE;
+  $('#ahCall').href='tel:'+S.PHONE;
   $('#promoSub').textContent=`Хүргэлт ${money(S.ZONES[0].fee)}-аас · Очиж авбал үнэгүй`;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
-  await load();refreshLive();initLogin();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+  await Promise.all([load(),pruneGuest()]);refreshLive();initLogin();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
 })();
 }
