@@ -21,7 +21,7 @@ const isToday=iso=>ubParts(new Date(iso)).date===ubParts().date;
 
 /* ---------- Дуу ---------- */
 let soundOn=false;
-function beep(){if(!soundOn||!audio)return;[0,.32].forEach(t=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.connect(g);g.connect(audio.destination);o.frequency.value=t?1046:880;g.gain.setValueAtTime(.22,audio.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+t+.28);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.3)})}
+function beep(notes=[[0,880],[.32,1046]]){if(!soundOn||!audio)return;notes.forEach(([t,hz])=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.connect(g);g.connect(audio.destination);o.frequency.value=hz;g.gain.setValueAtTime(.22,audio.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+t+.28);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.3)})}
 // Дуу: дарахад асна, дахин дарахад унтарна. Сонголтыг санаж үлдээнэ.
 function setSound(on,test){const b=$('#sound');
   if(on){try{audio=audio||new AudioContext();audio.resume();soundOn=true;if(test)beep()}catch(e){soundOn=false;return toast('Энэ төхөөрөмж дээр дуу тоглуулах боломжгүй')}}
@@ -211,7 +211,14 @@ let pwOff=DEMO,pwRows=[],pwBusy=false;const pwCodes={}; // код зөвхөн �
 async function renderPw(){
   if(pwOff||pwBusy)return;
   try{pwRows=await DB.pwList()}catch(e){if(e&&e.code==='PGRST202')pwOff=true;return} // 014 SQL ажиллаагүй бол хэсэг харагдахгүй
-  drawPw();
+  drawPw();pwRing();
+}
+// Код гаргаагүй хүсэлт байвал минут тутам дуугарна (захиалгаас өөр, намуухан 3 дуу). 30 минутын дараа зогсоно
+let pwRang=0,pwSeen='';
+function pwRing(){
+  const w=pwRows.filter(r=>!r.code_until&&!pwCodes[r.phone]&&Date.now()-new Date(r.requested_at)<18e5),fresh=w.some(r=>!pwSeen.includes(r.phone+r.requested_at));
+  pwSeen=w.map(r=>r.phone+r.requested_at).join();
+  if(w.length&&(fresh||Date.now()-pwRang>=6e4)){pwRang=Date.now();beep([[1,660],[1.25,587],[1.5,494]])}
 }
 function drawPw(){
   const h=pwRows.map(r=>{const c=pwCodes[r.phone],ok=c&&r.code_until&&c.until===r.code_until;
