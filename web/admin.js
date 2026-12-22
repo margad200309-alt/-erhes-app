@@ -53,7 +53,7 @@ function card(o){
       <div>${ic('receipt')}<span>НӨАТ: ${o.vat_type==='org'?`Байгууллага · ${esc(o.vat_reg)}${o.vat_name?' · '+esc(o.vat_name):''}`:'Хувь хүн'}</span></div>
     </div>
     <div class="ocTotal"><span class="tag ${o.payment_status==='paid'?'ok':'warn'}" style="justify-self:start">${PAY[o.payment]||esc(o.payment)} · ${o.payment_status==='paid'?'Төлсөн':'Төлөөгүй'}</span><strong>${money(o.total)}</strong>
-      <span class="sub">Хоол ${money(o.subtotal)} + хүргэлт ${money(o.delivery_fee)}</span></div>
+      <span class="sub">Хоол ${money(o.subtotal)} + хүргэлт ${money(o.delivery_fee)}${o.pack_fee?` + сав ${money(o.pack_fee)}`:''}</span></div>
     ${next==='delivering'?`<div class="dispatch" hidden><b>Хүргэгч (заавал биш)</b><div class="two"><input data-cn placeholder="Нэр" maxlength="40"><input data-cp placeholder="Утас" inputmode="numeric" maxlength="8"></div>
       <button type="button" class="btn primary" data-go>${ic('bike')}Хүргэлтэнд гаргах</button></div>`:''}
     ${isLive?`<div class="ocAct">
@@ -120,9 +120,9 @@ $('#hq').addEventListener('input',renderHistory);$('#hStatus').addEventListener(
 // Excel-д нээгдэх CSV (кирилл зөв харагдахын тулд BOM-тэй)
 $('#hCsv').onclick=()=>{const list=hFiltered();if(!list.length)return toast('Татах захиалга алга');
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const rows=[['Дугаар','Огноо','Цаг','Төрөл','Утас','Хаяг','Хоол','Хоолны дүн','Хүргэлт','Нийт','Төлбөр','Төлсөн эсэх','Төлөв','НӨАТ','Регистр']]
+  const rows=[['Дугаар','Огноо','Цаг','Төрөл','Утас','Хаяг','Хоол','Хоолны дүн','Хүргэлт','Сав','Нийт','Төлбөр','Төлсөн эсэх','Төлөв','НӨАТ','Регистр']]
     .concat(list.map(o=>{const p=ubParts(new Date(o.created_at));return[o.id,p.date,p.hm,o.type==='delivery'?'Хүргэлт':'Очиж авах',o.phone,o.address||'',
-      o.items.map(i=>`${i.qty}x ${i.name}`).join('; '),o.subtotal,o.delivery_fee,o.total,PAY[o.payment]||o.payment,o.payment_status==='paid'?'Тийм':'Үгүй',LABEL[o.status]||o.status,
+      o.items.map(i=>`${i.qty}x ${i.name}`).join('; '),o.subtotal,o.delivery_fee,o.pack_fee||0,o.total,PAY[o.payment]||o.payment,o.payment_status==='paid'?'Тийм':'Үгүй',LABEL[o.status]||o.status,
       o.vat_type==='org'?'Байгууллага':'Хувь хүн',o.vat_reg||'']}));
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`erhes-zahialga-${ubParts().date}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};

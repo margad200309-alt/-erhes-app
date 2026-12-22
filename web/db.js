@@ -2,7 +2,7 @@
 const DEMO=!CONFIG.SUPABASE_URL;
 const sb=DEMO?null:supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,
   // Захиалагч, админ хоёрын нэвтрэлт нэг browser дээр холилдохгүй
-  document.getElementById('loginForm')?{}:{auth:{storageKey:'erkhes-customer',flowType:'pkce'}});
+  document.getElementById('loginForm')?{}:{auth:{storageKey:'erkhes-customer',detectSessionInUrl:false}});
 const OK='erkhes_orders2',MK='erkhes_menu2',RK='erkhes_rooms3',LK='erkhes_loyalty2';
 // Демо горим: 27 өрөө (101–109, 201–209, 301–309)
 const DEMO_ROOMS=Array.from({length:27},(_,i)=>({id:i+1,number:String(i+1),type:'Стандарт',status:'free',guest_phone:null,guest_name:null,checked_in_at:null,sort:i+1}));
@@ -14,13 +14,13 @@ function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(
 const demoMenu=()=>ls.get(MK,MENU);
 const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available});
 const toRow=m=>({category:m.cat,name:m.name,price:m.price,img:m.img||null,description:m.desc||null,ingredients:m.ingredients||null,portion:m.portion||null,active:m.active!==false,available:m.available!==false});
-const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,
+const pub=o=>({id:o.id,status:o.status,type:o.type,items:o.items,subtotal:o.subtotal,delivery_fee:o.delivery_fee,pack_fee:o.pack_fee||0,total:o.total,scheduled_for:o.scheduled_for,created_at:o.created_at,payment:o.payment,
   address:o.address,lat:o.lat,lng:o.lng,distance_km:o.distance_km,status_times:o.status_times||{},courier_name:o.courier_name||null,courier_phone:o.courier_phone||null});
 const DB={
   async settings(){
     if(DEMO)return CONFIG;
     const{data,error}=await sb.from('settings').select('*').eq('id',1).single();if(error)throw error;
-    return{...CONFIG,OPEN:data.open_time.slice(0,5),CLOSE:data.close_time.slice(0,5),CENTER:[data.lat,data.lng],ZONES:data.zones};
+    return{...CONFIG,OPEN:data.open_time.slice(0,5),CLOSE:data.close_time.slice(0,5),CENTER:[data.lat,data.lng],ZONES:data.zones,PACK_FEE:data.pack_fee??0};
   },
   async menu(){
     if(DEMO)return demoMenu();
@@ -49,8 +49,8 @@ const DB={
     const items=o.items.map(i=>{const m=menu.find(x=>x.id===i.id&&x.active!==false&&x.available!==false);if(!m)throw Error('sold_out');return{id:m.id,name:m.name,price:m.price,qty:i.qty}});
     let fee=0,dist=null;
     if(o.type==='delivery'){dist=+km(S.CENTER,[o.lat,o.lng]).toFixed(2);const z=zoneOf(S,dist);if(z<0)throw Error('out_of_zone');fee=S.ZONES[z].fee}
-    const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
-    const rec={...o,id:all.length+1,token:Math.random().toString(36).slice(2),items,subtotal,delivery_fee:fee,total:subtotal+fee,distance_km:dist,
+    const pack=S.PACK_FEE||0,subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
+    const rec={...o,id:all.length+1,token:Math.random().toString(36).slice(2),items,subtotal,delivery_fee:fee,pack_fee:pack,total:subtotal+fee+pack,distance_km:dist,
       status:'new',payment_status:'unpaid',created_at:new Date().toISOString(),status_times:{new:new Date().toISOString()}};
     all.push(rec);ls.set(OK,all);return{id:rec.id,token:rec.token};
   },
@@ -79,16 +79,25 @@ const DB={
     const{error}=await sb.from('orders').update(patch).eq('id',id);if(error)throw error;
   },
 
-  /* ---------- Захиалагчийн нэвтрэлт (заавал биш, Google) ---------- */
-  // Supabase дээр 010_newtreh.sql + Google + бүртгэл гурвуулаа бэлэн үед л товч гарна
+  // Захиалга хайх: дугаар ба утас хоёулаа таарвал {id, token}, үгүй бол null
+  async findOrder(id,phone){
+    if(DEMO){const o=ls.get(OK,[]).find(x=>x.id===id&&x.phone===phone);return o?{id:o.id,token:o.token}:null}
+    const{data,error}=await sb.rpc('find_order',{p_id:id,p_phone:phone});if(error)throw error;return data;
+  },
+
+  /* ---------- Захиалагчийн нэвтрэлт (заавал биш): утасны дугаар + нууц үг ---------- */
+  // Supabase дугаарыг SMS-гүйгээр бүртгэдэггүй тул дугаараас дотоод хаяг үүсгэнэ. Энэ хаяг руу имэйл очдоггүй.
+  // Supabase дээр 010_newtreh.sql + бүртгэл нээлттэй + "Confirm email" унтраалттай гурвуулаа бэлэн үед л товч гарна
   async loginReady(){
     if(DEMO)return false;
     try{const r=await fetch(CONFIG.SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:CONFIG.SUPABASE_ANON_KEY}}),s=await r.json();
-      if(!r.ok||s.disable_signup||!(s.external&&s.external.google))return false;
+      if(!r.ok||s.disable_signup||!s.mailer_autoconfirm||!(s.external&&s.external.email))return false;
       const{error}=await sb.rpc('my_orders');return!error}catch(e){return false}
   },
+  loginId:phone=>`${phone}@${new URL(CONFIG.SUPABASE_URL).host}`,
   async user(){if(DEMO)return null;try{const{data}=await sb.auth.getSession();return data.session?data.session.user:null}catch(e){return null}},
-  async login(){const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error},
+  async login(phone,password){const{data,error}=await sb.auth.signInWithPassword({email:DB.loginId(phone),password});if(error)throw error;return data.user},
+  async register(phone,password){const{data,error}=await sb.auth.signUp({email:DB.loginId(phone),password});if(error)throw error;if(!data.session)throw Error('no_session');return data.user},
   async logout(){await sb.auth.signOut({scope:'local'})},
   async profile(){const{data,error}=await sb.from('customers').select('name,phone,address,lat,lng').maybeSingle();if(error)throw error;return data},
   async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},

@@ -157,7 +157,7 @@ function renderDrawer(){
       <div class="right"><strong>${money(m.price*qty)}</strong>
         <div class="stepper sm"><button type="button" data-id="${m.id}" data-d="-1" aria-label="${qty>1?'Хасах':'Устгах'}">${ic(qty>1?'minus':'trash-2')}</button><output>${qty}</output><button type="button" data-id="${m.id}" data-d="1" aria-label="Нэмэх">${ic('plus')}</button></div></div></div>`).join('')
     :`<div class="empty"><span class="ei">${ic('shopping-bag')}</span><b>Сагс хоосон байна</b><span>Цэснээс дуртай хоолоо сонгоорой.</span></div>`;
-  $('#dSub').textContent=money(subtotal());
+  $('#dSub').textContent=money(subtotal());$('#dPackRow').hidden=!S.PACK_FEE;$('#dPack').textContent=money(S.PACK_FEE||0);
   $('#dFee').textContent=`${money(S.ZONES[0].fee)}-аас (очиж авбал 0₮)`;
   $('#cartItems').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const id=+b.dataset.id,n=Math.min(50,(cart.get(id)||0)+ +b.dataset.d);n?cart.set(id,n):cart.delete(id);syncQty()});
   fixImgs($('#cartItems'));paint();
@@ -178,11 +178,12 @@ function fee(){ // null = тооцох боломжгүй
   const z=zoneOf(S,km(S.CENTER,[pos.lat,pos.lng]));return z<0?null:S.ZONES[z].fee;
 }
 function totals(){
-  const f=fee(),sub=subtotal(),pickup=val('type')==='pickup';
+  const f=fee(),sub=subtotal(),pickup=val('type')==='pickup',pack=S.PACK_FEE||0;
+  $('#tPackRow').hidden=!pack;$('#tPack').textContent=money(pack);
   $('#tSub').textContent=money(sub);
   $('#tFee').textContent=pickup?'0₮':f===null?'Цэг сонгоно уу':money(f);
   $('#tFee').classList.toggle('muted',!pickup&&f===null);
-  $('#tAll').textContent=f===null?money(sub)+'+':money(sub+f);
+  $('#tAll').textContent=f===null?money(sub+pack)+'+':money(sub+f+pack);
 }
 function initMap(){
   if(map){setTimeout(()=>map.invalidateSize(),60);return}
@@ -333,7 +334,7 @@ function renderTrack(d){
     <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?'Хаашаа':'Очиж авах'}</small><b>${deliv?esc(d.address||'Таны хаяг'):'Ресторан дээрээс'}</b></div></div>
     <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?'Урьдчилсан: '+esc(whenText(d.scheduled_for)):'Захиалсан: '+esc(hm(d.created_at))} · ${{cash:'Бэлнээр',transfer:'Шилжүүлэг',qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
   <div class="tBlock"><div class="bTitle">Таны захиалга</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(i.name)}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
-    <dl class="totals" style="margin-bottom:0"><div><dt>Хоолны дүн</dt><dd>${money(d.subtotal)}</dd></div><div><dt>Хүргэлт</dt><dd>${money(d.delivery_fee)}</dd></div><div class="grand"><dt>Нийт</dt><dd>${money(d.total)}</dd></div></dl></div>
+    <dl class="totals" style="margin-bottom:0"><div><dt>Хоолны дүн</dt><dd>${money(d.subtotal)}</dd></div><div><dt>Хүргэлт</dt><dd>${money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>Хоолны сав</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>Нийт</dt><dd>${money(d.total)}</dd></div></dl></div>
   <a class="btn secondary block" href="tel:${esc(S.PHONE)}">${ic('phone')}Ресторан руу залгах · ${esc(S.PHONE)}</a>`;
   paint();
 }
@@ -345,7 +346,8 @@ async function refreshLive(){
 }
 function renderLive(){
   const p=$('#livePill'),b=$('#trackBtn');
-  if(!liveD||current()==='track'||current()==='checkout'){p.hidden=true;b.hidden=!liveD;if(liveD)b.querySelector('span').textContent=`#${liveD.d.id} · ${stepLabel(liveD.d)}`;return}
+  b.hidden=false;b.classList.toggle('idle',!liveD);if(!liveD){b.querySelector('span').textContent='Захиалгын явц';b.onclick=renderOrders}
+  if(!liveD||current()==='track'||current()==='checkout'){p.hidden=true;if(liveD)b.querySelector('span').textContent=`#${liveD.d.id} · ${stepLabel(liveD.d)}`;return}
   const d=liveD.d,e=eta(d,S);
   p.innerHTML=`<span class="lpI">${ic(STEP_IC[d.status]||'receipt')}</span><span class="lpT"><b>${esc((HEAD[d.status]||HEAD.new)[0])}</b><small>Захиалга #${Number(d.id)}${e?' · ~'+esc(hm(new Date(e.at).toISOString())):''}</small></span>${e&&e.min>0?`<span class="lpM">${e.min}<small>мин</small></span>`:ic('chevron-right')}`;
   p.hidden=false;b.hidden=false;b.querySelector('span').textContent=`#${Number(d.id)} · ${stepLabel(d)}`;
@@ -354,7 +356,17 @@ function renderLive(){
 const renderStrip=refreshLive;
 async function renderOrders(){
   view('orders');const list=mine().slice().reverse();
-  $('#ordersView').innerHTML=`<h1>Миний захиалгууд</h1>`+(list.length?'<div id="myList"><div class="sk" style="height:76px;border-radius:16px"></div></div>':`<div class="empty"><span class="ei">${ic('receipt')}</span><b>Захиалга алга</b><span>Энэ төхөөрөмжөөс өгсөн захиалгууд энд харагдана.</span></div>`);
+  $('#ordersView').innerHTML=`<h1>Миний захиалгууд</h1>`+(list.length?'<div id="myList"><div class="sk" style="height:76px;border-radius:16px"></div></div>':`<div class="empty"><span class="ei">${ic('receipt')}</span><b>Захиалга алга</b><span>Энэ төхөөрөмжөөс өгсөн захиалгууд энд харагдана.</span></div>`)+`
+    <form class="panel findO" id="findO" novalidate><h2>Захиалга хайх</h2><p class="muted">Захиалгын дугаар, захиалахдаа бичсэн утсаараа явцаа харна.</p>
+      <div class="findRow"><label class="field"><span>Захиалгын дугаар</span><input name="no" inputmode="numeric" maxlength="10" placeholder="Жишээ: 1024" autocomplete="off"></label>
+      <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel"></label>
+      <button class="btn primary lg">${ic('search')}Хайх</button></div></form>`;
+  $('#findO').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,no=f.no.value.replace(/\D/g,''),ph=f.phone.value.trim(),b=e.target.querySelector('button');
+    if(!no)return bad(f.no,'Захиалгын дугаараа бичнэ үү.');if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+    b.disabled=true;b.classList.add('loading');
+    try{const r=await DB.findOrder(+no,ph);if(r)return track({id:Number(r.id),token:String(r.token)});toast('Ийм захиалга олдсонгүй. Дугаар, утсаа шалгана уу.')}
+    catch(err){const m=`${err.code||''} ${err.message||''}`;toast(/too_many/.test(m)?'Хэт олон удаа хайлаа. 10 минутын дараа дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':`Одоогоор хайх боломжгүй. ${S.PHONE} руу залгана уу.`)}
+    finally{b.disabled=false;b.classList.remove('loading')}};
   paint();if(!list.length)return;
   const rows=await Promise.all(list.map(async r=>{try{return{r,d:await DB.track(r.id,r.token)}}catch(e){return{r,d:null}}}));
   $('#myList').innerHTML=rows.filter(x=>x.d).map(({d},i)=>{const live=!['done','cancelled'].includes(d.status);
@@ -363,33 +375,42 @@ async function renderOrders(){
   const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
 }
 /* ---------- Нэвтрэлт (заавал биш) ---------- */
-const G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.700-6c-2.2 1.5-5 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>`;
 const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'Бүртгэл';
 function paintAcc(){
   const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;if(!loginOn)return;
   b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(myName().split(' ')[0]):'Нэвтрэх'}</span>`;b.setAttribute('aria-label',user?'Миний бүртгэл':'Нэвтрэх');paint();
 }
-async function signIn(b){
-  // Facebook, Instagram доторх browser-ийг Google нэвтрүүлдэггүй
-  if(/FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent))return toast('Facebook дотроос нэвтрэх боломжгүй. Сайтыг Chrome эсвэл Safari дээр нээнэ үү.');
-  if(b){b.disabled=true;b.classList.add('loading')}
-  try{ls.set('erkhes_back',F.hidden?'':'checkout');await DB.login()}catch(e){toast('Нэвтэрч чадсангүй. Дахин оролдоно уу.');if(b){b.disabled=false;b.classList.remove('loading')}}
-}
+const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
+  return/invalid_credentials|Invalid login/i.test(m)?'Утасны дугаар эсвэл нууц үг буруу байна.':/already|user_already_exists/i.test(m)?'Энэ дугаар бүртгэлтэй байна. Нэвтрэх хэсгээр орно уу.':
+    /weak_password|at least/i.test(m)?'Нууц үг 6-аас доошгүй тэмдэгт байна.':/rate|429/i.test(m)?'Хэт олон удаа оролдлоо. Түр хүлээгээд дахин оролдоно уу.':/fetch|network/i.test(m)?'Интернэт холболтоо шалгана уу.':'Одоогоор боломжгүй байна. Дахин оролдоно уу.'};
+let regMode=false;
 function openAcc(){
   const p=prof||{},sh=$('#sheetIn');
   sh.innerHTML=`<div class="dHead"><h2>${user?'Миний бүртгэл':'Нэвтрэх'}</h2><button type="button" class="btn ghost icon" data-close aria-label="Хаах">${ic('x')}</button></div><div class="sBody accBody">`+(user?`
-    <p class="muted">${esc(user.email||'')}</p>
+    <p class="muted">${esc((user.email||'').split('@')[0])}</p>
     <form id="accForm" novalidate><label class="field"><span>Нэр</span><input name="name" maxlength="80" autocomplete="name" value="${esc(p.name||(prof?'':myName()))}"></label>
       <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" value="${esc(p.phone||'')}"></label>
       <label class="field"><span>Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот">${esc(p.address||'')}</textarea></label>
       <button class="btn primary lg block">Хадгалах</button></form>
     <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}Миний захиалгууд</button>
     <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}Гарах</button>`:`
-    <ul class="accWhy"><li>${ic('circle-check')}Утас, хаяг тань автоматаар бөглөгдөнө</li><li>${ic('circle-check')}Захиалгууд тань аль ч төхөөрөмжөөс харагдана</li></ul>
-    <button type="button" class="btn secondary lg block gBtn" id="gIn">${G}Google-ээр нэвтрэх</button>
-    <p class="hint">Нэвтрэхгүйгээр ч захиалга өгч болно.</p>`)+'</div>';
+    <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">Нэвтрэх</button><button type="button" data-reg="1" aria-pressed="${regMode}">Бүртгүүлэх</button></div>
+    <form id="inForm" novalidate><label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="username"></label>
+      <label class="field"><span>Нууц үг</span><input name="password" type="password" maxlength="72" placeholder="${regMode?'6-аас доошгүй тэмдэгт':''}" autocomplete="${regMode?'new-password':'current-password'}"></label>
+      <button class="btn primary lg block" id="gIn">${regMode?'Бүртгүүлэх':'Нэвтрэх'}</button></form>
+    <p class="hint">${regMode?'Нэвтрэхгүйгээр ч захиалга өгч болно.':`Нууц үгээ мартсан бол <a href="tel:${esc(S.PHONE)}">${esc(S.PHONE)}</a> руу залгана уу.`}</p>`)+'</div>';
   paint();openOverlay('#sheet');
-  if(!user){$('#gIn').onclick=e=>signIn(e.currentTarget);return}
+  if(!user){
+    sh.querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const ph=$('#inForm').elements.phone.value;regMode=b.dataset.reg==='1';openAcc();$('#inForm').elements.phone.value=ph});
+    $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,b=$('#gIn');
+      if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
+      if(pw.length<6)return bad(f.password,regMode?'Нууц үг 6-аас доошгүй тэмдэгт байна.':'Нууц үгээ бичнэ үү.');
+      b.disabled=true;b.classList.add('loading');
+      try{
+        if(regMode){const u=await DB.register(ph,pw);await DB.saveProfile(u.id,{name:null,phone:ph,address:null,lat:null,lng:null}).catch(()=>{})}else await DB.login(ph,pw);
+        const isNew=regMode;regMode=false;await loadMe();if(!F.hidden){fillMe();totals()}closeOverlay('#sheet');toast(isNew?'Бүртгэл үүслээ':'Нэвтэрлээ','ok');
+      }catch(err){toast(AUTH_ERR(err))}finally{b.disabled=false;b.classList.remove('loading')}};
+    return}
   $('#accForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),b=e.target.querySelector('button');
     if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,'Утасны дугаар 8 оронтой байна.');
     b.disabled=true;const ad=f.address.value.trim(),moved=ad!==(p.address||'');
@@ -407,17 +428,16 @@ function rememberMe(o){if(!user)return;const d=o.type==='delivery',old=prof||{};
   const n={name:old.name||null,phone:o.phone,address:d?o.address:old.address||null,lat:d?o.lat:old.lat??null,lng:d?o.lng:old.lng??null};
   if(!n.name&&myName()!=='Бүртгэл')n.name=myName().slice(0,80);
   prof=n;DB.saveProfile(user.id,n).catch(e=>console.warn('profile:',e))}
-async function initLogin(){
-  loginOn=await DB.loginReady();user=loginOn?await DB.user():null;
+async function initLogin(){loginOn=await DB.loginReady();if(loginOn)await loadMe();if(!F.hidden)fillMe();paintAcc()}
+async function loadMe(){
+  user=await DB.user();
   if(user){
     const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>[])]);prof=p;
     const m=new Map(mine().map(x=>[x.id,x]));o.forEach(x=>m.set(Number(x.id),{id:Number(x.id),token:String(x.token),u:1}));
     ls.set('erkhes_my',[...m.values()].sort((a,b)=>a.id-b.id).slice(-15));
     if(p&&p.address)$('#addrTx').textContent=p.address;refreshLive();
   }
-  if(/[?&](code|error)=/.test(location.search)){if(/[?&]error=/.test(location.search))toast('Нэвтрэлт цуцлагдлаа.');history.replaceState(null,'',location.pathname)}
-  if(ls.get('erkhes_back','')&&user&&count()&&current()==='menu')$('#toCheckout').onclick();else if(!F.hidden)fillMe();
-  ls.set('erkhes_back','');paintAcc();
+  paintAcc();
 }
 $('#accBtn').onclick=openAcc;$('#coLogin').onclick=openAcc;
 

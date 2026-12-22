@@ -626,8 +626,7 @@ h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;lette
 .navAcc span{max-width:110px;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .accBody{display:grid;gap:12px;padding-bottom:28px}.accBody .btn.primary{margin-top:var(--s4)}
 .accBody .field{margin-top:10px}
-.accWhy{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:10px}.accWhy li{display:flex;gap:10px;align-items:center}.accWhy svg{color:var(--ok)}
-.accBody .hint{text-align:center;margin:0}.gBtn{--bg:#fff}.gBtn.loading::after{border-color:var(--navy);border-right-color:transparent}
+.accBody .hint{text-align:center;margin:0}
 .accHint{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;border:0;border-radius:4px;background:var(--brand-50);color:var(--ink-2);font:500 14px/1.4 var(--f-body);text-align:left;cursor:pointer}
 .accHint span{flex:1}.accHint b{color:var(--navy);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:639px){.overlay.center .sheetIn .dHead{position:sticky;top:0;z-index:3}}
@@ -725,3 +724,13 @@ h1,h2,h3,.secHead h2,.catHead h2{font-family:var(--f-head);font-weight:600;lette
   .promoImg{z-index:0;isolation:isolate}
   .mapHead{justify-content:stretch}
 }
+
+/* Захиалга хайх, утсаар нэвтрэх */
+@media(max-width:959px){.navTrack.idle{display:none}}
+.findO{margin-top:var(--s5);padding:var(--s5)}.findO h2{font-size:22px;margin:0}.findO p{margin:4px 0 0}
+.findRow{display:grid;gap:12px;align-items:end;margin-top:var(--s4)}.findRow .field{margin:0}
+@media(min-width:720px){.findRow{grid-template-columns:1fr 1fr auto}}
+.accSeg{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.accSeg button{min-height:44px;border:0;border-radius:3px;background:none;color:var(--ink-2);font:600 15px var(--f-body);cursor:pointer}
+.accSeg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.accBody .hint a{color:var(--navy);font-weight:600}
