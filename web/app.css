@@ -543,3 +543,7 @@ h1,h2,h3,.hero h1,.secHead h2,.catHead h2,.dHead h2,.sBody h2,.coHead h1,.sumHea
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 main{flex:1 0 auto}
 .nav,.foot{flex:none}
+
+/* Нэр, дугаар урт байвал зөвхөн бүртгэлийн товч агшина, бусад товч шахагдахгүй */
+.navR{min-width:0}.navR>*{flex:none}.navR>.navAcc{flex:0 1 auto;min-width:0}.navAcc span{min-width:0}
+@media(max-width:379px){.navAcc{padding-inline:10px}.navAcc svg{display:none}.navAcc span{max-width:84px}}

@@ -396,10 +396,12 @@ async function renderOrders(){
   const ok=rows.filter(x=>x.d);$('#myList').querySelectorAll('.myO').forEach(b=>b.onclick=()=>track(ok[+b.dataset.i].r));paint();
 }
 /* ---------- Нэвтрэлт (заавал биш) ---------- */
-const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'Бүртгэл';
+const myName=()=>(prof&&prof.name)||(user&&user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'';
+const myPhone=()=>((user&&user.email||'').match(/^(\d{8})@/)||[])[1]||(prof&&prof.phone)||'';
+const accLabel=()=>myName().trim()||myPhone()||'Бүртгэл'; // товч дээр: нэр, нэргүй бол утасны дугаар
 function paintAcc(){
   const b=$('#accBtn');b.hidden=!loginOn;$('#coLogin').hidden=!loginOn||!!user;if(!loginOn)return;
-  b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(myName().split(' ')[0]):'Нэвтрэх'}</span>`;b.setAttribute('aria-label',user?'Миний бүртгэл':'Нэвтрэх');paint();
+  b.innerHTML=`${ic(user?'circle-user-round':'user')}<span>${user?esc(accLabel()):'Нэвтрэх'}</span>`;b.setAttribute('aria-label',user?`Миний бүртгэл: ${accLabel()}`:'Нэвтрэх');b.title=user?accLabel():'';paint();
 }
 const AUTH_ERR=e=>{const m=`${e.code||''} ${e.message||''} ${e.status||''}`;
   return/invalid_credentials|Invalid login/i.test(m)?'Утасны дугаар эсвэл нууц үг буруу байна.':/already|user_already_exists/i.test(m)?'Энэ дугаар бүртгэлтэй байна. Нэвтрэх хэсгээр орно уу.':
@@ -447,7 +449,7 @@ function fillMe(){if(!prof)return;const e=F.elements;if(!e.phone.value&&prof.pho
 // Захиалга өгсний дараа утас, хаягийг дараагийн удаад санана
 function rememberMe(o){if(!user)return;const d=o.type==='delivery',old=prof||{};
   const n={name:old.name||null,phone:o.phone,address:d?o.address:old.address||null,lat:d?o.lat:old.lat??null,lng:d?o.lng:old.lng??null};
-  if(!n.name&&myName()!=='Бүртгэл')n.name=myName().slice(0,80);
+  if(!n.name&&myName())n.name=myName().slice(0,80);
   prof=n;DB.saveProfile(user.id,n).catch(e=>console.warn('profile:',e))}
 async function initLogin(){loginOn=await DB.loginReady();if(loginOn)await loadMe();if(!F.hidden)fillMe();paintAcc()}
 async function loadMe(){
