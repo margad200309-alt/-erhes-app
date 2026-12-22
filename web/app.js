@@ -361,6 +361,7 @@ function renderTrack(d){
     <div class="segLbl">${all.map((x,i)=>`<span class="${i<=cur?'on':''}">${x[1]}</span>`).join('')}</div>`}
     ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} Хугацаа нь ойролцоо тооцоо.</p>`:''}</div>
   ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">Шилжүүлгийн мэдээлэл</div>${bankBox(d)}</div>`:''}
+  ${done||cancel?'':pushCard()}
   ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||'Х').trim()[0])}</span><div><b>${esc(d.courier_name||'Хүргэгч')}</b><small>Таны хүргэгч</small></div>
     ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="Хүргэгч рүү залгах">${ic('phone')}</a>`:''}</div>`:''}
   ${cancel?'':`<div class="tBlock"><div class="bTitle">Захиалгын явц</div><ul class="tl">${all.map((x,i)=>`<li class="${i<cur||done?'done':i===cur?'now':''}"><span>${x[1]}</span><time>${i<=cur&&t[x[0]]?esc(hm(t[x[0]])):i===cur?'одоо':''}</time></li>`).join('')}</ul></div>`}
@@ -429,6 +430,7 @@ function openAcc(){
       <label class="field"><span>Утасны дугаар</span><input name="phone" type="tel" inputmode="numeric" maxlength="8" placeholder="8 оронтой дугаар" autocomplete="tel" value="${esc(p.phone||'')}"></label>
       <label class="field"><span>Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот">${esc(p.address||'')}</textarea></label>
       <button class="btn primary lg block">Хадгалах</button></form>
+    <div id="pushRow">${pushRow()}</div>
     <button type="button" class="btn secondary block" id="accOrders">${ic('receipt')}Миний захиалгууд</button>
     <button type="button" class="btn ghost block" id="accOut">${ic('log-out')}Гарах</button>`:`
     <div class="seg accSeg" role="group"><button type="button" data-reg="0" aria-pressed="${!regMode}">Нэвтрэх</button><button type="button" data-reg="1" aria-pressed="${regMode}">Бүртгүүлэх</button></div>
@@ -456,7 +458,7 @@ function openAcc(){
     const n={name:f.name.value.trim()||null,phone:ph||null,address:ad||null,lat:moved?null:p.lat??null,lng:moved?null:p.lng??null};
     try{await DB.saveProfile(user.id,n);prof=n;paintAcc();closeOverlay('#sheet');toast('Хадгаллаа','ok')}catch(err){b.disabled=false;toast('Хадгалж чадсангүй. Дахин оролдоно уу.')}};
   $('#accOrders').onclick=()=>{closeOverlay('#sheet');renderOrders()};
-  $('#accOut').onclick=async()=>{await DB.logout().catch(()=>{});
+  $('#accOut').onclick=async()=>{await Promise.race([pushDrop().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);await DB.logout().catch(()=>{});
     // Нийтийн төхөөрөмж дээр бүртгэлийн мэдээлэл үлдээхгүй
     ls.set('erkhes_my',refs().filter(x=>!x.u));ls.set('erkhes_addr','');location.reload()};
 }
@@ -474,18 +476,57 @@ async function pruneGuest(){
   if(!left)ls.set('erkhes_addr','');
   const sa=ls.get('erkhes_addr','');if(sa&&!user)$('#addrTx').textContent=sa;
 }
-async function initLogin(){loginOn=await DB.loginReady();if(loginOn)await loadMe();if(!F.hidden)fillMe();paintAcc()}
+async function initLogin(){loginOn=await DB.loginReady();if(loginOn){await loadMe();const m=location.hash.match(/^#order=(\d+)$/);if(m){history.replaceState(history.state,'',location.pathname);openMine(+m[1])}}if(!F.hidden)fillMe();paintAcc()}
 async function loadMe(){
   user=await DB.user();
   if(user){
     const [p,o]=await Promise.all([DB.profile().catch(()=>null),DB.myOrders().catch(()=>null)]);prof=p;
     if(o){const old=new Map(mine().map(x=>[x.id,x])); // серверийн жагсаалт = энэ хүний захиалга; өөр хүний үлдэгдэл арилна
       ls.set('erkhes_my',[...refs().filter(x=>!x.u),...o.map(x=>({...old.get(Number(x.id)),id:Number(x.id),token:String(x.token),u:user.id}))])}
-    $('#addrTx').textContent=p&&p.address||ADDR0;refreshLive();
+    $('#addrTx').textContent=p&&p.address||ADDR0;refreshLive();initPush();
   }
   paintAcc();
 }
 $('#accBtn').onclick=openAcc;$('#coLogin').onclick=openAcc;
+
+/* ---------- Захиалгын мэдэгдэл (зөвхөн нэвтэрсэн хүнд) ---------- */
+// PUSH: '' боломжгүй · 'off' асаагаагүй · 'on' асаалттай · 'denied' хөтөч дээр хаасан · 'ios' iPhone: эхлээд нүүр дэлгэцэнд нэмнэ
+let PUSH='',pushK=null,pushReg=null,pushBusy=false;
+const canPush=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const keyBytes=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const sameKey=s=>{const a=s.options&&s.options.applicationServerKey;if(!a)return true;const x=new Uint8Array(a),y=keyBytes(pushK);return x.length===y.length&&x.every((v,i)=>v===y[i])};
+const PUSH_TX={off:'Захиалгын явцыг утсанд тань мэдэгдэнэ.',on:'Захиалгын төлөв өөрчлөгдөх бүрд мэдэгдэнэ.',denied:'Хөтөч дээр хаасан байна. Сайтын тохиргооноос мэдэгдлийг зөвшөөрнө үү.',ios:'iPhone дээр: Safari-гийн “Хуваалцах” товч → “Нүүр дэлгэцэнд нэмэх” (Add to Home Screen). Дараа нь шинэ Эрхэс дүрсээр орж нэвтрээд асаана.'};
+const pushBox=(cls,btn)=>`<div class="${cls} pushBox">${ic(PUSH==='on'?'bell-ring':PUSH==='denied'?'bell-off':'bell')}<div><b>Захиалгын мэдэгдэл</b><small>${PUSH_TX[PUSH]}</small></div>${btn}</div>`;
+const pushRow=()=>!PUSH?'':pushBox('pushRow',PUSH==='off'||PUSH==='on'?`<button type="button" class="btn ${PUSH==='on'?'secondary':'primary'} sm" data-push="${PUSH==='on'?'off':'on'}">${PUSH==='on'?'Унтраах':'Асаах'}</button>`:'');
+const pushCard=()=>!user?'':PUSH==='off'?pushBox('tBlock','<button type="button" class="btn primary sm" data-push="on">Асаах</button>'):PUSH==='ios'?pushBox('tBlock',''):'';
+function paintPush(){const r=$('#pushRow');if(r)r.innerHTML=pushRow();const c=$('#tSheet .pushBox');if(c){const h=pushCard();if(h)c.outerHTML=h;else c.remove()}paint()}
+async function initPush(){
+  if(DEMO||!user)return;const me=user.id;
+  try{
+    for(let i=0;i<4&&!pushK;i++){if(i)await new Promise(r=>setTimeout(r,4000));pushK=await DB.pushKey()} // анх удаа түлхүүр хэдэн секундэд үүснэ
+    if(!pushK||!user||user.id!==me)return;
+    if(!canPush()){if(isIOS&&!navigator.standalone)PUSH='ios';return paintPush()}
+    pushReg=await navigator.serviceWorker.register('sw.js');let s=await pushReg.pushManager.getSubscription();
+    if(s&&!sameKey(s)){await s.unsubscribe();s=null}
+    if(Notification.permission==='denied')PUSH='denied';
+    else if(s&&Notification.permission==='granted'){await DB.savePush(s.toJSON());PUSH='on'}else PUSH='off';
+    paintPush();
+  }catch(e){console.warn('push:',e&&e.message)} // SQL ажиллаагүй бол чимээгүй нууна
+}
+async function pushOn(){
+  const p=await Notification.requestPermission(); // iPhone: товч дарсан даруйд дуудах ёстой
+  if(p!=='granted'){PUSH=p==='denied'?'denied':'off';return toast('Мэдэгдлийг зөвшөөрөөгүй байна.')}
+  await navigator.serviceWorker.ready;
+  const s=await pushReg.pushManager.getSubscription()||await pushReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(pushK)});
+  await DB.savePush(s.toJSON());PUSH='on';toast('Мэдэгдэл асаалттай боллоо','ok')}
+// Унтраах, гарах үед: энэ төхөөрөмжид өөр мэдэгдэл ирэхгүй
+async function pushDrop(){const s=pushReg&&await pushReg.pushManager.getSubscription();if(!s)return;await Promise.allSettled([DB.deletePush(s.endpoint),s.unsubscribe()])}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-push]');if(!b||pushBusy)return;pushBusy=true;b.disabled=true;
+  try{if(b.dataset.push==='on')await pushOn();else{await pushDrop();PUSH='off';toast('Мэдэгдэл унтарлаа','ok')}}
+  catch(err){console.warn('push:',err);toast('Мэдэгдэл асааж чадсангүй. Дахин оролдоно уу.')}finally{pushBusy=false;paintPush()}});
+function openMine(id){const r=mine().find(x=>x.id===id);['#sheet','#cartDrawer'].forEach(x=>{if(!$(x).hidden)closeOverlay(x)});if(r)track(r);else renderOrders()}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open')d.id?openMine(d.id):view('menu');else if(d.type==='push')refreshLive()});
 
 /* ---------- Буудал: өрөөний төрөл, үнэ, зураг, сул өрөө ---------- */
 let HT=[];

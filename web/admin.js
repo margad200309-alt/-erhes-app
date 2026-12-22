@@ -268,10 +268,12 @@ $('#items').addEventListener('click',async e=>{
 });
 // Хоол устгах: заавал баталгаажуулна
 let delCur=null;
-function askDelete(m){delCur=m;$('#delName').textContent=`${m.name} · ${money(m.price)}`;$('#delDlg').showModal();$('#delNo').focus()}
+const askDel=d=>{delCur=d;$('#delTitle').textContent=d.title;$('#delName').textContent=d.name;$('#delNote').textContent=d.note;$('#delDlg').showModal();$('#delNo').focus()};
+const askDelete=m=>askDel({title:'Энэ хоолыг устгах уу?',name:`${m.name} · ${money(m.price)}`,note:'Цэснээс бүрмөсөн устах бөгөөд буцаах боломжгүй. Өмнөх захиалгууд хэвээр үлдэнэ. Түр хасах бол “нүд” товчоор нуугаарай.',
+  run:async()=>{await DB.deleteItem(m.id);toast(`${m.name}: устгалаа`,'ok');await renderMenu()}});
 $('#delNo').onclick=()=>$('#delDlg').close();
-$('#delYes').onclick=async()=>{const m=delCur,b=$('#delYes');if(!m||b.disabled)return;b.disabled=true;b.classList.add('loading');
-  try{await DB.deleteItem(m.id);$('#delDlg').close();toast(`${m.name}: устгалаа`,'ok');await renderMenu()}
+$('#delYes').onclick=async()=>{const d=delCur,b=$('#delYes');if(!d||b.disabled)return;b.disabled=true;b.classList.add('loading');
+  try{await d.run();$('#delDlg').close()}
   catch(err){$('#delDlg').close();toast(saveErr(err).replace('Хадгалж чадсангүй','Устгаж чадсангүй').replace('Хадгалах эрхгүй','Устгах эрхгүй'))}
   finally{b.disabled=false;b.classList.remove('loading')}};
 // Supabase-ийн алдааг ойлгомжтой болгоно (юу хийхийг хэлнэ)
@@ -399,11 +401,11 @@ async function renderTypes(){
       <span class="tyTh">${ic('bed-double')}${im?`<img alt="" loading="lazy" src="${esc(im)}">`:''}</span>
       <div class="tyTx"><b>${esc(t.name)}</b><small>${t.price!=null?money(t.price)+' / хоног':'Үнэ оруулаагүй'} · ${a.length} өрөө, ${f} сул · ${(t.images||[]).length} зураг</small></div>
       <label class="switch"><input type="checkbox" data-tyon="${Number(t.id)}"${t.active!==false?' checked':''}><span class="sw"></span><span class="st">${t.active!==false?'Сайтад харагдана':'Нуусан'}</span></label>
-      <button type="button" class="btn secondary sm" data-tyed="${Number(t.id)}">${ic('pencil')}Засах</button></div>`}).join('')||'<p class="muted" style="margin:0">Төрөл алга. “Төрөл нэмэх” товч дарна уу.</p>';
+      <button type="button" class="btn secondary sm" data-tyed="${Number(t.id)}">${ic('pencil')}Засах</button><button type="button" class="btn ghost sm icon delBtn" data-tydel="${Number(t.id)}" aria-label="${esc(t.name)} төрлийг устгах" title="Устгах">${ic('trash-2')}</button></div>`}).join('')||'<p class="muted" style="margin:0">Төрөл алга. “Төрөл нэмэх” товч дарна уу.</p>';
   if(lost.length)$('#typeList').insertAdjacentHTML('beforeend',`<p class="tyLost">${ic('triangle-alert')}<span>Сайтад харагдахгүй байгаа төрөл: <b>${lost.map(esc).join(', ')}</b>. Энэ нэрээр төрөл нэмнэ, эсвэл өрөөн дээр дарж төрлийг нь солино.</span></p>`);
   $('#typeList').querySelectorAll('img').forEach(im=>im.onerror=()=>im.remove());
 }
-$('#typeList').addEventListener('click',e=>{const b=e.target.closest('[data-tyed]');if(b)openType(types.find(t=>t.id===+b.dataset.tyed))});
+$('#typeList').addEventListener('click',e=>{const b=e.target.closest('[data-tyed]');if(b)openType(types.find(t=>t.id===+b.dataset.tyed));const d=e.target.closest('[data-tydel]');if(d)askDelType(types.find(t=>t.id===+d.dataset.tydel))});
 $('#typeList').addEventListener('change',async e=>{const id=+e.target.dataset.tyon;if(!id)return;const t=types.find(x=>x.id===id),on=e.target.checked;
   try{await DB.saveRoomType({...t,active:on});toast(on?`${t.name}: сайтад харагдана`:`${t.name}: сайтаас нуулаа`,'ok')}catch(err){toast(tyErr(err))}await renderTypes();paint()});
 function drawPics(){
@@ -432,9 +434,10 @@ TF.onsubmit=async e=>{e.preventDefault();if(tyBusy)return toast('Зураг ач
   try{await DB.saveRoomType({...tyCur,name:v('name'),price:v('price')===''?null:Math.round(+v('price')),capacity:v('capacity')===''?null:+v('capacity'),amenities:v('amenities'),description:v('description'),images:tyPics});
     closeType();toast('Хадгаллаа','ok');await renderHotel()}
   catch(err){toast(tyErr(err))}finally{b.disabled=false;b.classList.remove('loading')}};
-$('#delType').onclick=async()=>{const n=roomsOf(tyCur.name).length;if(n)return toast(`${n} өрөө энэ төрөлтэй байна. Сайтаас нуух бол жагсаалт дээрх товчийг унтраана.`);
-  if(!confirm(`“${tyCur.name}” төрлийг устгах уу?`))return;
-  try{await DB.deleteRoomType(tyCur.id);closeType();toast('Устгалаа','ok');await renderHotel()}catch(err){toast(tyErr(err))}};
+function askDelType(t){const n=roomsOf(t.name).length;askDel({title:'Энэ төрлийг устгах уу?',name:t.name,
+  note:`Үнэ, зураг, тайлбар нь бүрмөсөн устаж, сайтаас алга болно.${n?` Энэ төрөлтэй ${n} өрөө админд хэвээр үлдэнэ, харин өөр төрөл сонгох хүртэл сайтад тоологдохгүй.`:''} Түр хасах бол товчийг нь унтрааж нуугаарай.`,
+  run:async()=>{await DB.deleteRoomType(t.id);if(!$('#typePanel').hidden)closeType();toast(`${t.name}: устгалаа`,'ok');await renderHotel()}})}
+$('#delType').onclick=()=>askDelType(tyCur);
 function renderLoyal(){
   const q=($('#lq').value||'').trim().toLowerCase();
   const list=loyal.filter(l=>!q||l.phone.includes(q)||(l.name||'').toLowerCase().includes(q));

@@ -586,3 +586,8 @@ main{flex:1 0 auto}
 .htCnt{position:absolute;left:14px;bottom:12px;padding:4px 10px;border-radius:99px;background:rgb(11 31 58/.78);color:#fff;font-size:13px;font-weight:600}
 .htAr{position:absolute;top:50%;right:12px;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;border:0;border-radius:50%;background:rgb(255 255 255/.94);color:var(--navy);cursor:pointer;box-shadow:var(--sh-2)}.htAr.l{right:auto;left:12px}
 #sheetIn .htPr{margin:8px 0 0}#sheetIn .htMeta{margin-top:var(--s4)}#sheetIn .sFoot .btn{flex:1}
+
+/* ---------- Мэдэгдэл ---------- */
+.pushBox{display:flex;align-items:center;gap:12px}.pushBox>svg{flex:none;width:22px;height:22px;color:var(--brand)}.pushBox>div{flex:1;min-width:0}
+.pushBox b,.pushBox small{display:block}.pushBox small{margin-top:2px;color:var(--ink-2);font-size:13px;line-height:1.45}.pushBox .btn{flex:none}
+.pushRow{margin-block:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r)}

@@ -109,6 +109,10 @@ const DB={
   async profile(){const{data,error}=await sb.from('customers').select('name,phone,address,lat,lng').maybeSingle();if(error)throw error;return data},
   async saveProfile(uid,p){const{error}=await sb.from('customers').upsert({...p,user_id:uid,updated_at:new Date().toISOString()});if(error)throw error},
   async myOrders(){const{data,error}=await sb.rpc('my_orders');if(error)throw error;return data||[]},
+  // Захиалгын мэдэгдэл (013_medegdel.sql). SQL ажиллаагүй бол key алдаа өгч, мэдэгдлийн товч харагдахгүй
+  async pushKey(){const{data,error}=await sb.rpc('push_key');if(error)throw error;return data},
+  async savePush(sub){const{error}=await sb.rpc('save_push',{p_sub:sub});if(error)throw error},
+  async deletePush(endpoint){const{error}=await sb.rpc('delete_push',{p_endpoint:endpoint});if(error)throw error},
   // Админ эсэх. 010_newtreh.sql ажиллуулаагүй бол шалгах функц байхгүй тул хуучнаараа нэвтрүүлнэ
   async isStaff(){const{data,error}=await sb.rpc('is_site_admin');if(error){if(error.code==='PGRST202')return true;throw error}return data===true},
 
