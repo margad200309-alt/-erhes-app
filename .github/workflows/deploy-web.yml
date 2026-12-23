@@ -28,6 +28,8 @@ jobs:
         run: |
           cp -r web dist
           cp -r web dist/web
+          # Файл бүрийн хаягт хувилбар нэмнэ: хөтөч шинэчлэлийн дараа хуучин хадгалсан код ашиглахгүй
+          sed -i -E "s#(src|href)=\"([A-Za-z0-9_./-]+\.(js|css))\"#\1=\"\2?v=${GITHUB_SHA::8}\"#g" dist/*.html dist/web/*.html
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

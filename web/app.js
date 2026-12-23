@@ -17,10 +17,12 @@ const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')
 const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
 
 /* ---------- Харагдац ---------- */
+// Footer-ийн утас: Буудал цэсэнд буудлынх, бусад хуудсанд рестораных
+function footTel(){const t=!$('#hotelView').hidden&&S.HOTEL_PHONE||S.PHONE,f=$('#fPhone');f.href='tel:'+t;f.textContent=t}
 function view(v){
   $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
-  const ft=v==='hotel'&&S.HOTEL_PHONE||S.PHONE,fp=$('#fPhone');fp.href='tel:'+ft;fp.textContent=ft; // Буудал цэсэнд footer дээр буудлын утас
+  footTel();
   if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':v==='hotel'?'hotel':'home')));
   document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',(b.dataset.place==='hotel')===(v==='hotel')));
@@ -671,7 +673,7 @@ async function loadMenu(){
   let late=false;const setP=tries(()=>DB.settings()).then(x=>{S=x;if(late){paintInfo();refreshOpen();updateCart();if(!F.hidden)totals()}}).catch(()=>{});
   await Promise.race([setP,pause(5000)]);late=true;
   paintInfo();
-  for(const a of [$('#callBtn'),$('#fPhone')])a.href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;$('#fPhone').textContent=S.PHONE;
+  $('#callBtn').href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;footTel();
   if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
   if(S.HERO_IMG){const h=$('#heroImg');h.onerror=()=>h.remove();h.src=S.HERO_IMG}else $('#heroImg').remove();
   $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
