@@ -9,7 +9,7 @@
     "ingredients": "Тахианы мах, шинэ ногоо, соус",
     "portion": null,
     "active": true,
-    "available": false,
+    "available": true,
     "sort": 0,
     "name_en": "Chicken salad",
     "description_en": null
