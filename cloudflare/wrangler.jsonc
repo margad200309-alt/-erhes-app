@@ -1,0 +1,12 @@
+{
+  // erkhesgobi.mn: web/ хавтсыг Cloudflare дээр шууд гаргана. main руу push хийх бүрт өөрөө шинэчлэгдэнэ.
+  // Cloudflare → Build тохиргоо: Root directory (Path) = cloudflare, Build command = хоосон, Deploy command = npx wrangler deploy
+  "name": "erkhesgobi",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../web",
+    // admin.html хаягийг /admin болгож өөрчлөхгүй (админы дүрс, мэдэгдэл энэ хаягаар ажилладаг)
+    "html_handling": "none",
+    "not_found_handling": "404-page"
+  }
+}
