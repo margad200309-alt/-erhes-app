@@ -417,7 +417,7 @@ const hErr=e=>{const m=String(e&&e.message||e);toast(m.includes('room_taken')?'�
 // Давхар дарахаас хамгаална: нэг үйлдэл дуусахаас өмнө дахин ажиллахгүй
 async function once(btn,fn){if(hBusy)return;hBusy=true;btn&&btn.classList.add('loading');try{await fn()}catch(e){hErr(e)}finally{hBusy=false;btn&&btn.classList.remove('loading')}}
 const reachedMsg=r=>{if(!r||!r.reached)return;
-  toast(DEMO?`🎉 ${r.phone} — 100 оноо хүрлээ! (туршилтын горимд мэдэгдэл илгээхгүй)`:r.sent?`🎉 ${r.phone} — 100 оноо хүрлээ! Аппаар мэдэгдэл илгээлээ`:`🎉 ${r.phone} — 100 оноо хүрлээ! Энэ дугаараар аппаас захиалга өгөөгүй тул мэдэгдэл очсонгүй — утсаар мэдэгдээрэй`,'ok')};
+  toast(DEMO?`🎉 ${r.phone} — 100 оноо хүрлээ! (туршилтын горим)`:`🎉 ${r.phone} — 100 оноо хүрлээ! 30,000₮-ийн хөнгөлөлт эдлэх эрхтэй болсныг утсаар мэдэгдээрэй`,'ok')};
 const anyOpen=()=>$('#ciDlg').open||$('#lDlg').open||!$('#typePanel').hidden;
 async function renderHotel(){
   try{[rooms,loyal]=await Promise.all([DB.rooms(),DB.loyalty()])}
