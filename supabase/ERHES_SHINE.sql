@@ -386,12 +386,12 @@ begin
   return _loyalty_add(p_phone, null, -100, 'redeem');
 end $$;
 
--- 30 хоногоос хуучин захиалгыг устгана (шөнө бүр 03:00)
+-- 1 жилээс хуучин захиалгыг устгана (шөнө бүр 03:00)
 create or replace function purge_old_orders() returns int
 language plpgsql security definer set search_path = public as $$
 declare n int;
 begin
-  delete from orders where created_at < now() - interval '30 days';
+  delete from orders where created_at < now() - interval '1 year';
   get diagnostics n = row_count;
   return n;
 end $$;

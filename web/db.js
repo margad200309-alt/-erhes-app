@@ -79,11 +79,11 @@ const DB={
     const since=new Date(Date.now()-2*864e5).toISOString();
     const{data,error}=await sb.from('orders').select('*').gte('created_at',since).order('id',{ascending:false}).limit(200);if(error)throw error;return data;
   },
-  // Өнгөрсөн захиалгын түүх: from-оос хойш (ISO цаг), шинэ нь эхэндээ
-  async history(from){
-    if(DEMO)return ls.get(OK,[]).filter(o=>o.created_at>=from).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  // Өнгөрсөн захиалгын түүх: from-оос to хүртэл (ISO цаг, to байхгүй бол одоог хүртэл), шинэ нь эхэндээ
+  async history(from,to){
+    if(DEMO)return ls.get(OK,[]).filter(o=>o.created_at>=from&&(!to||o.created_at<to)).sort((a,b)=>b.created_at.localeCompare(a.created_at));
     // Сервер нэг удаад дээд тал нь 1000 мөр өгдөг тул 500-аар хэсэгчлэн бүгдийг авна
-    const all=[];for(;;){let q=sb.from('orders').select('*').gte('created_at',from).order('id',{ascending:false}).limit(500);if(all.length)q=q.lt('id',all.at(-1).id);
+    const all=[];for(;;){let q=sb.from('orders').select('*').gte('created_at',from).order('id',{ascending:false}).limit(500);if(to)q=q.lt('created_at',to);if(all.length)q=q.lt('id',all.at(-1).id);
       const{data,error}=await q;if(error)throw error;all.push(...data);if(data.length<500)return all}
   },
   // Шилжүүлэг шалгах: дугаараар (1004) эсвэл утсаар (8 орон) хайна. Хуучин захиалга ч олдоно.

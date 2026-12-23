@@ -103,14 +103,20 @@ function card(o){
   return c;
 }
 /* ---------- Захиалгын түүх ---------- */
-let hDays=0,hAll=[],hOpen=null;
+let hDays=0,hMonth='',hAll=[],hOpen=null,hShow=100,hSeq=0; // hMonth: '2026-11' сонгосон үед hDays үйлчлэхгүй
 // Улаанбаатарын цагаар d хоногийн өмнөх өдрийн эхлэл
 const ubDayStart=d=>{const p=ubParts(new Date(Date.now()-d*864e5));return new Date(p.date+'T00:00:00+08:00').toISOString()};
+// Сүүлийн 12 сар
+const hMonths=()=>{let[y,m]=ubParts().date.split('-').map(Number);return Array.from({length:12},()=>{const v=`${y}-${pad(m)}`,t=`${y} оны ${m}-р сар`;if(!--m){m=12;y--}return[v,t]})};
+const monthIso=v=>new Date(v+'-01T00:00:00+08:00').toISOString();
+function fillMonths(){$('#hMonth').innerHTML='<option value="">Сараар харах</option>'+hMonths().map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('#hMonth').value=hMonth}
 async function loadHistory(){
+  const seq=++hSeq;fillMonths();
   $('#hList').innerHTML='<div class="sk skCard" style="margin:12px"></div>';
-  try{let a=await DB.history(ubDayStart(hDays));
-    if(hDays===1){const end=ubDayStart(0);a=a.filter(o=>o.created_at<end)}
-    hAll=a}catch(e){$('#hList').innerHTML='<p class="muted small" style="padding:16px">Түүхийг ачаалж чадсангүй. Дахин оролдоно уу.</p>';return}
+  try{let a;if(hMonth){const[y,m]=hMonth.split('-').map(Number);a=await DB.history(monthIso(hMonth),monthIso(m===12?`${y+1}-01`:`${y}-${pad(m+1)}`))}else a=await DB.history(ubDayStart(hDays));
+    if(seq!==hSeq)return;
+    if(!hMonth&&hDays===1){const end=ubDayStart(0);a=a.filter(o=>o.created_at<end)}
+    hAll=a}catch(e){if(seq!==hSeq)return;$('#hList').innerHTML='<p class="muted small" style="padding:16px">Түүхийг ачаалж чадсангүй. Дахин оролдоно уу.</p>';return}
   renderHistory();
 }
 function hFiltered(){
@@ -128,8 +134,10 @@ function renderHistory(){
   $('#hStats').innerHTML=[['receipt','Захиалга',list.length,`${list.length-valid.length} цуцалсан`],['trending-up','Нийт дүн',money(sum),'Цуцалсанаас бусад'],
     ['wallet','Төлөгдсөн',money(paid),`${money(sum-paid)} төлөгдөөгүй`],['bike','Хүргэлт',valid.filter(o=>o.type==='delivery').length,`${valid.filter(o=>o.type==='pickup'&&!dine(o)).length} очиж авсан · ${valid.filter(dine).length} ирж идсэн`]]
     .map(([i,t,v,sub])=>`<div class="stat"><div class="lbl">${ic(i)}${t}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`).join('');
+  // Нэг удаад 100 мөр зурна (мянга мянган мөр утсыг гацаана). Дүн, Excel бүгдийг тооцно
+  const more=list.length-hShow;$('#hMore').hidden=more<=0;$('#hMore').textContent=`Цааш харах (${more} үлдсэн)`;
   if(!list.length){$('#hList').innerHTML=`<div class="empty" style="padding:32px 16px"><span class="ei">${ic('inbox')}</span><span>Энэ хугацаанд захиалга алга.</span></div>`;return paint()}
-  $('#hList').replaceChildren(...list.map(o=>{const w=document.createElement('div');w.className='hItem'+(hOpen===o.id?' open':'');
+  $('#hList').replaceChildren(...list.slice(0,hShow).map(o=>{const w=document.createElement('div');w.className='hItem'+(hOpen===o.id?' open':'');
     const p=ubParts(new Date(o.created_at));
     w.innerHTML=`<button type="button" class="hLine" aria-expanded="${hOpen===o.id}"><b>#${Number(o.id)}</b><span>${p.md} ${p.hm}</span>
       <span class="it">${o.items.map(i=>`${Number(i.qty)}× ${esc(i.name)}`).join(', ')}</span>
@@ -141,8 +149,10 @@ function renderHistory(){
     return w}));
   paint();
 }
-$('#hRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{hDays=+b.dataset.d;hOpen=null;$('#hRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadHistory()});
-$('#hq').addEventListener('input',renderHistory);$('#hStatus').addEventListener('change',renderHistory);
+$('#hRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{hDays=+b.dataset.d;hMonth='';hShow=100;hOpen=null;$('#hRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));loadHistory()});
+$('#hMonth').onchange=e=>{hMonth=e.target.value;hShow=100;hOpen=null;$('#hRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',!hMonth&&+x.dataset.d===hDays));loadHistory()};
+$('#hMore').onclick=()=>{hShow+=100;renderHistory()};
+$('#hq').addEventListener('input',()=>{hShow=100;renderHistory()});$('#hStatus').addEventListener('change',()=>{hShow=100;renderHistory()});
 // Excel-д нээгдэх CSV (кирилл зөв харагдахын тулд BOM-тэй)
 $('#hCsv').onclick=()=>{const list=hFiltered();if(!list.length)return toast('Татах захиалга алга');
   const q=v=>`"${String(v??'').replace(/^(?=[=+\-@\t\r])/,"'").replace(/"/g,'""')}"`; // = + - @ -ээр эхэлсэн бичвэрийг Excel томьёо гэж уншихаас сэргийлнэ
@@ -151,7 +161,7 @@ $('#hCsv').onclick=()=>{const list=hFiltered();if(!list.length)return toast('Т�
       o.items.map(i=>`${i.qty}x ${i.name}`).join('; '),o.subtotal,o.delivery_fee,o.pack_fee||0,o.total,PAY[o.payment]||o.payment,o.payment_status==='paid'?'Тийм':'Үгүй',LABEL[o.status]||o.status,
       o.vat_type==='org'?'Байгууллага':'Хувь хүн',o.vat_reg||'']}));
   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`erhes-zahialga-${ubParts().date}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`erhes-zahialga-${hMonth||ubParts().date}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 
 /* ---------- Шилжүүлэг шалгах ---------- */
 // Гүйлгээний утгаас эхний тоог авна: "1004", "№1004", "zahialga 1004 Bat" гэх мэт
@@ -215,7 +225,7 @@ async function render(){
   try{orders=await DB.list()}catch(e){$('#sync').textContent='Холболт тасарлаа — дахин оролдож байна…';return}
   loaded=true;
   if(pfLast)payFind(pfLast);
-  if(viewName==='history'&&hDays===0&&!hOpen)loadHistory();
+  if(viewName==='history'&&!hMonth&&hDays===0&&!hOpen&&document.activeElement!==$('#hMonth'))loadHistory();
   const fresh=orders.filter(o=>o.status==='new');
   if(fresh.length)beep(); // шинэ захиалгыг хүлээж авах хүртэл 8 секунд тутам дуугарна
   document.title=fresh.length?`(${fresh.length}) Шинэ захиалга — Эрхэс`:'Эрхэс — Удирдлагын самбар';

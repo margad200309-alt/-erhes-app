@@ -64,13 +64,14 @@
           <button type="button" data-d="0" class="on">Өнөөдөр</button><button type="button" data-d="1">Өчигдөр</button>
           <button type="button" data-d="7">7 хоног</button><button type="button" data-d="30">30 хоног</button>
         </div>
+        <select id="hMonth" aria-label="Сар"></select>
         <label class="mSearch"><i data-lucide="search"></i><input id="hq" type="search" placeholder="Дугаар, нэр, утас эсвэл хоол"></label>
         <select id="hStatus" aria-label="Төлөв"><option value="">Бүх төлөв</option><option value="done">Дууссан</option><option value="cancelled">Цуцалсан</option><option value="live">Идэвхтэй</option><option value="unpaid">Төлөөгүй</option></select>
         <button type="button" class="btn secondary" id="hCsv"><i data-lucide="download"></i><span>Excel татах</span></button>
       </div>
       <div class="stats" id="hStats"></div>
-      <p class="hNote"><i data-lucide="info"></i>Захиалгын түүх 30 хоног хадгалагдана. Түүнээс хуучин захиалга шөнө бүр автоматаар устна. Хэрэгтэй бол "Excel татах"-аар хадгалж аваарай.</p>
-      <div class="panel tablePanel"><div class="hHead"><span>№</span><span>Огноо</span><span>Хоол</span><span>Төрөл</span><span>Төлбөр</span><span>Төлөв</span><span>Дүн</span></div><div id="hList"></div></div>
+      <p class="hNote"><i data-lucide="info"></i>Захиалгын түүх 1 жил хадгалагдана. Түүнээс хуучин захиалга шөнө бүр автоматаар устна. Сар бүр "Excel татах"-аар нөөцөлж аваарай.</p>
+      <div class="panel tablePanel"><div class="hHead"><span>№</span><span>Огноо</span><span>Хоол</span><span>Төрөл</span><span>Төлбөр</span><span>Төлөв</span><span>Дүн</span></div><div id="hList"></div><button type="button" class="btn ghost block" id="hMore" hidden></button></div>
     </section>
 
     <section class="view" id="v-map" hidden>
