@@ -17,8 +17,8 @@ const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')
 const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
 
 /* ---------- Харагдац ---------- */
-// Footer: Буудал цэсэнд буудлын нэр, утас (рестораны цаг нуугдана), бусад хуудсанд рестораных
-function footTel(){const h=!$('#hotelView').hidden,t=h&&S.HOTEL_PHONE||S.PHONE,f=$('#fPhone');f.href='tel:'+t;f.textContent=t;$('#fName').textContent=tx(h?'ht_name':'rest');$('#fHours').hidden=h}
+// Footer: Буудал цэсэнд буудлын нэр, утас, 24 цаг, бусад хуудсанд рестораных
+function footTel(){const h=!$('#hotelView').hidden,t=h&&S.HOTEL_PHONE||S.PHONE,f=$('#fPhone');f.href='tel:'+t;f.textContent=t;$('#fName').textContent=tx(h?'ht_name':'rest');$('#fHours').textContent=h?tx('ht_hours'):`${tx('daily')} ${S.OPEN}–${S.CLOSE}`}
 function view(v){
   $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
@@ -624,7 +624,7 @@ $('#addrBtn').onclick=()=>toast(tx('addr_later'),'ok');
 // Тохиргооноос хамаардаг тогтмол текст (эхлэхэд, хэл солиход)
 function paintInfo(){
   const hrs=`${S.OPEN}–${S.CLOSE}`;
-  $('#hours').textContent=hrs;$('#fHours').textContent=`${tx('daily')} `+hrs;$('#feeFact').textContent=tx('fee_from',{x:money(S.ZONES[0].fee)});
+  $('#hours').textContent=hrs;$('#feeFact').textContent=tx('fee_from',{x:money(S.ZONES[0].fee)});
   $('#optFee').textContent=tx('fee_range',{a:money(S.ZONES[0].fee),b:money(S.ZONES.at(-1).fee)});
   $('#tagline').textContent=td(S.TAGLINE||'');$('#fAddr').textContent=td(S.ADDRESS);
   $('#pickupBox').innerHTML=`<span><b>${esc(td(S.NAME))}</b><span>${esc(td(S.ADDRESS))}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}${tx('directions')}</a>`;

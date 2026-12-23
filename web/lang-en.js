@@ -308,6 +308,7 @@ const LANG_EN={
   push_off:'Notifications are off',
   push_fail:'Could not turn on notifications. Please try again.',
   // Буудал
+  ht_hours:'Open 24 hours',
   ht_name:'Erkhes Hotel',
   ht_night:'/ night',
   ht_ask:'Call for the price',
