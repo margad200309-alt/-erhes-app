@@ -62,6 +62,9 @@ $('#showNew').onclick=()=>{go('orders');filter='new';renderOrders()};
 $('#refresh').onclick=()=>render();
 
 /* ---------- Захиалгын карт ---------- */
+// Хүргэгчийн нэр, утсыг бичиж байхад 8 секундын шинэчлэлт арилгахгүй: ноорог захиалгын дугаараар хадгалагдана
+const couriers={};let courierAt=0;
+const courierTyping=sel=>Date.now()-courierAt<6e4&&!!document.activeElement?.closest(sel+' .dispatch');
 function card(o){
   const f=FLOW[o.type],next=f[f.indexOf(o.status)+1],isLive=live(o);
   const c=document.createElement('article');c.className='oc s-'+o.status;
@@ -88,11 +91,15 @@ function card(o){
       <a class="btn secondary sm" href="tel:${esc(o.phone)}">${ic('phone')}Залгах</a>
       ${o.payment_status!=='paid'?`<button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button>`:''}
       <button type="button" class="btn danger sm" data-cancel>${ic('x')}Цуцлах</button></div>`:o.status==='done'&&o.payment_status!=='paid'?`<div class="ocAct"><button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button></div>`:''}`;
-  const act=async(patch,btn)=>{btn&&btn.classList.add('loading');try{await DB.update(o.id,patch);await render()}catch(e){toast(saveErr(e))}};
+  const act=async(patch,btn)=>{if(courierTyping(''))document.activeElement.blur();btn&&btn.classList.add('loading');try{await DB.update(o.id,patch);await render()}catch(e){toast(saveErr(e))}};
   const doNext=async(patch,btn)=>{await act(patch,btn);
     const col=COLS.find(x=>x[3].includes(next));toast(next==='done'?`#${Number(o.id)} дууслаа`:`#${Number(o.id)} → ${col?col[1]:LABEL[next]}`,'ok')};
-  if(next==='delivering'){const box=c.querySelector('.dispatch');
-    c.querySelector('[data-next]').addEventListener('click',e=>{box.hidden=false;e.currentTarget.hidden=true;box.querySelector('[data-cn]').focus()});
+  if(next!=='delivering')delete couriers[o.id];
+  if(next==='delivering'){const box=c.querySelector('.dispatch'),nx=c.querySelector('[data-next]'),cn=box.querySelector('[data-cn]'),cp=box.querySelector('[data-cp]');
+    const keep=()=>{couriers[o.id]={n:cn.value,p:cp.value};courierAt=Date.now()};
+    if(couriers[o.id]){box.hidden=false;nx.hidden=true;cn.value=couriers[o.id].n;cp.value=couriers[o.id].p}
+    box.addEventListener('input',keep);box.addEventListener('focusin',()=>{courierAt=Date.now()});
+    nx.addEventListener('click',()=>{box.hidden=false;nx.hidden=true;keep();cn.focus()});
     box.querySelector('[data-go]').addEventListener('click',e=>{const n=box.querySelector('[data-cn]').value.trim(),p=box.querySelector('[data-cp]').value.trim();
       if(p&&!/^[0-9]{8}$/.test(p))return toast('Хүргэгчийн утас 8 оронтой байна');
       doNext({status:'delivering',...(n?{courier_name:n}:{}),...(p?{courier_phone:p}:{})},e.currentTarget)});
@@ -224,7 +231,7 @@ async function render(){
   renderPw();
   try{orders=await DB.list()}catch(e){$('#sync').textContent='Холболт тасарлаа — дахин оролдож байна…';return}
   loaded=true;
-  if(pfLast)payFind(pfLast);
+  if(pfLast&&!courierTyping('#pfRes'))payFind(pfLast);
   if(viewName==='history'&&!hMonth&&hDays===0&&!hOpen&&document.activeElement!==$('#hMonth'))loadHistory();
   const fresh=orders.filter(o=>o.status==='new');
   if(fresh.length)beep(); // шинэ захиалгыг хүлээж авах хүртэл 8 секунд тутам дуугарна
@@ -233,7 +240,7 @@ async function render(){
   $('#newBanner').hidden=!fresh.length;
   $('#newText').textContent=`${fresh.length} шинэ захиалга хүлээж байна`;
   $('#sync').textContent=`Шинэчилсэн ${ubParts().hm} · 8 секунд тутам автоматаар`;
-  renderOrders();if(viewName==='overview')renderOverview();if(viewName==='map')renderMap();if(viewName==='hotel'&&!anyOpen()&&!hBusy)renderHotel();if(viewName==='staff'&&stRows.length<=50)stLoad(false,true);
+  if(!courierTyping('#kanban'))renderOrders();if(viewName==='overview')renderOverview();if(viewName==='map')renderMap();if(viewName==='hotel'&&!anyOpen()&&!hBusy)renderHotel();if(viewName==='staff'&&stRows.length<=50)stLoad(false,true);
 }
 
 /* ---------- Нууц үг сэргээх хүсэлт ---------- */
