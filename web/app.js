@@ -20,6 +20,7 @@ const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx)
 function view(v){
   $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
+  const ft=v==='hotel'&&S.HOTEL_PHONE||S.PHONE,fp=$('#fPhone');fp.href='tel:'+ft;fp.textContent=ft; // Буудал цэсэнд footer дээр буудлын утас
   if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':v==='hotel'?'hotel':'home')));
   document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',(b.dataset.place==='hotel')===(v==='hotel')));
