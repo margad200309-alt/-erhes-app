@@ -288,7 +288,7 @@ F.onsubmit=async e=>{
     if(!F.elements.address.value.trim())return bad(F.elements.address,tx('need_addr'))}
   if(!later&&!isOpen(S))return toast(tx('err_closed'));
   if(later&&!$('#slot').value)return bad($('#slot'),tx('need_slot'));
-  if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,tx('need_phone'));
+  if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,tx('need_phone'));if(!okPhone(phone))return bad(F.elements.phone,tx('bad_phone'));
   if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,tx('err_vat'));
   const dine=type==='dinein',note=F.elements.note.value.trim();
   const o={type:dine?'pickup':type,dine_in:dine,guests:dine?guests:null,scheduled_for:later?$('#slot').value:null,phone,note:dine?`Ирж идэх · ${guests} хүн${note?'. '+note:''}`:note,
@@ -455,7 +455,7 @@ function openAcc(){
     if($('#fgOpen'))$('#fgOpen').onclick=()=>openForgot(1,$('#inForm').elements.phone.value.trim());
     $('#inForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),pw=f.password.value,nm=f.name?f.name.value.trim().replace(/\s+/g,' '):'',b=$('#gIn');
       if(regMode&&nm.length<2)return bad(f.name,tx('need_name'));
-      if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));
+      if(!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));if(regMode&&!okPhone(ph))return bad(f.phone,tx('bad_phone'));
       if(pw.length<6)return bad(f.password,regMode?tx('pw_short'):tx('need_pw'));
       b.disabled=true;b.classList.add('loading');
       try{
@@ -464,7 +464,7 @@ function openAcc(){
       }catch(err){toast(AUTH_ERR(err))}finally{b.disabled=false;b.classList.remove('loading')}};
     return}
   $('#accForm').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,ph=f.phone.value.trim(),b=e.target.querySelector('button');
-    if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));
+    if(ph&&!/^[0-9]{8}$/.test(ph))return bad(f.phone,tx('need_phone'));if(ph&&ph!==p.phone&&!okPhone(ph))return bad(f.phone,tx('bad_phone'));
     b.disabled=true;const ad=f.address.value.trim(),moved=ad!==(p.address||'');
     // Хаягаа гараар өөрчилбөл хуучин газрын зургийн цэгийг хаяна (буруу газар хүргэхээс сэргийлнэ)
     const n={name:f.name.value.trim()||null,phone:ph||null,address:ad||null,lat:moved?null:p.lat??null,lng:moved?null:p.lng??null};
@@ -647,9 +647,16 @@ function setLang(l){
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 
 /* ---------- Эхлэл ---------- */
-async function load(){
-  try{MENU_NOW=(await DB.menu()).filter(m=>m.active!==false)}
-  catch(e){$('#menu').innerHTML=`<div class="empty"><span class="ei">${ic('triangle-alert')}</span><b>${tx('menu_fail')}</b><span>${tx('menu_fail_tip',{p:esc(S.PHONE)})}</span></div>`;paint();return}
+// Интернэт удаан, тасалдсан үед: 12 секунд хариу ирэхгүй бол дахин оролдоно (нийт 3 удаа)
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function tries(fn){for(let i=0;;i++)try{return await Promise.race([fn(),pause(12000).then(()=>{throw Error('timeout')})])}catch(e){if(i===2)throw e;await pause(1000+i*2000)}}
+let loading=null,menuFail=false;
+const load=()=>loading||(loading=loadMenu().finally(()=>loading=null));
+async function loadMenu(){
+  try{MENU_NOW=(await tries(()=>DB.menu())).filter(m=>m.active!==false);menuFail=false}
+  catch(e){menuFail=true;if(MENU_NOW.length)return; // өмнө ачаалсан цэс байвал хэвээр үлдээнэ
+    $('#menu').innerHTML=`<div class="empty"><span class="ei">${ic('triangle-alert')}</span><b>${tx('menu_fail')}</b><span>${tx('menu_fail_tip',{p:esc(S.PHONE)})}</span><button type="button" class="btn primary" id="mRetry">${ic('refresh-cw')}${tx('retry')}</button></div>`;
+    $('#mRetry').onclick=e=>{const b=e.currentTarget;b.disabled=true;b.classList.add('loading');load()};paint();return}
   for(const id of [...cart.keys()]){const m=item(id);if(!m||m.available===false)cart.delete(id)}
   renderMenu();if(!F.hidden)renderSummary();
 }
@@ -659,7 +666,9 @@ async function load(){
   // Хуудас дахин ачаалагдахад сагс алга болохгүй (6 цаг)
   const kept=ls.get('erkhes_cart',null);if(kept&&Date.now()-kept.at<216e5)for(const[id,q]of kept.c||[])cart.set(Number(id),Math.min(50,Number(q)||1));
   $('#demo').hidden=!DEMO;
-  try{S=await DB.settings()}catch(e){}
+  // Тохиргоо удвал цэсийг хүлээлгэхгүй: 5 секундын дараа үргэлжлүүлж, ирмэгц нь шинэчилнэ
+  let late=false;const setP=tries(()=>DB.settings()).then(x=>{S=x;if(late){paintInfo();refreshOpen();updateCart();if(!F.hidden)totals()}}).catch(()=>{});
+  await Promise.race([setP,pause(5000)]);late=true;
   paintInfo();
   for(const a of [$('#callBtn'),$('#fPhone')])a.href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;$('#fPhone').textContent=S.PHONE;
   if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
@@ -668,7 +677,8 @@ async function load(){
   renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
   $('#ahCall').href='tel:'+S.PHONE;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();
-  await Promise.all([load(),pruneGuest()]);refreshLive();initLogin();loadHotel();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
+  addEventListener('online',()=>{if(menuFail)load()});setInterval(()=>{if(menuFail&&!document.hidden)load()},15000);
+  await Promise.race([Promise.all([load(),pruneGuest()]),pause(8000)]);refreshLive();initLogin();loadHotel();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
   setInterval(()=>{if(current()==='hotel'&&!document.hidden&&!openOv())loadHotel()},60000);
 })();
 }

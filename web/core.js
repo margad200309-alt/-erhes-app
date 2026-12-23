@@ -76,3 +76,5 @@ function baseLayers(map,names=['Хиймэл дагуул','Энгийн']){
   L.control.layers({[names[0]]:sat,[names[1]]:osm},null,{position:'topright',collapsed:true}).addTo(map);
   return sat;
 }
+// Монголын утас: 8 орон, 5-9-өөр эхэлнэ (00000000, 12345678 зэрэг хуурамч дугаарыг хүлээж авахгүй)
+const okPhone=p=>/^[5-9][0-9]{7}$/.test(p);

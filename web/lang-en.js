@@ -180,6 +180,7 @@ const LANG_EN={
   err_invalid:'Please check your details.',
   err_send:'Could not send the order. Please call {p}.',
   err_lost:'The connection dropped before we got a reply. Please press again, your order will not be duplicated.',
+  bad_phone:'Please check your phone number.',
   captcha:'The robot check failed. Reload the page and try again.',
   err_net:'Please check your internet connection.',
   err_netword:'Network error',
