@@ -1,0 +1,8 @@
+# Хамгаалалтын тохиргоо. Гараар бүү зас: scripts/headers.mjs үүсгэнэ
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-hashes' 'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c=' 'sha256-fly8Z2Suy6AmDhY3ra+FNmUhb22Y0mPTFhE7hfMMTes=' 'sha256-EGB++NdlWOXbgJQfXKd6FyKEjTclu/PSAXn1qE++SfU=' 'sha256-NKAlm1u9rOn8nFcL26S4brcGyMt+C8h8gcRD8z9DO1w=' 'sha256-WF8nnDKXZH6VeqRR+xQBqF46dR5x0nNC67HRbnRqq8E=' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://swewuxxubpkuwhdifjtr.supabase.co wss://swewuxxubpkuwhdifjtr.supabase.co https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=(), payment=(), usb=()
