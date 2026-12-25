@@ -61,16 +61,15 @@ const paint=()=>{try{window.lucide&&lucide.createIcons({attrs:{'stroke-width':1.
 
 // Газрын зураг: хиймэл дагуулын зураг + зам, газрын нэрийн давхарга (Esri — түлхүүр шаардахгүй)
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
-function satLayer(map,show=true){
+function satLayer(){
   // Даланзадгадад Esri-ийн зураг z17 хүртэл л бий (z18+ нь "зураг байхгүй" гэсэн саарал дөрвөлжин өгдөг) тул цааш нь z17-г томруулна.
   // Замын давхарга z15-аас цааш хоосон. Газрын нэрийн давхарга Даланзадгадыг "Khankhongor" гэж буруу бичдэг тул ашиглахгүй.
   const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
-  const g=L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]);
-  return show?g.addTo(map):g;
+  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]);
 }
-// Хэрэглэгчийн хуудас: OpenStreetMap (үндсэн: гудамж, байр, барилгын нэртэй, байнга шинэчлэгддэг) + хиймэл дагуул сонголт (зураг нь 2021 оных)
+// Сайт, админ хоёулаа: OpenStreetMap (үндсэн: гудамж, байр, барилгын нэртэй, байнга шинэчлэгддэг) + хиймэл дагуул сонголт (зураг нь 2021 оных)
 function baseLayers(map,names=['Газрын зураг','Хиймэл дагуул']){
-  const sat=satLayer(map,false);
+  const sat=satLayer();
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
   L.control.layers({[names[0]]:osm,[names[1]]:sat},null,{position:'topright',collapsed:true}).addTo(map);
   return osm;
