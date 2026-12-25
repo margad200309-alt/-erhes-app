@@ -18,24 +18,36 @@ const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx)
 
 /* ---------- Харагдац ---------- */
 // Footer: Буудал цэсэнд буудлын нэр, утас, 24 цаг, бусад хуудсанд рестораных
-function footTel(){const h=!$('#hotelView').hidden,t=h&&S.HOTEL_PHONE||S.PHONE,f=$('#fPhone');f.href='tel:'+t;f.textContent=t;$('#fName').textContent=tx(h?'ht_name':'rest');$('#fHours').textContent=h?tx('ht_hours'):`${tx('daily')} ${S.OPEN}–${S.CLOSE}`}
+let HID='erkhes',HOME='land'; // HID: аль буудлыг үзэж байна. HOME: утасны "буцах" товчны эцсийн хуудас
+const htPhone=()=>HID==='khovuun'&&S.KHOVUUN_PHONE||S.HOTEL_PHONE||S.PHONE,htName=()=>tx(HID==='khovuun'?'place_h2':'ht_name');
+function footTel(){const h=!$('#hotelView').hidden,t=h?htPhone():S.PHONE,f=$('#fPhone');f.href='tel:'+t;f.textContent=t;$('#fName').textContent=h?htName():tx('rest');$('#fHours').textContent=h?tx('ht_hours'):`${tx('daily')} ${S.OPEN}–${S.CLOSE}`}
+// Хаягийн төгсгөл: #menu, #hotel, #khovuun. Шууд линк болно, дахин ачаалахад тэр хуудсандаа үлдэнэ
+function syncHash(v){if(/^#order=/.test(location.hash))return;const h=v==='land'?'':v==='hotel'?(HID==='khovuun'?'#khovuun':'#hotel'):'#menu';if(location.hash!==h)history.replaceState(history.state,'',location.pathname+location.search+h)}
 function view(v){
+  if(v==='land')HOME='land';document.body.classList.toggle('atLand',v==='land');$('#landView').hidden=v!=='land';lhOpen(false);
   $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
   footTel();
   if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':v==='hotel'?'hotel':'home')));
-  document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',(b.dataset.place==='hotel')===(v==='hotel')));
-  updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});holdBack();
+  document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',v!=='land'&&b.dataset.place===(v!=='hotel'?'menu':HID==='khovuun'?'khovuun':'hotel')));
+  updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});syncHash(v);holdBack();
 }
+// Хуудас солих хөдөлгөөн. Дэмждэггүй хөтөч, "хөдөлгөөн багасгах" тохиргоотой утсанд шууд солигдоно
+const RANK={land:0,menu:1,hotel:2,khovuun:3,orders:4},here=()=>current()==='hotel'?HID==='khovuun'?'khovuun':'hotel':current();
+function glide(to,fn){
+  const a=RANK[here()],b=RANK[to];
+  if(!document.startViewTransition||document.hidden||a==null||a===b||matchMedia('(prefers-reduced-motion:reduce)').matches)return fn();
+  const R=document.documentElement;R.dataset.vt=a===0?'in':b===0?'out':b>a?'next':'prev';
+  const t=document.startViewTransition(fn);t.ready.catch(()=>{});glide.t=t;t.finished.catch(()=>{}).then(()=>{if(glide.t===t)delete R.dataset.vt})}
 // Утасны "буцах" товч: эхлээд нээлттэй цонхыг хааж, дараа нь нүүр рүү буцна (сайтаас шууд гарахгүй)
 let guard=false;
 const openOv=()=>['#sheet','#cartDrawer'].find(x=>!$(x).hidden);
-function holdBack(){if(!guard&&(openOv()||current()!=='menu')){history.pushState({hold:1},'');guard=true}}
-addEventListener('popstate',()=>{guard=false;const o=openOv();
-  if(o)closeOverlay(o);else if(current()==='track'&&mine().length>1)renderOrders();else if(current()!=='menu')view('menu');
+function holdBack(){if(!guard&&(openOv()||current()!==HOME)){history.pushState({hold:1},'');guard=true}}
+addEventListener('popstate',e=>{guard=false;const o=openOv();
+  if(o)closeOverlay(o);else if(current()==='track'&&mine().length>1)renderOrders();else if(current()!==HOME){const v=HOME==='land'&&['menu','hotel'].includes(current())?'land':'menu',f=()=>view(v);e.hasUAVisualTransition?f():glide(v,f);return} // view дотроо holdBack дуудна
   holdBack()});
-const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':!$('#hotelView').hidden?'hotel':'orders';
+const current=()=>!$('#landView').hidden?'land':!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':!$('#hotelView').hidden?'hotel':'orders';
 
 /* ---------- Нээлттэй цаг ---------- */
 function refreshOpen(){
@@ -563,25 +575,27 @@ function openMine(id){const r=mine().find(x=>x.id===id);['#sheet','#cartDrawer']
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='open')d.id?openMine(d.id):view('menu');else if(d.type==='push')refreshLive()});
 
 /* ---------- Буудал: өрөөний төрөл, үнэ, зураг, сул өрөө ---------- */
-let HT=[];
-const htPhone=()=>S.HOTEL_PHONE||S.PHONE,htPrice=t=>t.price!=null?`<b>${money(t.price)}</b> ${tx('ht_night')}`:`<b>${tx('ht_ask')}</b>`;
+let HT=[],HTS=0; // HTS: 0 ачаалж байна · 1 ирсэн · -1 ирээгүй
+const htPrice=t=>t.price!=null?`<b>${money(t.price)}</b> ${tx('ht_night')}`:`<b>${tx('ht_ask')}</b>`;
 const htFree=t=>!t.total?'':Number(t.free)?`<span class="tag ok">${tx('ht_free',{n:Number(t.free)})}</span>`:`<span class="tag danger">${tx('ht_full')}</span>`;
 const htPics=t=>(Array.isArray(t.images)?t.images:[]).filter(u=>/^(https:\/\/|data:image\/)/.test(u));
 const htImg=(t,u,eager)=>`<span class="htPic"><span class="ph">${ic('bed-double')}</span>${u?`<img ${eager?'':'loading="lazy" '}alt="${tx('ht_alt',{n:esc(dn(t))})}" src="${esc(u)}">`:''}</span>`;
 const htCap=t=>t.capacity?`<li>${ic('users')}${tx('ht_cap',{n:Number(t.capacity)})}</li>`:'';
 const htAm=t=>String(t.amenities||'').split(',').map(x=>td(x.trim())).filter(Boolean);
+const htOf=h=>HT.filter(t=>hotelOf(t)===h);
 async function loadHotel(){
-  try{HT=await DB.hotel();if(LANG==='en')await DB.hotelEn().then(a=>a.forEach(x=>{const t=HT.find(y=>y.id===x.id);if(t)Object.assign(t,x)})).catch(()=>{})}catch(e){if(!HT.length)return} // SQL ажиллаагүй бол "Буудал" цэс харагдахгүй
-  const on=HT.length>0;document.querySelectorAll('[data-hotel]').forEach(x=>x.hidden=!on);
-  if(!on){if(current()==='hotel')view('menu');return}
-  const ps=HT.map(t=>t.price).filter(p=>p!=null),first=HT.find(t=>htPics(t).length)||HT[0];
+  try{HT=await DB.hotel();if(LANG==='en')await DB.hotelEn().then(a=>a.forEach(x=>{const t=HT.find(y=>y.id===x.id);if(t)Object.assign(t,x)})).catch(()=>{});HTS=1}catch(e){if(!HT.length){HTS=-1;if(current()==='hotel')renderHotel();return}} // SQL ажиллаагүй бол "Буудал" цэс харагдахгүй
+  const E=htOf('erkhes'),on=E.length>0;document.querySelectorAll('[data-hotel]').forEach(x=>x.hidden=!on);
+  if(current()==='hotel')renderHotel();if(!on)return;
+  const ps=E.map(t=>t.price).filter(p=>p!=null),first=E.find(t=>htPics(t).length)||E[0];
   $('#htCard').innerHTML=`${htImg(first,htPics(first)[0])}<span class="htCTx"><b>${tx('ht_name')}</b><span>${ps.length?tx('ht_from',{x:money(Math.min(...ps))}):tx('ht_sub')}</span></span><span class="htGo">${tx('ht_see')}${ic('chevron-right')}</span>`;
-  fixImgs($('#htCard'));if(current()==='hotel')renderHotel();paint()}
+  fixImgs($('#htCard'));paint()}
 function renderHotel(){
-  const h=$('#hotelView');
-  h.innerHTML=`<div class="htHead"><div><h1>${tx('ht_name')}</h1><p class="muted">${esc(td(S.ADDRESS))}</p></div><a class="btn primary lg" href="tel:${esc(htPhone())}">${ic('phone')}${esc(htPhone())}</a></div>
-    <div class="htGrid">${HT.map((t,i)=>`<article class="htRoom">${htImg(t,htPics(t)[0],i<2)}<div class="htTx"><div class="htTop"><h3>${esc(dn(t))}</h3>${htFree(t)}</div><ul class="htMeta">${htCap(t)}${htAm(t).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="htPr">${htPrice(t)}</p></div><button type="button" class="open" data-ht="${Number(t.id)}" aria-label="${tx('ht_aria',{n:esc(dn(t))})}"></button></article>`).join('')}</div>
-    <p class="htNote">${ic('info')}<span>${tx('ht_note')}</span></p>`;
+  const h=$('#hotelView'),kh=HID==='khovuun',L=htOf(HID),bt=(p,k)=>`<button type="button" data-place="${p}"${(p==='khovuun')===kh?' class="on"':''}>${tx(k)}</button>`;
+  h.innerHTML=`<div class="place htSw" role="group" aria-label="${tx('place_aria')}">${bt('hotel','place_h1')}${bt('khovuun','place_h2')}</div>
+    <div class="htHead"><div><h1>${htName()}</h1><p class="muted">${kh?tx('kh_addr'):esc(td(S.ADDRESS))}</p></div><a class="btn primary lg" href="tel:${esc(htPhone())}">${ic('phone')}${esc(htPhone())}</a></div>
+    ${kh?`<img class="khPic" src="img/khovuun.jpg" width="1400" height="1082" alt="${tx('kh_alt')}">`:''}${L.length?'':kh?`<div class="htAb"><p class="lSub">${tx('kh_sub')}</p><p>${tx('kh_p1')}</p><p>${tx('kh_p2')}</p><p>${tx('kh_p3')}</p></div>`:''}<div class="htGrid">${L.map((t,i)=>`<article class="htRoom">${htImg(t,htPics(t)[0],i<2)}<div class="htTx"><div class="htTop"><h3>${esc(dn(t))}</h3>${htFree(t)}</div><ul class="htMeta">${htCap(t)}${htAm(t).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="htPr">${htPrice(t)}</p></div><button type="button" class="open" data-ht="${Number(t.id)}" aria-label="${tx('ht_aria',{n:esc(dn(t))})}"></button></article>`).join('')}</div>
+    ${!L.length&&!HTS?'<div class="sk" style="height:220px;max-width:380px;margin-top:20px;border-radius:16px"></div>':`<p class="htNote">${ic('info')}<span>${tx(L.length?'ht_note':HTS<0||!kh?'ht_none':'kh_soon')}</span></p>`}`;
   h.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>openRoomType(HT.find(t=>t.id===+b.dataset.ht)));fixImgs(h);paint()}
 function openRoomType(t){
   const ps=htPics(t),sh=$('#sheetIn');
@@ -591,14 +605,27 @@ function openRoomType(t){
   const r=sh.querySelector('.htRail'),c=sh.querySelector('.htCnt');
   if(c){r.onscroll=()=>{c.textContent=`${Math.round(r.scrollLeft/r.clientWidth)+1} / ${ps.length}`};sh.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=(Math.round(r.scrollLeft/r.clientWidth)+ +b.dataset.go+ps.length)%ps.length;r.scrollTo({left:n*r.clientWidth,behavior:'smooth'})})}
   sh.setAttribute('aria-label',tx('ht_det'));fixImgs(sh);paint();openOverlay('#sheet')}
-function openHotel(){renderHotel();view('hotel');loadHotel()}
-$('#htCard').onclick=openHotel;
-document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>b.dataset.place==='hotel'?openHotel():view('menu'));
+function openHotel(h){HID=h==='khovuun'?h:'erkhes';renderHotel();view('hotel');loadHotel()}
+$('#htCard').onclick=()=>glide('hotel',()=>openHotel());
+const goPlace=p=>p==='menu'?view('menu'):openHotel(p);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-place]');if(b)glide(b.dataset.place,()=>goPlace(b.dataset.place))});
+
+/* ---------- Нүүр (танилцуулга) хуудас ---------- */
+function lhOpen(on){$('#lhMenu').classList.toggle('open',on);$('#lhBurger').setAttribute('aria-expanded',on)}
+$('#lhBurger').onclick=()=>lhOpen(!$('#lhMenu').classList.contains('open'));
+document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{lhOpen(false);$('#'+b.dataset.to).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+addEventListener('keydown',e=>{if(e.key==='Escape')lhOpen(false)});
+// Утсан дээр буудлын урт тайлбарыг хураангуй харуулж, товчоор дэлгэнэ
+document.querySelectorAll('.lMore').forEach(b=>b.onclick=()=>{b.setAttribute('aria-expanded','true');b.closest('article').classList.add('more')});
+function paintLand(){
+  const T={r:S.PHONE,h:S.HOTEL_PHONE||S.PHONE,k:S.KHOVUUN_PHONE||S.HOTEL_PHONE||S.PHONE};
+  document.querySelectorAll('[data-tel]').forEach(a=>{const t=String(T[a.dataset.tel]);a.href='tel:'+t;a.textContent=t.replace(/^(\d{4})(\d{4})$/,'$1-$2')});
+  $('#lcHours').textContent=`${tx('daily')} ${S.OPEN}–${S.CLOSE}`;$('#lcAddr').textContent=td(S.ADDRESS);$('#lcMap').href='https://www.google.com/maps/dir/?api=1&destination='+S.CENTER.join(',')}
 
 /* Доод навигаци */
 const goSearch=()=>{view('menu');setTimeout(()=>{$('#menuTop').scrollIntoView({behavior:'smooth'});$('#q').focus({preventScroll:true})},50)};
 $('#bnav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;
-  if(t==='home')view('menu');else if(t==='search')goSearch();else if(t==='cart')openCart();else if(t==='hotel')openHotel();else renderOrders()};
+  if(t==='home')glide('menu',()=>view('menu'));else if(t==='search')goSearch();else if(t==='cart')openCart();else if(t==='hotel')glide('hotel',()=>openHotel());else glide('orders',()=>{renderOrders()})};
 $('#fakeSearch').onclick=goSearch;
 $('#addrBtn').onclick=()=>toast(tx('addr_later'),'ok');
 
@@ -609,7 +636,7 @@ function paintInfo(){
   $('#optFee').textContent=tx('fee_range',{a:money(S.ZONES[0].fee),b:money(S.ZONES.at(-1).fee)});
   $('#tagline').textContent=td(S.TAGLINE||'');$('#fAddr').textContent=td(S.ADDRESS);
   $('#pickupBox').innerHTML=`<span><b>${esc(td(S.NAME))}</b><span>${esc(td(S.ADDRESS))}</span></span><a class="btn secondary sm" href="https://www.google.com/maps/dir/?api=1&destination=${S.CENTER.join(',')}" target="_blank" rel="noopener">${ic('navigation')}${tx('directions')}</a>`;
-  $('#promoSub').textContent=tx('promo_sub',{x:money(S.ZONES[0].fee)});footTel();
+  $('#promoSub').textContent=tx('promo_sub',{x:money(S.ZONES[0].fee)});footTel();paintLand();
 }
 /* ---------- Хэл солих ---------- */
 // Зөвхөн дэлгэцийн бичгийг дахин зурна. Сагс, бөглөсөн маягт, сонголт хэвээр үлдэнэ
@@ -646,6 +673,7 @@ async function loadMenu(){
 }
 (async()=>{
   applyLang();
+  {const m=location.hash.match(/^#(menu|hotel|khovuun|order)\b/);if(m){HOME='menu';goPlace(m[1]==='order'?'menu':m[1])}} // шууд линкээр орсон бол нүүр хуудсыг алгасна
   if(LANG==='en')$('#addrTx').textContent=tx('city');
   // Хуудас дахин ачаалагдахад сагс алга болохгүй (6 цаг)
   const kept=ls.get('erkhes_cart',null);if(kept&&Date.now()-kept.at<216e5)for(const[id,q]of kept.c||[])cart.set(Number(id),Math.min(50,Number(q)||1));
@@ -658,7 +686,7 @@ async function loadMenu(){
   if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
   if(S.HERO_IMG){const h=$('#heroImg');h.onerror=()=>h.remove();h.src=S.HERO_IMG}else $('#heroImg').remove();
   heroVideo();
-  $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
+  $('#home-link').onclick=e=>{e.preventDefault();glide('land',()=>view('land'))};
   renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
   $('#ahCall').href='tel:'+S.PHONE;
   if(S.HERO_IMG){const pi=$('#promoImg');pi.onerror=()=>pi.remove();pi.src=S.HERO_IMG}else $('#promoImg').remove();

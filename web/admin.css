@@ -421,3 +421,5 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
 @media(max-width:600px){.stH{grid-template-columns:1fr auto;gap:2px 12px}.stH time{grid-column:2;grid-row:1}.stH b{grid-row:1}.stH span{grid-column:1/-1}}
 @media(min-width:521px) and (max-width:959px){.sNav:has(#navStaff:not([hidden])) button:not(.on) span{display:none}}
 .humanBox:not(:empty){margin-top:12px}
+/* Буудал сонгох */
+.hotelSeg{display:flex;max-width:420px;margin-bottom:var(--s4)}.hotelSeg label{flex:1}.hotelSeg span{justify-content:center;min-height:44px}.hotelSeg input:checked+span{background:var(--navy,#0b1f3a);color:#fff}

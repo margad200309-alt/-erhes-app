@@ -12,6 +12,8 @@ function demoPoints(phone,name,delta,reason){const a=ls.get(LK,[]);let l=a.find(
   if(!l){l={phone,name:null,points:0,stays:0,redeemed:0,created_at:now};a.push(l)}if(name)l.name=name;const before=l.points;
   l.points+=delta;if(reason==='stay')l.stays++;if(reason==='redeem')l.redeemed++;l.updated_at=now;const reached=before<100&&l.points>=100;if(reached)l.notified_at=now;
   ls.set(LK,a);return{...l,reached,sent:0}}
+// Аль буудлынх вэ: 'erkhes' (анхны утга, 022 ажиллаагүй үед ч) эсвэл 'khovuun'
+const hotelOf=x=>x.hotel||'erkhes',hotelRow=h=>h&&h!=='erkhes'?{hotel:h}:{};
 const demoMenu=()=>ls.get(MK,MENU);
 const fromRow=m=>({id:m.id,cat:m.category,name:m.name,price:m.price,img:m.img,desc:m.description,ingredients:m.ingredients,portion:m.portion,active:m.active,available:m.available,name_en:m.name_en,description_en:m.description_en});
 // Англи багана (015_angli.sql) баазад байгаа үед л илгээнэ
@@ -149,7 +151,7 @@ const DB={
   /* ---------- Өрөөний төрөл (сайтын "Буудал" цэс) ---------- */
   // Сайт: зөвхөн идэвхтэй төрөл + сул өрөөний тоо. Зочны мэдээлэл хэзээ ч ирэхгүй
   async hotel(){
-    if(DEMO){const r=ls.get(RK,DEMO_ROOMS);return ls.get(TK,DEMO_TYPES).filter(t=>t.active!==false).map(t=>{const a=r.filter(x=>x.type===t.name);return{...t,total:a.length,free:a.filter(x=>x.status==='free').length}})}
+    if(DEMO){const r=ls.get(RK,DEMO_ROOMS);return ls.get(TK,DEMO_TYPES).filter(t=>t.active!==false).map(t=>{const a=r.filter(x=>x.type===t.name&&hotelOf(x)===hotelOf(t));return{...t,total:a.length,free:a.filter(x=>x.status==='free').length}})}
     const{data,error}=await sb.rpc('hotel_rooms');if(error)throw error;return data||[];
   },
   // Өрөөний англи нэр, тайлбар: зөвхөн англи хэл дээр дуудна
@@ -159,9 +161,9 @@ const DB={
     const{data,error}=await sb.from('hotel_room_types').select('*').order('sort').order('id');if(error)throw error;return data;
   },
   async saveRoomType(t){
-    const row={name:t.name,price:t.price,capacity:t.capacity,amenities:t.amenities||null,description:t.description||null,images:t.images||[],active:t.active!==false,...enRow(t)};
-    if(DEMO){const a=ls.get(TK,DEMO_TYPES);if(a.some(x=>x.id!==t.id&&x.name===t.name))throw Error('duplicate');
-      const o=a.find(x=>x.id===t.id);if(o){const r=ls.get(RK,DEMO_ROOMS);r.forEach(x=>{if(x.type===o.name)x.type=t.name});ls.set(RK,r);Object.assign(o,row)}else a.push({...row,id:Math.max(0,...a.map(x=>x.id))+1});ls.set(TK,a);return}
+    const row={name:t.name,price:t.price,capacity:t.capacity,amenities:t.amenities||null,description:t.description||null,images:t.images||[],active:t.active!==false,...(t.id?{}:hotelRow(t.hotel)),...enRow(t)};
+    if(DEMO){const a=ls.get(TK,DEMO_TYPES);if(a.some(x=>x.id!==t.id&&x.name===t.name&&hotelOf(x)===hotelOf(t)))throw Error('duplicate');
+      const o=a.find(x=>x.id===t.id);if(o){const r=ls.get(RK,DEMO_ROOMS);r.forEach(x=>{if(x.type===o.name&&hotelOf(x)===hotelOf(o))x.type=t.name});ls.set(RK,r);Object.assign(o,row)}else a.push({...row,id:Math.max(0,...a.map(x=>x.id))+1,...hotelRow(t.hotel)});ls.set(TK,a);return}
     const{error}=t.id?await sb.from('hotel_room_types').update({...row,updated_at:new Date().toISOString()}).eq('id',t.id):await sb.from('hotel_room_types').insert(row);if(error)throw error;
   },
   async deleteRoomType(id){
@@ -174,12 +176,12 @@ const DB={
     if(DEMO)return ls.get(RK,DEMO_ROOMS).slice().sort((a,b)=>a.sort-b.sort);
     const{data,error}=await sb.from('rooms').select('*').order('sort').order('number');if(error)throw error;return data;
   },
-  async addRoom(number){
-    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);if(a.some(y=>String(y.number)===number))throw Error('room_dup');a.push({id:Math.max(0,...a.map(y=>y.id))+1,number,type:'Стандарт',status:'free',sort:parseInt(number)||999});ls.set(RK,a);return}
-    const{error}=await sb.from('rooms').insert({number,type:'Стандарт',sort:parseInt(number)||999});if(error)throw error;
+  async addRoom(number,hotel,type='Стандарт'){
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);if(a.some(y=>String(y.number)===number&&hotelOf(y)===hotelOf({hotel})))throw Error('room_dup');a.push({id:Math.max(0,...a.map(y=>y.id))+1,number,type,status:'free',sort:parseInt(number)||999,...hotelRow(hotel)});ls.set(RK,a);return}
+    const{error}=await sb.from('rooms').insert({number,type,sort:parseInt(number)||999,...hotelRow(hotel)});if(error)throw error;
   },
   async updateRoom(id,r){
-    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);if(a.some(y=>y.id!==id&&String(y.number)===r.number))throw Error('room_dup');Object.assign(a.find(y=>y.id===id),r,{sort:parseInt(r.number)||999});ls.set(RK,a);return}
+    if(DEMO){const a=ls.get(RK,DEMO_ROOMS);const o=a.find(y=>y.id===id);if(a.some(y=>y.id!==id&&String(y.number)===r.number&&hotelOf(y)===hotelOf(o)))throw Error('room_dup');Object.assign(o,r,{sort:parseInt(r.number)||999});ls.set(RK,a);return}
     const{error}=await sb.from('rooms').update({...r,sort:parseInt(r.number)||999,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;
   },
   async deleteRoom(id){

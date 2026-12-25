@@ -3,7 +3,7 @@
 <link rel="icon" type="image/png" href="logo.png"><link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Эрхэс Админ"><meta name="theme-color" content="#0b1f3a">
 <meta name="claude:search" content="Restaurant management dashboard with a sidebar, today's sales overview, a three-column order board with sound alerts and status actions, and a menu manager with availability switches and an edit panel. Deep blue and white look in Mongolian.">
 <link rel="stylesheet" href="lib/leaflet-1.9.4.css">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="base.css?v=20261225b"><link rel="stylesheet" href="admin.css?v=20261225b">
 </head><body class="adm">
 <div class="loginWrap" id="login" hidden><form class="panel loginCard" id="loginForm">
   <div class="lgBrand"><img class="lgLogo" src="logo.png" alt="Эрхэс зочид буудал"><div><b>Эрхэс</b><small>Удирдлагын самбар</small></div></div>
@@ -79,6 +79,7 @@
         <div class="mapSide"><div class="panel"><h2 class="pTitle">Хүргэх захиалга</h2><div id="mapList"></div></div></div></div>
     </section>
     <section class="view" id="v-hotel" hidden>
+      <div class="seg hotelSeg" id="hotelSeg" role="group" aria-label="Буудал сонгох"><label><input type="radio" name="hsel" value="erkhes" checked><span>Эрхэс буудал</span></label><label><input type="radio" name="hsel" value="khovuun"><span>Хөвүүн буудал</span></label></div>
       <div class="panel">
         <div class="pfHead"><span class="pfIc" style="background:var(--ok-100);color:var(--ok)"><i data-lucide="bed-double"></i></span><div style="flex:1"><h2 class="pTitle">Өрөөнүүд</h2><p class="muted small" id="roomSum"></p></div>
           <div class="legend"><span><i class="lg ok"></i>Сул</span><span><i class="lg bad"></i>Хүнтэй</span></div>
@@ -209,5 +210,5 @@
 <script src="lib/lucide-0.460.0.min.js"></script>
 <script src="lib/leaflet-1.9.4.js"></script>
 <script src="lib/supabase-2.120.1.js"></script>
-<script src="config.js"></script><script src="human.js"></script><script src="core.js"></script><script src="menu.js"></script><script src="landmarks.js"></script><script src="db.js"></script><script src="admin.js"></script>
+<script src="config.js?v=20261225b"></script><script src="human.js?v=20261225b"></script><script src="core.js?v=20261225b"></script><script src="menu.js?v=20261225b"></script><script src="landmarks.js?v=20261225b"></script><script src="db.js?v=20261225b"></script><script src="admin.js?v=20261225b"></script>
 </body></html>

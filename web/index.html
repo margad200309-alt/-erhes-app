@@ -9,10 +9,11 @@
 <meta property="og:image" content="https://erkhesgobi.mn/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1f3a"><link rel="apple-touch-icon" href="img/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Эрхэс">
-<meta name="claude:search" content="Restaurant online ordering site with a hero, featured dishes, sticky category navigation, dish detail sheet, cart drawer, checkout with delivery map zones, scheduled time and payment options, and live order tracking. Deep blue and white brand look in Mongolian.">
+<meta name="claude:search" content="Welcome page for a restaurant and two hotels with a night photo of the town gate, about text and contacts, leading to hotel room pages and a restaurant online ordering site with a hero, featured dishes, sticky category navigation, dish detail sheet, cart drawer, checkout with delivery map zones, scheduled time and payment options, and live order tracking. Deep blue and white brand look in Mongolian.">
 <link rel="stylesheet" href="lib/leaflet-1.9.4.css">
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="app.css?v=20261225a">
-</head><body>
+<link rel="stylesheet" href="base.css?v=20261225b"><link rel="stylesheet" href="app.css?v=20261225b">
+</head><body class="atLand">
+<script>if(/^#(menu|hotel|khovuun|order=)/.test(location.hash))document.body.className=''</script>
 <p class="demo" id="demo" hidden data-i18n="demo_note">Туршилтын горим: захиалга зөвхөн энэ төхөөрөмж дээр хадгалагдана · <a href="admin.html" data-i18n="demo_link">Рестораны самбар</a></p>
 
 <header class="nav"><div class="wrap navIn">
@@ -20,7 +21,7 @@
     <span class="logo"><img id="logo" alt=""><span class="logoFb" aria-hidden="true">Э</span></span>
     <span class="brandTx"><b data-i18n="brand">Эрхэс</b><small id="brandSub" data-i18n="city">Даланзадгад</small></span>
   </a>
-  <div class="place" data-hotel hidden role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="hotel">Буудал</button></div>
+  <div class="place" data-hotel hidden role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="place_h1">Эрхэс буудал</button><button type="button" data-place="khovuun" data-i18n="place_h2">Хөвүүн буудал</button></div>
   <div class="navR">
     <div class="langSw" role="group" aria-label="Хэл сонгох" data-i18n-aria="lang_label"><button type="button" data-lang="mn" class="on" aria-pressed="true" aria-label="Монгол" title="Монгол"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#da2032" d="M0 0h24v16H0z"/><path fill="#0066b3" d="M8 0h8v16H8z"/><path fill="#ffd900" d="M2.4 7h.9v6.4h-.9zM4.7 7h.9v6.4h-.9zM3.35 11.3h1.3v.6h-1.3zM3.35 7.6h1.3v.6h-1.3z"/><circle cx="4" cy="4.6" r="1.1" fill="#ffd900"/><circle cx="4" cy="9.7" r=".85" fill="#ffd900"/></svg></button><button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg></button></div>
     <span class="status" id="openBadge"></span>
@@ -31,9 +32,47 @@
 </div></header>
 <div class="closed" id="closedNote" hidden></div>
 
-<div class="placeBar" data-hotel hidden><div class="place" role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="hotel">Буудал</button></div></div>
+<div class="placeBar" data-hotel hidden><div class="place" role="group" aria-label="Ресторан эсвэл буудал" data-i18n-aria="place_aria"><button type="button" data-place="menu" class="on" data-i18n="restaurant">Ресторан</button><button type="button" data-place="hotel" data-i18n="place_h1">Эрхэс буудал</button><button type="button" data-place="khovuun" data-i18n="place_h2">Хөвүүн буудал</button></div></div>
 <main id="main">
-<div id="homeView">
+<div id="landView" class="land">
+  <section class="lh">
+    <picture><source media="(max-width:759px)" srcset="img/gate-phone.jpg"><img class="lhImg" src="img/gate-wide.jpg" width="1600" height="742" alt="Даланзадгад хотын хаалга, үдшийн гэрэлд" data-i18n-alt="ld_gate" fetchpriority="high"></picture>
+    <header class="lhNav">
+      <span class="lhBrand"><img src="logo.png" alt="" width="46" height="46"><b data-i18n="brand">Эрхэс</b></span>
+      <nav id="lhMenu" aria-label="Хуудасны цэс" data-i18n-aria="ld_nav"><button type="button" data-place="menu" data-i18n="rest">Эрхэс ресторан</button><button type="button" data-place="hotel" data-i18n="place_h1">Эрхэс буудал</button><button type="button" data-place="khovuun" data-i18n="place_h2">Хөвүүн буудал</button><button type="button" data-to="about" data-i18n="ld_about">Бидний тухай</button><button type="button" data-to="contact" data-i18n="ld_contact">Холбоо барих</button></nav>
+      <div class="langSw" role="group" aria-label="Хэл сонгох" data-i18n-aria="lang_label"><button type="button" data-lang="mn" class="on" aria-pressed="true" aria-label="Монгол" title="Монгол"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#da2032" d="M0 0h24v16H0z"/><path fill="#0066b3" d="M8 0h8v16H8z"/><path fill="#ffd900" d="M2.4 7h.9v6.4h-.9zM4.7 7h.9v6.4h-.9zM3.35 11.3h1.3v.6h-1.3zM3.35 7.6h1.3v.6h-1.3z"/><circle cx="4" cy="4.6" r="1.1" fill="#ffd900"/><circle cx="4" cy="9.7" r=".85" fill="#ffd900"/></svg></button><button type="button" data-lang="en" aria-pressed="false" aria-label="English" title="English"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.3" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg></button></div>
+      <button type="button" class="lhBurger" id="lhBurger" aria-expanded="false" aria-controls="lhMenu" aria-label="Цэс нээх" data-i18n-aria="ld_menu"><i data-lucide="menu"></i></button>
+    </header>
+    <div class="lhTx"><h1 data-i18n="ld_h">Даланзадгадад тавтай морил</h1><p data-i18n="ld_sub">Эрхэс ресторан · Эрхэс буудал · Хөвүүн буудал</p>
+      <div class="lhGo">
+        <button type="button" class="gold" data-place="menu"><span><b data-i18n="rest">Эрхэс ресторан</b><small data-i18n="ld_r_sub">Цэс үзэх, хоол захиалах</small></span><i data-lucide="arrow-right"></i></button>
+        <button type="button" data-place="hotel"><span><b data-i18n="place_h1">Эрхэс буудал</b><small data-i18n="ld_h_sub">Өрөө, үнэ үзэх</small></span><i data-lucide="arrow-right"></i></button>
+        <button type="button" data-place="khovuun"><span><b data-i18n="place_h2">Хөвүүн буудал</b><small data-i18n="ld_k_sub">Тусдаа хашаатай, тайван орчин</small></span><i data-lucide="arrow-right"></i></button>
+      </div></div>
+  </section>
+  <section class="lAbout" id="about"><div class="wrap lCo">
+    <div><h2 data-i18n="co_name">ШҮТЭЭН НОЁН ХХК</h2><p class="lSub" data-i18n="co_sub">Говийн зүрхэнд орших зочломтгой үйлчилгээний уламжлал</p></div>
+    <div class="lTxt"><p data-i18n="co_p1">2009 онд байгуулагдсан Шүтээн Ноён ХХК нь Өмнөговь аймгийн Даланзадгад хотод үйл ажиллагаа явуулдаг зочлох үйлчилгээний компани бөгөөд Эрхэс буудал, ресторан болон Хөвүүн буудлыг ажиллуулж байна.</p><p data-i18n="co_p2">Буудал, рестораны чиглэлээр олон жилийн туршлага хуримтлуулсан бид тав тухтай байрлах орчин, чанартай Монгол болон Европ хоол, найрсаг дотно үйлчилгээг зочдодоо хүргэдэг.</p><p data-i18n="co_p3">Даланзадгад хотын төвөөс эхлээд уудам Говийн үзэсгэлэнт байгаль хүртэл бид зочин бүрийн аяллыг мартагдашгүй байлгахыг зорьдог.</p><p class="lEnd" data-i18n="co_end">Говийг нээж, бидэнтэй хамт тухлан саатаарай.</p></div>
+  </div></section>
+  <section class="lEk"><h2 class="wrap" data-i18n="two">Хоёр буудал. Зочломтгой үйлчилгээний нэг уламжлал.</h2>
+    <div class="lEkG"><img src="img/hall.jpg" width="1000" height="750" alt="Эрхэс ресторан" data-i18n-alt="rest" loading="lazy">
+    <article><h3 data-i18n="ek_name">ЭРХЭС БУУДАЛ, РЕСТОРАН</h3><p class="lSub" data-i18n="ek_sub">Даланзадгад дахь зочлох үйлчилгээний анхдагчдын нэг</p><div class="lTxt"><p data-i18n="ek_p1">Даланзадгадад олон жил үйл ажиллагаа явуулж буй Эрхэс буудал, ресторан нь хотын анхны зочлох үйлчилгээний газруудын нэг бөгөөд 2009 оноос хойш зочдоо угтаж байна.</p><div class="lRest" id="ekRest"><p data-i18n="ek_p2">Даланзадгад хотын төвд байрлах тул төрийн байгууллага, худалдааны төв, хотын үндсэн үйлчилгээний газруудад ойр. Ажлаар яваа болон аялж буй зочдод нэн тохиромжтой.</p><p data-i18n="ek_p3">Тав тухтай 13 өрөөнд та тухлан амарч, ресторанд маань туршлагатай, найрсаг хамт олны маань хичээнгүйлэн бэлтгэсэн Монгол, Европ хоолноос сонгон зооглоорой.</p><p data-i18n="ek_p4">Олон жилийн туршлага, чанарыг эрхэмлэх зарчмаараа Эрхэс нь Даланзадгадад байрлаж, хооллох итгэлтэй газар хэвээр байна.</p></div><p class="lEnd" data-i18n="ek_end">Монгол зочломтгой зангийн өв уламжлалыг мэдрээрэй.</p></div><button type="button" class="lMore" aria-expanded="false" aria-controls="ekRest"><span data-i18n="ld_more">Дэлгэрэнгүй унших</span><i data-lucide="chevron-down"></i></button><div class="lBt"><button type="button" class="btn primary lg" data-place="hotel" data-i18n="ld_h_sub">Өрөө, үнэ үзэх</button><button type="button" class="btn secondary lg" data-place="menu" data-i18n="ld_r_sub">Цэс үзэх, хоол захиалах</button></div></article></div></section>
+  <section class="lKh"><div class="lEkG">
+    <article><h3 data-i18n="kh_name">ХӨВҮҮН БУУДАЛ</h3><p class="lSub" data-i18n="kh_sub">Хувийн орон зай, тав тух, орчин үеийн үйлчилгээ</p>
+    <div class="lTxt"><p data-i18n="kh_p1">2023 онд 15 өрөөтэйгөөр нээгдсэн Хөвүүн буудал нь орчин үеийн тав тухыг амар тайван, хувийн орчинтой хослуулсан, Даланзадгад дахь өвөрмөц буудал юм.</p><div class="lRest" id="khRest"><p data-i18n="kh_p2">Хотын төвд ойр байрлах Хөвүүн нь өөрийн битүү хашаатай тул зочид хөл хөдөлгөөнт гудамжнаас ангид, илүү нам гүм орчинд амарна.</p><p data-i18n="kh_p3">Тав тух, хувийн орон зай, анхаарал халамжтай үйлчилгээг эрхэмлэдэг аялагчдад зориулсан Хөвүүн буудал нь ажил, аялал эсвэл Говийн үзэсгэлэнт байгалиар зугаалсан өдрийн дараа тайван амрахад тохиромжтой.</p></div><p class="lEnd" data-i18n="kh_end">Даланзадгадын зүрхэнд орших таны амар тайван буйр.</p></div><button type="button" class="lMore" aria-expanded="false" aria-controls="khRest"><span data-i18n="ld_more">Дэлгэрэнгүй унших</span><i data-lucide="chevron-down"></i></button><div class="lBt"><button type="button" class="btn gold lg" data-place="khovuun" data-i18n="ld_h_sub">Өрөө, үнэ үзэх</button></div></article>
+    <img src="img/khovuun.jpg" width="1400" height="1082" alt="Хөвүүн буудлын барилга шөнийн гэрэлд" data-i18n-alt="kh_alt" loading="lazy">
+  </div></section>
+  <section class="lCt" id="contact"><div class="wrap"><h2 data-i18n="ld_contact">Холбоо барих</h2>
+    <div class="lCtG">
+      <div><b data-i18n="rest">Эрхэс ресторан</b><a data-tel="r"></a><span id="lcHours"></span></div>
+      <div><b data-i18n="place_h1">Эрхэс буудал</b><a data-tel="h"></a><span data-i18n="ht_hours">Өдөр бүр 24 цаг</span></div>
+      <div><b data-i18n="place_h2">Хөвүүн буудал</b><a data-tel="k"></a><span data-i18n="kh_addr">Даланзадгад, хотын төвийн ойролцоо</span></div>
+      <div><b id="lcAddr"></b><a id="lcMap" target="_blank" rel="noopener" data-i18n="directions">Зам заах</a></div>
+    </div>
+  </div></section>
+  <div class="lPrB"><div class="wrap"><p class="lPr"><a href="privacy.html" target="_blank" rel="noopener" data-i18n="privacy">Нууцлалын бодлого</a><a href="privacy.html#terms" target="_blank" rel="noopener" data-i18n="terms">Үйлчилгээний нөхцөл</a></p></div></div>
+</div>
+<div id="homeView" hidden>
   <section class="appHead"><div class="wrap">
     <div class="ahTop"><button type="button" class="addr" id="addrBtn"><span class="ai"><i data-lucide="map-pin"></i></span><span><small data-i18n="deliver_to">Хүргэх хаяг</small><b id="addrTx">Даланзадгад</b></span><i data-lucide="chevron-down"></i></button>
       <a class="ahCall" id="ahCall" href="tel:77553608" aria-label="Ресторан руу залгах" data-i18n-aria="call_rest_aria"><i data-lucide="phone"></i></a></div>
@@ -187,5 +226,5 @@
 <script src="lib/lucide-0.460.0.min.js"></script>
 <script src="lib/leaflet-1.9.4.js"></script>
 <script src="lib/supabase-2.120.1.js"></script>
-<script src="config.js?v=20261225a"></script><script src="human.js"></script><script src="core.js"></script><script src="lang-mn.js?v=20261225a"></script><script src="lang-en.js?v=20261225a"></script><script src="i18n.js"></script><script src="menu.js"></script><script src="landmarks.js"></script><script src="db.js"></script><script src="app.js?v=20261225a"></script>
+<script src="config.js?v=20261225b"></script><script src="human.js?v=20261225b"></script><script src="core.js?v=20261225b"></script><script src="lang-mn.js?v=20261225b"></script><script src="lang-en.js?v=20261225b"></script><script src="i18n.js?v=20261225b"></script><script src="menu.js?v=20261225b"></script><script src="landmarks.js?v=20261225b"></script><script src="db.js?v=20261225b"></script><script src="app.js?v=20261225b"></script>
 </body></html>
