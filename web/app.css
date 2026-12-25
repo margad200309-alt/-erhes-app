@@ -607,3 +607,5 @@ main{flex:1 0 auto}
 @media(max-width:639px){.navR>.navAcc{flex:none;width:44px;padding:0}.navAcc span{display:none}.navAcc svg{display:block;width:20px;height:20px}}
 @media(min-width:640px) and (max-width:819px){.navTrack:not(.idle){width:44px;padding:0}.navTrack:not(.idle) span{display:none}}
 .humanBox:not(:empty){margin-top:12px}
+
+.pinDot{display:block;width:18px;height:18px;border-radius:50%;background:#1f3a99;border:3px solid #fff;box-shadow:0 2px 8px rgb(0 0 0/.3)}

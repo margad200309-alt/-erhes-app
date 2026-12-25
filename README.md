@@ -64,6 +64,17 @@ supabase/
 
 Захиалгын үнэ, хүргэлтийн төлбөрийг сервер (`place_order` функц) өөрөө дахин тооцдог тул аппаас ирсэн үнэд итгэхгүй.
 
+## Google Maps (вебийн газрын зураг)
+
+Вебийн гурван газрын зураг (хүргэлтийн цэг сонгох, захиалга хянах, админ) `web/maps.js`-ээр дамжина. `web/config.js`-ийн `GOOGLE_MAPS_KEY` хоосон бол өмнөх газрын зураг (OpenStreetMap), түлхүүр байвал Google Maps-ийн сүүлийн хувилбар (`v=weekly`) ажиллана. Түлхүүр буруу, billing асаагүй, эсвэл Google ачаалагдаагүй үед өөрөө OpenStreetMap руу буцна.
+
+Түлхүүр авах:
+1. console.cloud.google.com дээр төсөл үүсгэж, billing (карт) холбоно. Сар бүр ямар нэгэн хэмжээний үнэгүй эрх бий.
+2. APIs & Services → Library → **Maps JavaScript API**-г идэвхжүүлнэ.
+3. Credentials → Create credentials → API key. Түлхүүрийг заавал хязгаарлана: Application restrictions = Websites, `https://erkhesgobi.mn/*`, `https://*.erkhesgobi.mn/*` (бусад түлхүүр нийтэд харагдана); API restrictions = Maps JavaScript API.
+4. Түлхүүрийг `GOOGLE_MAPS_KEY`-д бичиж `main` руу push хийнэ.
+5. Заавал биш: Map management → Map ID (JavaScript, Vector) үүсгээд `GOOGLE_MAP_ID`-д бичвэл өөрийн загвар тавьж болно. Хоосон бол туршилтын `DEMO_MAP_ID` ашиглана.
+
 ## Дэлгүүрт нийтлэх
 
 ```bash

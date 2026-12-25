@@ -1,6 +1,6 @@
 {
 const $=s=>document.querySelector(s),F=$('#checkoutView');
-let S=CONFIG,MENU_NOW=[],map,pin,pos=null,trackTimer,lastFocus=null,tmap=null,liveD=null;
+let S=CONFIG,MENU_NOW=[],map,pin,restM,pos=null,trackTimer,lastFocus=null,tmap=null,liveD=null;
 const cart=new Map(),ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
 const PAY_IC={cash:'banknote',transfer:'landmark',qpay:'qr-code'};
 const PAY_SUB=()=>({cash:tx('pay_cash_sub'),transfer:tx('pay_transfer_sub'),qpay:tx('pay_qpay_sub')});
@@ -23,7 +23,7 @@ function view(v){
   $('#homeView').hidden=v!=='menu';F.hidden=v!=='checkout';$('#trackView').hidden=v!=='track';$('#ordersView').hidden=v!=='orders';$('#hotelView').hidden=v!=='hotel';
   $('.foot').hidden=v==='track';
   footTel();
-  if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.remove();tmap=null}}
+  if(v!=='track'){clearInterval(trackTimer);if(tmap){tmap.destroy();tmap=null}}
   document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(v==='orders'||v==='track'?'orders':v==='hotel'?'hotel':'home')));
   document.querySelectorAll('[data-place]').forEach(b=>b.classList.toggle('on',(b.dataset.place==='hotel')===(v==='hotel')));
   updateCart();renderLive();if(v==='menu'||v==='orders')refreshLive();scrollTo({top:0,behavior:'instant'});holdBack();
@@ -204,18 +204,16 @@ function totals(){
 }
 const paintLegend=()=>{$('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]}"></i>${i?S.ZONES[i-1].km:0}–${z.km} ${tx('km')} · ${money(z.fee)}</span>`).join('');};
 function initMap(){
-  if(map){setTimeout(()=>map.invalidateSize(),60);return}
-  map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
-  baseLayers(map,[tx('plain'),tx('sat')]);
-  [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillColor:ZC[i],fillOpacity:.06,interactive:false}).addTo(map)});
-  L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip(tx('rest'));
-  map.fitBounds(L.latLng(S.CENTER).toBounds(S.ZONES.at(-1).km*2000));
-  map.on('click',e=>setPos(e.latlng));
+  if(map){setTimeout(()=>map.resize(),60);return}
+  map=MapKit.create('#map',{center:S.CENTER,zoom:14,bounds:S.BOUNDS,wheel:false,names:[tx('plain'),tx('sat')],onClick:setPos});
+  [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;map.circle(S.CENTER,z.km*1000,ZC[i],.06)});
+  restM=map.marker(S.CENTER,{html:'<span class="pinDot"></span>',size:[24,24],anchor:'c',tip:tx('rest')});
+  map.fitRadius(S.CENTER,S.ZONES.at(-1).km*1000);
   paintLegend();
-  setTimeout(()=>map.invalidateSize(),60);
+  setTimeout(()=>map.resize(),60);
 }
 function setPos(ll){
-  pos=ll;if(pin)pin.setLatLng(ll);else{pin=L.marker(ll,{draggable:true,icon:L.divIcon({className:'',html:`<span class="pinHome">${ic('house')}</span>`,iconSize:[40,40],iconAnchor:[20,40]})}).addTo(map);pin.on('dragend',()=>setPos(pin.getLatLng()));paint()}
+  pos=ll;if(pin)pin.set(ll);else{pin=map.marker(ll,{html:`<span class="pinHome">${ic('house')}</span>`,size:[40,40],anchor:'b',drag:setPos});paint()}
   const d=km(S.CENTER,[ll.lat,ll.lng]),z=zoneOf(S,d);
   $('#zoneInfo').className='zone '+(z<0?'bad':'ok');
   const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">${tx('nearby')} ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} ${tx('m')})`}</span>`:'';
@@ -230,7 +228,7 @@ function syncType(){
   const W=v=>F.querySelector(`[name=when][value=${v}]`);
   if(dine&&whenKept===null){whenKept=val('when');W('later').checked=true;syncWhen()}
   else if(!dine&&whenKept!==null){if(whenKept==='now'&&!W('now').disabled)W('now').checked=true;whenKept=null;syncWhen()}
-  if(!pickup){initMap();if(!pos&&prof&&prof.lat!=null)setPos(L.latLng(prof.lat,prof.lng))}totals();
+  if(!pickup){initMap();if(!pos&&prof&&prof.lat!=null)setPos({lat:prof.lat,lng:prof.lng})}totals();
 }
 function renderPay(){
   $('#paySeg').innerHTML=S.PAYMENTS.map((p,i)=>`<label class="opt"><input type="radio" name="payment" value="${esc(p.id)}"${i?'':' checked'}><span class="optBox"><span class="oi">${ic(PAY_IC[p.id]||'wallet')}</span><span><b>${esc(td(p.label))}</b><small>${esc(PAY_SUB()[p.id]||'')}</small></span></span></label>`).join('');
@@ -255,7 +253,7 @@ $('#back').onclick=()=>view('menu');
 $('#gps').onclick=()=>{
   if(!navigator.geolocation)return toast(tx('gps_none'));
   const b=$('#gps');b.classList.add('loading');
-  navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('loading');const ll=L.latLng(p.coords.latitude,p.coords.longitude);setPos(ll);map.setView(ll,16)},
+  navigator.geolocation.getCurrentPosition(p=>{b.classList.remove('loading');const ll={lat:p.coords.latitude,lng:p.coords.longitude};setPos(ll);map.view(ll,16)},
     ()=>{b.classList.remove('loading');toast(tx('gps_fail'))},{enableHighAccuracy:true,timeout:10000});
 };
 // Захиалгын давтагдашгүй код: яг ижил захиалгыг 30 минутын дотор дахин илгээвэл ижил код явна (сервер давхардуулахгүй)
@@ -317,30 +315,27 @@ async function track(ref){
     try{renderTrack(d);shown=true}catch(e){return fail(e)}if(['done','cancelled'].includes(d.status))clearInterval(trackTimer)};
   await go();clearInterval(trackTimer);trackTimer=setInterval(go,8000);
 }
-const divIcon=(cls,icon,size=40)=>L.divIcon({className:'',html:`<span class="${cls}">${ic(icon)}</span>`,iconSize:[size,size],iconAnchor:[size/2,size/2]});
 let bike=null,routeLL=null;
 function drawTrackMap(d){
-  if(tmap){tmap.remove();tmap=null}bike=null;
-  tmap=L.map('tmap',{zoomControl:false,attributionControl:true,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,15);
-  baseLayers(tmap,[tx('plain'),tx('sat')]);
-  L.marker(S.CENTER,{icon:divIcon('pinRest','store'),interactive:false}).addTo(tmap);
+  if(tmap){tmap.destroy();tmap=null}bike=null;
+  tmap=MapKit.create('#tmap',{center:S.CENTER,zoom:15,bounds:S.BOUNDS,zoomControl:false,names:[tx('plain'),tx('sat')]});
+  tmap.marker(S.CENTER,{html:`<span class="pinRest">${ic('store')}</span>`,size:[40,40],anchor:'c'});
   if(d.type==='delivery'&&d.lat!=null){
     const dest=[Number(d.lat),Number(d.lng)];routeLL=[S.CENTER,dest];
-    L.polyline(routeLL,{color:'#fff',weight:9,opacity:.9}).addTo(tmap);
-    L.polyline(routeLL,{color:'#1f3a99',weight:5,dashArray:'1 10',lineCap:'round'}).addTo(tmap);
-    L.marker(dest,{icon:divIcon('pinHome','house'),interactive:false}).addTo(tmap);
-    tmap.fitBounds(L.latLngBounds(routeLL),{padding:[70,70]});
+    tmap.line(routeLL,[{color:'#fff',weight:9,opacity:.9},{color:'#1f3a99',weight:5,dash:true}]);
+    tmap.marker(dest,{html:`<span class="pinHome">${ic('house')}</span>`,size:[40,40],anchor:'c'});
+    tmap.fit(routeLL,{padding:70});
   }else routeLL=null;
   moveBike(d);paint();
-  $('#tFit').onclick=()=>routeLL?tmap.fitBounds(L.latLngBounds(routeLL),{padding:[70,70]}):tmap.setView(S.CENTER,16);
-  setTimeout(()=>tmap&&tmap.invalidateSize(),80);
+  $('#tFit').onclick=()=>routeLL?tmap.fit(routeLL,{padding:70}):tmap.view(S.CENTER,16);
+  setTimeout(()=>tmap&&tmap.resize(),80);
 }
 function moveBike(d){ // хүргэгчийн жинхэнэ GPS байхгүй тул замд гарсан хугацаа ба тооцоолсон хугацаагаар зам дагуу байрлуулна
   if(!tmap||!routeLL)return;
   if(d.status!=='delivering'){if(bike){bike.remove();bike=null}return}
   const e=eta(d,S),t0=Date.parse((d.status_times||{}).delivering||Date.now()),f=e?Math.min(.92,Math.max(.08,(Date.now()-t0)/Math.max(1,e.at-t0))):.5;
   const p=[routeLL[0][0]+(routeLL[1][0]-routeLL[0][0])*f,routeLL[0][1]+(routeLL[1][1]-routeLL[0][1])*f];
-  if(bike)bike.setLatLng(p);else{bike=L.marker(p,{icon:divIcon('pinBike','bike',44),interactive:false,zIndexOffset:500}).addTo(tmap);paint()}
+  if(bike)bike.set(p);else{bike=tmap.marker(p,{html:`<span class="pinBike">${ic('bike')}</span>`,size:[44,44],anchor:'c',z:500});paint()}
 }
 // Захиалгад монгол нэр хадгалагддаг. Англи дээр одоогийн цэсээс англи нэрийг нь олж харуулна
 const orderName=i=>{const m=LANG==='en'&&item(Number(i.id));return m&&m.name===i.name?dn(m):i.name};
@@ -620,8 +615,7 @@ function setLang(l){
   const pc=F.querySelector('[name=payment]:checked'),pay=pc&&pc.value;if(pc)renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
   refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');
   if(!F.hidden&&count())renderSummary();
-  if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('plain'),tx('sat')][i]);
-    map.eachLayer(x=>x.getTooltip&&x.getTooltip()&&x.setTooltipContent(tx('rest')));paintLegend();
+  if(map){map.names([tx('plain'),tx('sat')]);restM&&restM.tip(tx('rest'));paintLegend();
     if(pos)setPos(pos)}
   updateCart();paintAcc();renderLive();loadHotel();
   const c=current();

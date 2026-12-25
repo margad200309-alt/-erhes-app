@@ -8,7 +8,7 @@ const PAY={cash:'Бэлэн',transfer:'Шилжүүлэг',qpay:'QPay'};
 const COLS=[['new','Шинэ','c-new',['new']],['prep','Бэлтгэл','c-prep',['accepted','cooking']],['out','Гарсан / Бэлэн','c-out',['delivering','ready']]];
 const TITLES={overview:'Тойм',orders:'Захиалга',history:'Захиалгын түүх',map:'Хүргэлтийн газрын зураг',menu:'Цэс',hotel:'Зочид буудал',staff:'Ажилтан'};
 const PIN={new:'#c23030',accepted:'#a86200',cooking:'#a86200',delivering:'#2463c7',ready:'#2463c7'};
-let amap=null,aLayer=null,S=CONFIG;
+let amap=null,aMarks=[],S=CONFIG;
 let audio=null,timer,orders=[],filter='new',viewName='orders',menuAll=[],editing=null,loaded=false;
 // Ирж идэх захиалга: серверийн dine_in, эсвэл (SQL ажиллахаас өмнөх) тэмдэглэлийн эхний үг
 const dine=o=>o.type==='pickup'&&(o.dine_in||/^Ирж идэх/.test(o.note||''));
@@ -275,27 +275,24 @@ $('#pwList').addEventListener('click',async e=>{
 
 /* ---------- Хүргэлтийн газрын зураг ---------- */
 function renderMap(){
-  if(!window.L){$('#amap').textContent='Газрын зураг ачаалж чадсангүй';return}
   if(!amap){
-    amap=L.map('amap',{maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
-    baseLayers(amap);
+    amap=MapKit.create('#amap',{center:S.CENTER,zoom:14,bounds:S.BOUNDS});
     const ZC=['#157a4a','#d18a00','#c23030','#6b3fa0'];
-    [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillOpacity:.04,interactive:false}).addTo(amap)});
-    L.marker(S.CENTER,{icon:L.divIcon({className:'',html:`<span class="pinRest">${ic('store')}</span>`,iconSize:[40,40],iconAnchor:[20,20]})}).addTo(amap).bindTooltip(S.NAME);
-    aLayer=L.layerGroup().addTo(amap);
+    [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;amap.circle(S.CENTER,z.km*1000,ZC[i],.04)});
+    amap.marker(S.CENTER,{html:`<span class="pinRest">${ic('store')}</span>`,size:[40,40],anchor:'c',tip:esc(S.NAME)});
     $('#aLegend').innerHTML=[['Шинэ',PIN.new],['Бэлтгэл',PIN.cooking],['Замд',PIN.delivering]].map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]};opacity:.5"></i>${i?S.ZONES[i-1].km:0}–${z.km} км · ${money(z.fee)}</span>`).join('');
   }
-  setTimeout(()=>amap.invalidateSize(),60);
-  aLayer.clearLayers();
+  setTimeout(()=>amap.resize(),60);
+  aMarks.forEach(m=>m.remove());aMarks=[];
   const list=orders.filter(o=>live(o)&&o.type==='delivery'&&o.lat!=null).sort((a,b)=>(a.scheduled_for||a.created_at).localeCompare(b.scheduled_for||b.created_at));
   list.forEach(o=>{const nb=nearest(o.lat,o.lng);
-    L.marker([o.lat,o.lng],{icon:L.divIcon({className:'',html:`<span class="oPin" style="background:${PIN[o.status]}">${Number(o.id)}</span>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(aLayer)
-     .bindTooltip(`<b>#${Number(o.id)}</b> ${esc(o.address||'Хаяггүй')}`,{permanent:true,direction:'right',offset:[16,0],className:'addrTip'})
-     .bindPopup(`<div class="pop"><b>#${Number(o.id)} · ${LABEL[o.status]}</b><p>${esc(o.address)}</p>${nb?`<p class="muted">Ойролцоо: ${esc(nb.l[0])}</p>`:''}<p>${o.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(o.total)} · ${o.customer_name?esc(o.customer_name)+' · ':''}${esc(o.phone)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">Google Maps-ээр зам заах</a></div>`)});
+    aMarks.push(amap.marker([o.lat,o.lng],{html:`<span class="oPin" style="background:${PIN[o.status]}">${Number(o.id)}</span>`,size:[30,30],anchor:'c',
+     tip:`<b>#${Number(o.id)}</b> ${esc(o.address||'Хаяггүй')}`,tipFixed:true,
+     popup:`<div class="pop"><b>#${Number(o.id)} · ${LABEL[o.status]}</b><p>${esc(o.address)}</p>${nb?`<p class="muted">Ойролцоо: ${esc(nb.l[0])}</p>`:''}<p>${o.items.reduce((s,i)=>s+Number(i.qty),0)} ширхэг · ${money(o.total)} · ${o.customer_name?esc(o.customer_name)+' · ':''}${esc(o.phone)}</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">Google Maps-ээр зам заах</a></div>`}))});
   $('#mapList').innerHTML=list.length?list.map((o,i)=>{const nb=nearest(o.lat,o.lng);return`<button type="button" class="mo" data-i="${i}"><span class="oPin" style="background:${PIN[o.status]}">${Number(o.id)}</span><div><b>${LABEL[o.status]} · ${o.distance_km!=null?Number(o.distance_km).toFixed(1)+' км':''}</b><small>${esc(o.address)}</small>${nb?`<small>Ойролцоо: ${esc(nb.l[0])}</small>`:''}${o.scheduled_for?`<small>Урьдчилсан: ${esc(whenText(o.scheduled_for))}</small>`:''}</div></button>`}).join('')
     :`<div class="empty" style="padding:24px 8px"><span class="ei">${ic('map')}</span><span>Хүргэх идэвхтэй захиалга алга</span></div>`;
-  $('#mapList').querySelectorAll('.mo').forEach(b=>b.onclick=()=>{const o=list[+b.dataset.i];amap.setView([o.lat,o.lng],17);aLayer.eachLayer(m=>{const p=m.getLatLng();if(p.lat===o.lat&&p.lng===o.lng)m.openPopup()})});
-  if(list.length&&!renderMap.fitted){amap.fitBounds(L.latLngBounds([S.CENTER,...list.map(o=>[o.lat,o.lng])]),{padding:[50,50],maxZoom:16});renderMap.fitted=true}
+  $('#mapList').querySelectorAll('.mo').forEach(b=>b.onclick=()=>{const o=list[+b.dataset.i];amap.view([o.lat,o.lng],17);aMarks[+b.dataset.i].open()});
+  if(list.length&&!renderMap.fitted){amap.fit([S.CENTER,...list.map(o=>[o.lat,o.lng])],{padding:50,maxZoom:16});renderMap.fitted=true}
   paint();
 }
 
