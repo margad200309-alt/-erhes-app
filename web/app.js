@@ -123,16 +123,31 @@ $('#q').oninput=()=>{const t=$('#q').value.trim().toLowerCase();let total=0;
 function addToCart(m,n,src){
   if(m.available===false)return;
   cart.set(m.id,Math.min(50,(cart.get(m.id)||0)+n));syncQty();
-  const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');
+  flyToCart(src.closest('.dish,article')?.querySelector('img'),src);
   toast(tx('added',{n:dn(m)}),'ok');
+}
+// Сонгосон хоолны зураг баруун доод буланд байгаа сагс руу үсэрч орно
+const bumpCart=()=>{const c=$('#cartbar');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')};
+function flyToCart(img,src,from){
+  const to=$('#cartbar .cbI'),a=from||(img&&img.naturalWidth?img:src)?.getBoundingClientRect();
+  if(!to||!a||!a.width||!document.body.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return bumpCart();
+  const b=to.getBoundingClientRect(),z=72,x=a.left+a.width/2-z/2,y=a.top+a.height/2-z/2,dx=b.left+b.width/2-z/2-x,dy=b.top+b.height/2-z/2-y;
+  const o=document.createElement('span'),i=document.createElement('span');o.className='flyDish';o.setAttribute('aria-hidden','true');o.style.left=x+'px';o.style.top=y+'px';
+  if(img&&img.naturalWidth){const c=new Image();c.src=img.currentSrc||img.src;c.alt='';i.append(c)}
+  o.append(i);document.body.append(o);
+  const up=Math.min(90,Math.max(40,y-20)),t={duration:700,fill:'forwards'};
+  o.animate([{transform:'none'},{transform:`translateX(${dx}px)`}],{...t,easing:'cubic-bezier(.35,.1,.6,1)'});
+  i.animate([{transform:'scale(.7)',easing:'cubic-bezier(.2,.7,.4,1)'},{transform:`translateY(${-up}px) scale(1)`,offset:.35,easing:'cubic-bezier(.5,0,.8,.5)'},{transform:`translateY(${dy}px) scale(.35)`}],t)
+    .finished.catch(()=>{}).then(()=>{o.remove();bumpCart()});
 }
 const saveCart=()=>ls.set('erkhes_cart',{at:Date.now(),c:[...cart]});
 function syncQty(){saveCart();document.querySelectorAll('[data-q]').forEach(q=>{const n=cart.get(+q.dataset.q)||0;q.hidden=!n;q.textContent=n});updateCart()}
 function updateCart(){
   const n=count(),v=current();
   $('#cartCount').textContent=n;$('#bnCount').textContent=n;$('#bnCount').hidden=!n;
-  $('#cartbar').hidden=v!=='menu'||!n;document.body.classList.toggle('hasCart',!$('#cartbar').hidden);
-  $('#cartbar').innerHTML=`<span class="n">${n}</span><span class="sp">${tx('cart_see')}</span><strong>${money(subtotal())}</strong>`;
+  $('#cartbar').hidden=v!=='menu'&&(!n||v==='land'||v==='checkout');document.body.classList.toggle('hasCart',!$('#cartbar').hidden);
+  const cb=$('#cartbar'),h=`<span class="cbI">${ic('shopping-bag')}${n?`<em class="n">${n}</em>`:''}</span><span class="sp">${n?tx('cart_see'):tx('cart')}</span>${n?`<strong>${money(subtotal())}</strong>`:''}`;
+  if(cb.dataset.h!==h){cb.dataset.h=h;cb.innerHTML=h;cb.classList.toggle('empty',!n);paint()}
   if(!$('#cartDrawer').hidden)renderDrawer();
 }
 
@@ -155,9 +170,10 @@ function openItem(m){
     b.innerHTML=q?`<span>${inCart?tx('update'):`${tx('plus')}<span class="long"> ${tx('to_cart')}</span>`}</span><span style="opacity:.6">·</span><span>${money(m.price*q)}</span>`:tx('remove_cart');
     b.classList.toggle('danger',!q);b.classList.toggle('primary',!!q)};
   sh.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{q=Math.min(50,Math.max(inCart?0:1,q+ +b.dataset.d));draw()});
-  if($('#addBtn'))$('#addBtn').onclick=()=>{
-    if(q){cart.set(m.id,q);toast(inCart?tx('cart_updated'):tx('added',{n:dn(m)}),'ok');const c=$('#cartCount');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
-    else cart.delete(m.id);syncQty();closeOverlay('#sheet')};
+  if($('#addBtn'))$('#addBtn').onclick=e=>{const b=e.currentTarget;
+    const im=sh.querySelector('.sheetPic img'),at=im&&im.getBoundingClientRect(),more=q>inCart;
+    if(q){cart.set(m.id,q);toast(inCart?tx('cart_updated'):tx('added',{n:dn(m)}),'ok')}
+    else cart.delete(m.id);syncQty();closeOverlay('#sheet');if(more)flyToCart(im,b,at||b.getBoundingClientRect())};
   draw();openOverlay('#sheet');
 }
 function openOverlay(sel){lastFocus=document.activeElement;$(sel).hidden=false;holdBack();document.body.style.overflow='hidden';

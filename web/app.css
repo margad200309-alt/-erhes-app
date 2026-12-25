@@ -731,3 +731,21 @@ html[lang=en] [data-i18n=co_end]{display:none} /* англи эх бичвэрт
 .leaflet-control-layers-expanded{padding:10px 14px;font-size:14px}.leaflet-control-layers-base label{padding:5px 0}
 .zone .btn{margin-left:auto;flex:none}
 #main{min-height:100vh} /* хоол ачаалагдах үед доод хэсэг үсрэхгүй */
+
+/* Сагс: баруун доод буланд тусдаа товч. Сонгосон хоол тэр рүү үсэрч орно */
+.nav .cartBtn{display:none}
+.cartbar{left:auto;right:var(--s4);bottom:max(var(--s4),env(safe-area-inset-bottom));gap:12px;height:64px;padding:0 22px 0 14px;border:2px solid #fff;border-radius:var(--r-pill)}
+.cartbar .cbI{position:relative;display:grid;place-items:center;width:40px;height:40px}.cartbar .cbI svg{width:26px;height:26px}
+.cartbar .n{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 5px;border-radius:var(--r-pill);font:800 13px/22px var(--f-body);text-align:center;display:block}
+.cartbar .sp{flex:none}
+.cartbar.bump{animation:cartHop .45s var(--ease)}
+@keyframes cartHop{0%{transform:none}35%{transform:scale(1.1) translateY(-6px)}70%{transform:scale(.97)}100%{transform:none}}
+.flyDish{position:fixed;z-index:2900;width:72px;height:72px;pointer-events:none}
+.flyDish>span{display:block;width:100%;height:100%;border:3px solid #fff;border-radius:50%;overflow:hidden;background:var(--gold);box-shadow:0 10px 24px rgb(11 31 58/.35)}
+.flyDish img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:639px){.cartbar{bottom:calc(76px + env(safe-area-inset-bottom));height:60px;padding-inline:12px 18px}.cartbar:not(.empty) .sp{display:none}}
+@media(min-width:960px){.cartbar{display:flex!important;right:var(--s8);bottom:var(--s8)}.cartbar[hidden]{display:none!important}body.hasCart .livePill{bottom:calc(var(--s8) + 76px)}}
+@media(hover:hover){.cartbar:hover{background:#12305c}}
+@media(prefers-reduced-motion:reduce){.cartbar,.cartbar.bump{animation:none}}
+@media(max-width:639px){body.hasCart .livePill{bottom:calc(144px + env(safe-area-inset-bottom))}}
+@media(min-width:640px){body.hasCart .foot{padding-bottom:120px}}
