@@ -635,7 +635,7 @@ body.atLand:has(.livePill:not([hidden])) .lhTx{padding-bottom:96px}body.atLand .
 .land .lTxt .lEnd{color:var(--brand);font-weight:600}
 .lAbout{padding-block:56px}.lCo{display:grid;gap:24px}
 .lEk{padding-top:56px;background:var(--surface-2)}.land .lEk .lSub{color:#7b5d27}.lEk>h2{padding-bottom:28px}
-.lEkG>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.lEk .lEkG>img{object-position:72% 28%}
+.lEkG>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.lEk .lEkG>img{height:auto;aspect-ratio:4/3}
 .lEkG article{padding:32px 16px 56px}.lEk h3,.lKh h3{font-size:clamp(26px,3vw,34px)}.lEk .lTxt{margin-top:20px}
 .lBt{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .lKh{background:var(--navy)}.lKh .lTxt{margin-top:20px}.lKh .lEkG{display:flex;flex-direction:column-reverse}
@@ -667,7 +667,7 @@ body.atLand:has(.livePill:not([hidden])) .lhTx{padding-bottom:96px}body.atLand .
   .lCtG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
 }
 @media(min-width:960px){.lhNav,.lhTx{padding-inline:var(--s8)}.lCo{grid-template-columns:5fr 7fr;gap:56px}.lAbout{padding-block:96px}.lEk{padding-top:88px}.lEk>h2{padding-bottom:44px}.lCt{padding-block:88px 56px}
-  .lEkG,.lKh .lEkG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lKh article{justify-self:end;padding:72px 56px 72px var(--s8)!important}.lKh .lEkG>img{object-position:46% 100%}.lEkG>img{height:100%;aspect-ratio:auto}.lEkG article{max-width:calc(var(--wrap)/2);padding:56px var(--s8) 72px 56px}
+  .lEkG,.lKh .lEkG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lKh article{justify-self:end;padding:72px 56px 72px var(--s8)!important}.lKh .lEkG>img{object-position:46% 100%}.lEk .lEkG{grid-template-columns:minmax(0,14fr) minmax(0,11fr);align-items:start;padding-bottom:88px}.lEk .lEkG>img{border-radius:0 var(--r-lg) var(--r-lg) 0}.lEk .lEkG article{padding-block:0;align-self:start}.lEkG>img{height:100%;aspect-ratio:auto}.lEkG article{max-width:calc(var(--wrap)/2);padding:56px var(--s8) 72px 56px}
   .lCtG{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lhBurger{display:none}.lhNav nav{position:static;display:flex;gap:2px;padding:0;background:none;box-shadow:none}.lhNav nav button{min-height:44px;padding:0 12px;color:#fff;font-size:15px;white-space:nowrap}.lhNav nav button:hover{background:rgb(255 255 255/.14)}}
 @media(hover:hover){.lhGo button:hover{transform:translateY(-2px)}.lhGo button:hover svg{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){.lhImg{animation:none}.lhGo svg{transition:none}.lhGo button{transition:none;transform:none!important}}
