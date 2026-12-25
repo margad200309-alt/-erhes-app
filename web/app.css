@@ -674,6 +674,17 @@ body.atLand:has(.livePill:not([hidden])) .lhTx{padding-bottom:96px}body.atLand .
   .lCtG{grid-template-columns:repeat(4,minmax(0,1fr))}
   .lhBurger{display:none}.lhNav nav{position:static;display:flex;gap:2px;padding:0;background:none;box-shadow:none}.lhNav nav button{min-height:44px;padding:0 12px;color:#fff;font-size:15px;white-space:nowrap}.lhNav nav button:hover{background:rgb(255 255 255/.14)}}
 @media(hover:hover){.lhGo button:hover{transform:translateY(-2px)}.lhGo button:hover svg{transform:translateX(4px)}}@media(prefers-reduced-motion:reduce){.lhImg{animation:none}.lhGo svg{transition:none}.lhGo button{transition:none;transform:none!important}}
+/* Нүүр хуудасны үсэг, зайн нарийвчлал */
+.land .lSub{font-weight:500}.lhGo small{color:rgb(11 31 58/.82)}
+@media(max-width:759px){.land h2,.lEk>h2{font-size:28px}.land .lAbout .lSub{font-size:19px}.lCtG a{font-size:24px}}
+@media(min-width:760px){
+  .lhTx h1{letter-spacing:-.01em}.lhTx p{margin:14px 0 26px;font-size:18px;line-height:1.5}.lhGo b{font-size:22px}.lhGo small{margin-top:4px;font-size:15px}
+  .land h2{font-size:clamp(34px,3.4vw,44px)}.land .lSub{margin-top:14px;font-size:22px;line-height:1.35}
+  .lTxt p{font-size:17px}.lTxt p+p,.lRest p,.lRest+p{margin-top:18px}.lEk .lTxt,.lKh .lTxt{margin-top:24px}
+  .lCtG{margin-top:28px}.lCtG div{padding-block:20px}.lCtG b{font-size:17px}.lCtG a{font-size:28px}.lCtG span{font-size:15px}
+}
+@media(min-width:760px) and (max-width:959px){.lhNav,.lhTx,.land .wrap,.lEkG article{padding-inline:32px}.lhGo button{padding-inline:16px}.lhGo b{font-size:20px}.lhGo small{font-size:14px}}
+@media(min-width:960px){.lCo .lTxt{padding-top:6px}.lEkG .lTxt p{font-size:16px}.lEkG .lTxt p+p,.lEkG .lRest p,.lEkG .lRest+p{margin-top:16px}.lEkG .lBt .btn{padding-inline:18px;font-size:16px}.lEkG article{align-self:center}}
 /* Хоёр буудлын сонголт */
 .placeBar .place{max-width:520px}.place button{white-space:nowrap}
 .htSw{margin-bottom:var(--s5);background:var(--navy)}.htSw button{flex:1;min-height:44px;padding:0 10px}@media(min-width:640px){.htSw{display:none}}
