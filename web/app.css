@@ -1,4 +1,6 @@
 @font-face{font-family:ErhesHead;src:url(fonts/ErhesHead.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:ErhesLux;src:url(fonts/ErhesLux.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:ErhesLux;src:url(fonts/ErhesLuxIt.woff2) format('woff2');font-weight:400 700;font-style:italic;font-display:swap}
 @font-face{font-family:ErhesText;src:url(fonts/ErhesText.woff2) format('woff2');font-weight:400 499;font-display:swap}
 @font-face{font-family:ErhesText;src:url(fonts/ErhesTextSemi.woff2) format('woff2');font-weight:500 699;font-display:swap}
 @font-face{font-family:ErhesText;src:url(fonts/ErhesTextBold.woff2) format('woff2');font-weight:700 900;font-display:swap}
@@ -787,3 +789,9 @@ html[lang=en] [data-i18n=co_end]{display:none} /* англи эх бичвэрт
 /* Нүүр хуудасны толгойн лого. Бараан тэнгэр дээр ялгарах цагаан хүрээтэй */
 .lhLogo{display:block;flex:none;width:58px;height:58px}.lhLogo .lgD{stroke:#fff;stroke-width:26;paint-order:stroke}
 @media(max-width:759px){.lhLogo{width:46px;height:46px}}
+
+/* Компанийн танилцуулга: тансаг сериф үсэг (Cormorant, OFL), уриа нь дээрээ */
+.lCo .lTxt p{font:600 21px/1.55 ErhesLux,Georgia,serif;font-feature-settings:'lnum'}.lCo .lTxt p+p{margin-top:16px}
+.land .lCo .lTxt .lEnd{font:italic 600 27px/1.25 ErhesLux,Georgia,serif;text-wrap:balance}.lCo .lTxt .lEnd+p{margin-top:20px}
+@media(min-width:760px){.lCo .lTxt p{font-size:23px}.land .lCo .lTxt .lEnd{font-size:36px}.lCo .lTxt .lEnd+p{margin-top:24px}}
+html[lang=en] .lCo .lTxt .lEnd+p{margin-top:0}
