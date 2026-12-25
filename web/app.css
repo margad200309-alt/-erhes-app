@@ -638,7 +638,7 @@ body.atLand:has(.livePill:not([hidden])) .lhTx{padding-bottom:96px}body.atLand .
 .land .lTxt .lEnd{color:var(--brand);font-weight:600}
 .lAbout{padding-block:56px}.lCo{display:grid;gap:24px}
 .lEk{padding-top:56px;background:var(--surface-2)}.land .lEk .lSub{color:#7b5d27}.lEk>h2{padding-bottom:28px}
-.lEkG>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.lEkG>img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.lEk .lEkG>img{object-position:72% 28%}
 .lEkG article{padding:32px 16px 56px}.lEk h3,.lKh h3{font-size:clamp(26px,3vw,34px)}.lEk .lTxt{margin-top:20px}
 .lBt{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .lKh{background:var(--navy)}.lKh .lTxt{margin-top:20px}.lKh .lEkG{display:flex;flex-direction:column-reverse}
@@ -649,14 +649,14 @@ body.atLand:has(.livePill:not([hidden])) .lhTx{padding-bottom:96px}body.atLand .
 .lCt{padding-block:56px 40px}.lCtG{margin-top:20px}.lCtG div{display:grid;gap:0 16px;align-content:start;padding-block:16px;border-top:1px solid var(--line-2)}.lCtG b{color:var(--ink);font-size:16px;font-weight:600}
 .lCtG a{display:inline-flex;align-items:center;min-height:44px;justify-self:start;color:var(--brand);font:600 26px/1 var(--f-head);font-variant-numeric:tabular-nums;text-decoration:none}.lCtG a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.lCtG #lcMap{font:600 17px var(--f-body);text-decoration:underline;text-underline-offset:5px}.lCtG span{color:var(--muted);font-size:14px}
 .lPrB{padding-block:12px max(12px,env(safe-area-inset-bottom));background:var(--navy)}.lPr{display:flex;flex-wrap:wrap;gap:0 24px}.lPr a{display:inline-flex;align-items:center;min-height:44px;color:rgb(255 255 255/.82);font-size:14px}
-@media(min-width:600px) and (max-width:959px){.lEkG>img{aspect-ratio:2/1}}
+@media(min-width:600px) and (max-width:959px){.lEkG>img{aspect-ratio:16/9}}
 @media(max-width:759px){
   .lAbout{padding-block:40px 28px}.lCo{gap:0}.lCo:not(.more) .lTxt,.lCo.more .lMore{display:none}.lCo .lTxt{margin-top:20px;padding-bottom:12px}
   .lMore{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0;border:0;background:none;color:var(--brand);font:600 16px var(--f-body);text-decoration:underline;text-underline-offset:5px;cursor:pointer}.lMore svg{width:18px;height:18px}
   /* Хоёр буудал: зурагтай карт. Бүтэн танилцуулга нь буудлын хуудсанд (.htAbP) байна */
   .lEk{padding-top:40px}.lEk>h2{padding-bottom:20px;font-size:26px}.lKh{padding:12px 0 40px;background:var(--surface-2)}
   .lEkG,.lKh .lEkG{position:relative;display:flex;flex-direction:column;margin-inline:16px;border-radius:var(--r-lg);overflow:hidden;background:var(--navy)}.lKh .lEkG{flex-direction:column-reverse}
-  .lEkG>img{height:172px;aspect-ratio:auto}.lKh .lEkG>img{object-position:50% 72%}
+  .lEkG>img{height:clamp(190px,54vw,320px);aspect-ratio:auto}.lKh .lEkG>img{object-position:50% 72%}
   .lEkG article{padding:14px 16px 6px}.lEkG .lTxt,.lEkG .lMore,.lEkG .lBt .btn+.btn{display:none}
   .land .lEkG h3{color:#fff;font-size:24px}.land .lEkG .lSub{margin-top:4px;max-width:none;color:rgb(255 255 255/.9);font:500 15px/1.4 var(--f-body)}
   .lBt{margin-top:0}.lEkG .lBt .btn{position:static;overflow:visible;transform:none;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--gold);font:600 16px var(--f-body);text-decoration:underline;text-underline-offset:5px}.lEkG .lBt .btn::after{content:'';position:absolute;inset:0;border-radius:var(--r-lg)}.lEkG .lBt .btn:focus-visible{outline:0}.lEkG .lBt .btn:focus-visible::after{outline:3px solid var(--gold);outline-offset:-3px}
