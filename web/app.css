@@ -730,3 +730,4 @@ html[lang=en] [data-i18n=co_end]{display:none} /* англи эх бичвэрт
 .leaflet-touch .leaflet-control-layers-toggle,.leaflet-control-layers-toggle{width:40px;height:40px}
 .leaflet-control-layers-expanded{padding:10px 14px;font-size:14px}.leaflet-control-layers-base label{padding:5px 0}
 .zone .btn{margin-left:auto;flex:none}
+#main{min-height:100vh} /* хоол ачаалагдах үед доод хэсэг үсрэхгүй */

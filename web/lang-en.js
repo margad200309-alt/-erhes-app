@@ -1,7 +1,7 @@
 // АНГЛИ ТЕКСТ. Түлхүүр (зүүн тал) нь lang-mn.js-тэй ижил байх ёстой. Дутуу бол монгол нь гарна.
 const LANG_EN={
   // Ерөнхий
-  title:'Erkhes Restaurant — Delivery & Pickup',
+  title:'Erkhes Restaurant & Hotels — Food Delivery in Dalanzadgad, Gobi',
   rest:'Erkhes Restaurant',
   hero_h:'Erkhes Restaurant & Hotel',
   brand:'Erkhes',

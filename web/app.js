@@ -13,7 +13,7 @@ const count=()=>cartList().reduce((s,x)=>s+x.qty,0);
 // Хүн бүр зөвхөн өөрийнхөө захиалгыг харна (нэвтрээгүй захиалга бүртгэлийн жагсаалтад холилдохгүй)
 const refs=()=>ls.get('erkhes_my',[]),mine=()=>refs().filter(x=>user?x.u===user.id:!x.u);
 let user=null,prof=null,loginOn=false;
-const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')}</span>${dishSrc(m)?`<img loading="lazy" alt="" src="${esc(dishSrc(m))}" onerror="this.remove()">`:''}</span>`;
+const pic=(m,cls='pic')=>`<span class="${cls}"><span class="ph">${ic('utensils')}</span>${dishSrc(m)?`<img loading="lazy" alt="${esc(dn(m))}" src="${esc(dishSrc(m))}" onerror="this.remove()">`:''}</span>`;
 const fixImgs=root=>root.querySelectorAll('img').forEach(im=>{if(!im.dataset.fx){im.dataset.fx=1;im.addEventListener('error',()=>im.remove());if(im.complete&&!im.naturalWidth&&im.src)im.remove()}});
 
 /* ---------- Харагдац ---------- */
