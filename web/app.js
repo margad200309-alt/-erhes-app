@@ -635,8 +635,8 @@ $('#lhBurger').onclick=()=>lhOpen(!$('#lhMenu').classList.contains('open'));
 document.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{lhOpen(false);$('#'+b.dataset.to).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 addEventListener('keydown',e=>{if(e.key==='Escape')lhOpen(false)});
 // Утсан дээр буудлын урт тайлбарыг хураангуй харуулж, товчоор дэлгэнэ
-// Компанийн лого: дэлгэцэнд гарч ирэхэд хэсэг хэсгээрээ угсарна (CSS, .coLogo)
-{const L=$('#coLogo'),svg=fetch('img/erkhes-logo.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{L.innerHTML=t}).catch(()=>{L.innerHTML='<img src="logo.png" alt="">'});
+// Хөдөлгөөнт лого: толгой хэсэгт (#lhLogo) шууд, компанийн хэсэгт (#coLogo) дэлгэцэнд гарч ирэхэд хэсэг хэсгээрээ угсарна (CSS, .coLogo)
+{const L=$('#coLogo'),H=$('#lhLogo'),svg=fetch('img/erkhes-logo.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{L.innerHTML=t;H.innerHTML=t.replaceAll('lgClip','lgClipH');H.classList.add('in')}).catch(()=>{L.innerHTML=H.innerHTML='<img src="logo.png" alt="">'});
   const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();svg.then(()=>L.classList.add('in'))}},{threshold:.45});io.observe(L)}
 document.querySelectorAll('.lMore').forEach(b=>b.onclick=()=>{b.setAttribute('aria-expanded','true');b.closest('article,.lCo').classList.add('more')});
 function paintLand(){
