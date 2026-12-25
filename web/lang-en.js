@@ -51,6 +51,7 @@ const LANG_EN={
   if_pickup:'If you pick up',
   see_menu:'View menu',
   hall_alt:'Erkhes Restaurant dining hall',
+  gate_alt:'Dalanzadgad city gate at dusk',
   categories:'Categories',
   featured:'Recommended',
   menu_aria:'Menu categories',

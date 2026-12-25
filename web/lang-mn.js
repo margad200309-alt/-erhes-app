@@ -51,6 +51,7 @@ const LANG_MN={
   if_pickup:'Очиж авбал',
   see_menu:'Цэс үзэх',
   hall_alt:'Эрхэс ресторанын танхим',
+  gate_alt:'Үдшийн Даланзадгад хотын хаалга',
   categories:'Ангилал',
   featured:'Санал болгох хоол',
   menu_aria:'Цэсний ангилал',

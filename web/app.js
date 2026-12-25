@@ -657,6 +657,7 @@ async function loadMenu(){
   $('#callBtn').href='tel:'+S.PHONE;$('#callTx').textContent=S.PHONE;footTel();
   if(S.LOGO){const l=$('#logo');l.onload=()=>$('.logoFb').hidden=true;l.onerror=()=>l.remove();l.src=S.LOGO}else $('#logo').remove();
   if(S.HERO_IMG){const h=$('#heroImg');h.onerror=()=>h.remove();h.src=S.HERO_IMG}else $('#heroImg').remove();
+  heroVideo();
   $('#home-link').onclick=e=>{e.preventDefault();view('menu')};
   renderPay();refreshOpen();setInterval(refreshOpen,60000);paint();
   $('#ahCall').href='tel:'+S.PHONE;
@@ -665,4 +666,17 @@ async function loadMenu(){
   await Promise.race([Promise.all([load(),pruneGuest()]),pause(8000)]);refreshLive();initLogin();loadHotel();setInterval(()=>{if(current()!=='track')refreshLive()},15000);
   setInterval(()=>{if(current()==='hotel'&&!document.hidden&&!openOv())loadHotel()},60000);
 })();
+// Нүүрний видео: утсан дээр энэ хэсэг нуугддаг тул татахгүй. Хөдөлгөөн багасгах эсвэл дата хэмнэх горимд зөвхөн зураг гарна
+function heroVideo(){
+  const h=$('#heroImg');if(!S.HERO_VIDEO||!h)return;
+  const wide=matchMedia('(min-width:640px)');
+  const go=()=>{
+    if(!wide.matches)return;wide.removeEventListener('change',go);
+    if(S.HERO_POSTER){h.dataset.i18nAlt='gate_alt';h.alt=tx('gate_alt');h.src=S.HERO_POSTER}
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.connection?.saveData)return;
+    const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('aria-hidden','true');
+    v.onplaying=()=>v.classList.add('on');v.onerror=()=>v.remove();v.src=S.HERO_VIDEO;h.after(v);v.play().catch(()=>v.remove());
+  };
+  wide.addEventListener('change',go);go();
+}
 }
