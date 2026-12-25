@@ -296,7 +296,9 @@ F.onsubmit=async e=>{
     const r=await DB.place(o,orderKey(o));ls.set('erkhes_key',null);const ref={id:Number(r.id),token:String(r.token)};if(dine)ref.dine=guests;
     ls.set('erkhes_my',[...refs(),user?{...ref,u:user.id}:ref].slice(-15));if(type==='delivery')ls.set('erkhes_addr',o.address);cart.clear();syncQty();F.elements.note.value='';
     rememberMe(o);track(ref);
-  }catch(err){toast(errTx(err));if(String(err.message).includes('sold_out'))load()}
+  }catch(err){
+    if(type==='delivery'&&!pos&&/invalid/.test(String(err&&err.message))){$('#map').scrollIntoView({block:'center',behavior:'smooth'});toast(tx('need_point'))} // сервер цэггүй захиалга авахгүй бол
+    else toast(errTx(err));if(String(err.message).includes('sold_out'))load()}
   finally{btn.disabled=false;btn.classList.remove('loading')}
 };
 

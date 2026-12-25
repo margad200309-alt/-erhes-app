@@ -31,7 +31,7 @@ const CONFIG={
   // Google Maps-ийн вэб түлхүүр (нийтийн): Google Cloud дээр erkhesgobi.mn болон Maps JavaScript API-аар ЗААВАЛ хязгаарлана. Хоосон бол OpenStreetMap гарна
   GMAPS_KEY:'',
   // Газрын зураг дээр цэг тавих заавал биш эсэх. 023 SQL-ийг Supabase дээр ажиллуулсны ДАРАА л true болгоно (өмнө нь сервер цэггүй захиалгыг буцаана)
-  PIN_OPTIONAL:false,
+  PIN_OPTIONAL:true,
   // Робот шалгагч: Cloudflare Turnstile-ийн Site Key (нийтийн түлхүүр). Хоосон бол унтраалттай. Secret Key-г ЭНД БҮҮ бич, зөвхөн Supabase-д
   TURNSTILE_KEY:'',
   PREP_MIN:25, SPEED_KMH:20,
