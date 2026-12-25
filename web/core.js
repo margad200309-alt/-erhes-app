@@ -42,8 +42,6 @@ function eta(d,S){
 const LM=()=>typeof LANDMARKS!=='undefined'?LANDMARKS:[];
 const mDist=(a,b)=>km(a,b)*1000;
 function nearest(lat,lng,max=450){let best=null;for(const l of LM()){const d=mDist([lat,lng],[l[3],l[4]]);if(d<=max&&(!best||d<best.d))best={l,d}}return best}
-function findPlaces(q){q=q.trim().toLowerCase();if(q.length<2)return[];
-  return LM().filter(l=>l[0].toLowerCase().includes(q)||l[1].toLowerCase().includes(q)).sort((a,b)=>a[0].toLowerCase().indexOf(q)-b[0].toLowerCase().indexOf(q)).slice(0,7)}
 const CAT_IC=[['салат','salad'],['шөл','soup'],['цуйван','cooking-pot'],['үндсэн','beef'],['шейр','hand-platter'],['солонгос','flame'],['ундаа','cup-soda'],['ус','cup-soda'],['цай','coffee'],['кофе','coffee'],['нэмэлт','circle-plus']];
 const catIcon=c=>(CAT_IC.find(([k])=>c.toLowerCase().includes(k))||[,'utensils'])[1];
 const STEPS={

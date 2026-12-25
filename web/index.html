@@ -96,13 +96,12 @@
           <label class="opt"><input type="radio" name="type" value="dinein"><span class="optBox"><span class="oi"><i data-lucide="utensils"></i></span><span><b data-i18n="dinein">Ирж идэх</b><small data-i18n="dinein_sub">Урьдчилж захиалаад цагтаа ирнэ</small></span></span></label>
         </div>
         <div id="deliveryBox" class="sub">
+          <label class="field addrField"><span data-i18n="addr_full">Хүргүүлэх хаяг</span><textarea name="address" maxlength="300" rows="2" autocomplete="off" placeholder="Жишээ нь: 3-р баг, 21-р байр, 2-р орц, 3 давхар, 12 тоот" data-i18n-ph="addr_ph"></textarea></label>
           <div class="mapHead"><span><b data-i18n="drop_point">Хүргэх цэг</b><small class="muted" data-i18n="drop_tip">Газрын зураг дээр дарж тэмдэглэнэ үү</small></span>
             <button type="button" class="btn secondary sm" id="gps" data-i18n="my_loc"><i data-lucide="locate-fixed"></i>Миний байршил</button></div>
-          <div class="placeSearch"><i data-lucide="search"></i><input id="placeQ" type="search" autocomplete="off" placeholder="Ойролцоох газар хайх: 21-р байр, 1-р сургууль, Номин…" aria-label="Ойролцоох газар хайх" aria-controls="placeList" data-i18n-aria="place_find" data-i18n-ph="place_ph"><ul class="placeList" id="placeList" role="listbox" hidden></ul></div>
           <div class="mapBox"><div id="map"></div></div>
           <div class="legend" id="legend"></div>
           <div class="zone" id="zoneInfo"><i data-lucide="map-pin"></i><span data-i18n="zone_none">Хүргэх цэгээ сонгоогүй байна</span></div>
-          <label class="field"><span data-i18n="addr_full">Дэлгэрэнгүй хаяг</span><textarea name="address" maxlength="300" rows="2" placeholder="Баг, байр, орц, давхар, тоот" data-i18n-ph="addr_ph"></textarea></label>
         </div>
         <div id="dineBox" class="sub dine" hidden><span><b data-i18n="guests_q">Хэдэн хүн ирэх вэ</b><small class="muted" data-i18n="guests_tip">Ширээ бэлдэхэд хэрэгтэй</small></span>
           <div class="stepper" id="guests"><button type="button" data-g="-1" aria-label="Хасах" data-i18n-aria="minus"><i data-lucide="minus"></i></button><output id="gN" aria-live="polite">2</output><button type="button" data-g="1" aria-label="Нэмэх" data-i18n-aria="plus"><i data-lucide="plus"></i></button></div></div>

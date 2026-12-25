@@ -227,7 +227,6 @@ function setPos(ll){
   const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">${tx('nearby')} ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} ${tx('m')})`}</span>`:'';
   $('#zoneInfo').innerHTML=z<0?`${ic('triangle-alert')}<span>${tx('zone_bad',{d:d.toFixed(1),p:esc(S.PHONE)})}${near}</span>`
     :`${ic('circle-check')}<span>${tx('zone_ok',{d:d.toFixed(1),z:z+1})} <b>${money(S.ZONES[z].fee)}</b>${near}</span>`;
-  const ad=F.elements.address;if(nb&&(!ad.value.trim()||ad.dataset.auto===ad.value)){ad.value=`${nb.l[0]} орчим, `;ad.dataset.auto=ad.value}
   paint();totals();
 }
 function syncType(){
@@ -259,18 +258,6 @@ F.querySelectorAll('[name=when]').forEach(r=>r.onchange=syncWhen);
 F.querySelectorAll('[name=vat]').forEach(r=>r.onchange=()=>$('#orgBox').hidden=val('vat')!=='org');
 F.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
 $('#back').onclick=()=>view('menu');
-/* Ойролцоох газар хайх */
-const PL=$('#placeList');
-$('#placeQ').addEventListener('input',()=>{const q=$('#placeQ').value,r=findPlaces(q);
-  if(q.trim().length<2){PL.hidden=true;return}
-  PL.innerHTML=r.length?r.map((l,i)=>`<li><button type="button" data-p="${i}"><span class="pi">${ic(l[2])}</span><span><b>${esc(l[0])}</b><small>${esc(td(l[1]))} · ${tx('place_dist',{d:km(S.CENTER,[l[3],l[4]]).toFixed(1)})}</small></span></button></li>`).join('')
-    :`<li class="none">${tx('place_none')}</li>`;
-  PL.hidden=false;paint();
-  PL.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const l=r[+b.dataset.p],ll=L.latLng(l[3],l[4]);
-    map.setView(ll,17);setPos(ll);PL.hidden=true;$('#placeQ').value=l[0];
-    toast(tx('pin_tip'),'ok')})});
-document.addEventListener('click',e=>{if(!e.target.closest('.placeSearch'))PL.hidden=true});
-$('#placeQ').addEventListener('keydown',e=>{if(e.key==='Escape')PL.hidden=true});
 $('#gps').onclick=()=>{
   if(!navigator.geolocation)return toast(tx('gps_none'));
   const b=$('#gps');b.classList.add('loading');
@@ -286,9 +273,9 @@ F.onsubmit=async e=>{
   e.preventDefault();
   const type=val('type'),later=val('when')==='later',phone=F.elements.phone.value.trim(),reg=F.elements.vatReg.value.trim();
   if(!count())return toast(tx('cart_empty_dot'));
-  if(type==='delivery'){if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast(tx('need_point'))}
-    if(fee()===null)return toast(tx('err_out_of_zone'));
-    if(!F.elements.address.value.trim())return bad(F.elements.address,tx('need_addr'))}
+  if(type==='delivery'){if(!F.elements.address.value.trim())return bad(F.elements.address,tx('need_addr'));
+    if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast(tx('need_point'))}
+    if(fee()===null)return toast(tx('err_out_of_zone'))}
   if(!later&&!isOpen(S))return toast(tx('err_closed'));
   if(later&&!$('#slot').value)return bad($('#slot'),tx('need_slot'));
   if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,tx('need_phone'));if(!okPhone(phone))return bad(F.elements.phone,tx('bad_phone'));
@@ -637,11 +624,11 @@ function setLang(l){
   LANG=l;ls.set('erkhes_lang',l);applyLang();paintInfo();if(city.includes(A.textContent))A.textContent=tx('city');
   if(MENU_NOW.length){const on=$('#tabs .on'),i=on&&on.dataset.i;renderMenu();if(i&&!$('#tabs .on'))markCat('cat'+i);if($('#q').value)$('#q').oninput()}
   const pc=F.querySelector('[name=payment]:checked'),pay=pc&&pc.value;if(pc)renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
-  refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');PL.hidden=true;
+  refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');
   if(!F.hidden&&count())renderSummary();
   if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('sat'),tx('plain')][i]);
     map.eachLayer(x=>x.getTooltip&&x.getTooltip()&&x.setTooltipContent(tx('rest')));paintLegend();
-    if(pos){const a=F.elements.address,v=a.value,u=a.dataset.auto;setPos(pos);a.value=v;if(u!==undefined)a.dataset.auto=u}}
+    if(pos)setPos(pos)}
   updateCart();paintAcc();renderLive();loadHotel();
   const c=current();
   if(c==='track'&&trackRef)track(trackRef);
