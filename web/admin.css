@@ -423,3 +423,15 @@ body.adm .ciNo.free{background:#e7f4eb;color:#17773f}body.adm .ciNo.busy{backgro
 .humanBox:not(:empty){margin-top:12px}
 /* Буудал сонгох */
 .hotelSeg{display:flex;max-width:420px;margin-bottom:var(--s4)}.hotelSeg label{flex:1}.hotelSeg span{justify-content:center;min-height:44px}.hotelSeg input:checked+span{background:var(--navy,#0b1f3a);color:#fff}
+
+/* Google-ийн зураг Leaflet-ийн доор: лого, нөхцөлийн холбоос нь дарагдана */
+.gBase{position:absolute;inset:0;z-index:0;pointer-events:none}.gBase>div{width:100%;height:100%}.gBase a,.gBase button{pointer-events:auto}
+
+/* Үнэгүй газрын зургийг Google Maps-ийн цайвар өнгөнд ойртуулна */
+.osmLook .leaflet-tile-pane{filter:contrast(.94) brightness(1.12) saturate(.95)}
+.leaflet-touch .leaflet-bar,.leaflet-touch .leaflet-control-layers,.leaflet-bar,.leaflet-control-layers{border:0;border-radius:8px;box-shadow:0 1px 4px rgb(0 0 0/.3);overflow:hidden}
+.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:40px;height:40px;line-height:40px;color:#5f6368;font-weight:400;border-color:#e6e6e6}
+.leaflet-touch .leaflet-control-layers-toggle,.leaflet-control-layers-toggle{width:40px;height:40px}
+.leaflet-control-layers-expanded{padding:10px 14px;font-size:14px}.leaflet-control-layers-base label{padding:5px 0}
+.feeSet{margin:8px var(--s4) 0;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface);font-size:var(--fs-sm);display:grid;gap:8px}.feeSet.need{background:#fff4d6;color:#5c4300}.feeSet b{display:block}.feeSet div{display:flex;flex-wrap:wrap;gap:8px}.feeSet .on{border-color:var(--brand);color:var(--brand);font-weight:700}
+.payChk{margin:8px var(--s4) 0;padding:12px;border-radius:var(--r-sm);background:#fff4d6;color:#5c4300;font-size:var(--fs-sm);display:flex;gap:10px;line-height:1.45}.payChk svg{flex:none;margin-top:2px}.payChk div>b{display:block;font-size:var(--fs-md)}

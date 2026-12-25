@@ -210,18 +210,17 @@ function totals(){
   const f=fee(),sub=subtotal(),pickup=noDelivery(),pack=isDine()?0:S.PACK_FEE||0;
   $('#tPackRow').hidden=!pack;$('#tPack').textContent=money(pack);
   $('#tSub').textContent=money(sub);
-  $('#tFee').textContent=pickup?'0₮':f===null?tx('pick_point'):money(f);
+  $('#tFee').textContent=pickup?'0₮':f===null?tx(pos?'pick_point':'fee_call'):money(f);
   $('#tFee').classList.toggle('muted',!pickup&&f===null);
   $('#tAll').textContent=f===null?money(sub+pack)+'+':money(sub+f+pack);
 }
 const paintLegend=()=>{$('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style="background:${ZC[i]}"></i>${i?S.ZONES[i-1].km:0}–${z.km} ${tx('km')} · ${money(z.fee)}</span>`).join('');};
 function initMap(){
   if(map){setTimeout(()=>map.invalidateSize(),60);return}
-  map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
+  map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,15);
   baseLayers(map,[tx('plain'),tx('sat')]);
   [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillColor:ZC[i],fillOpacity:.06,interactive:false}).addTo(map)});
   L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip(tx('rest'));
-  map.fitBounds(L.latLng(S.CENTER).toBounds(S.ZONES.at(-1).km*2000));
   map.on('click',e=>setPos(e.latlng));
   paintLegend();
   setTimeout(()=>map.invalidateSize(),60);
@@ -233,8 +232,10 @@ function setPos(ll){
   const nb=nearest(ll.lat,ll.lng),near=nb?`<span class="near">${tx('nearby')} ${esc(nb.l[0])}${nb.d<15?'':` (${Math.round(nb.d/10)*10} ${tx('m')})`}</span>`:'';
   $('#zoneInfo').innerHTML=z<0?`${ic('triangle-alert')}<span>${tx('zone_bad',{d:d.toFixed(1),p:esc(S.PHONE)})}${near}</span>`
     :`${ic('circle-check')}<span>${tx('zone_ok',{d:d.toFixed(1),z:z+1})} <b>${money(S.ZONES[z].fee)}</b>${near}</span>`;
+  $('#zoneInfo').insertAdjacentHTML('beforeend',`<button type="button" class="btn secondary sm" id="noPin">${tx('pin_clear')}</button>`);$('#noPin').onclick=clearPos;
   paint();totals();
 }
+function clearPos(){pos=null;if(pin){pin.remove();pin=null}$('#zoneInfo').className='zone';$('#zoneInfo').innerHTML=`${ic('map-pin')}<span data-i18n="zone_none">${tx('zone_none')}</span>`;paint();totals()}
 function syncType(){
   const pickup=noDelivery(),dine=isDine();$('#deliveryBox').hidden=pickup;$('#pickupBox').hidden=!pickup;$('#dineBox').hidden=!dine;
   // Ирж идэхэд цагаа сонгуулна; буцаад хүргэлт сонговол өмнөх сонголт нь сэргэнэ
@@ -261,7 +262,6 @@ function payNote(){const n=$('#payNote'),p=val('payment');
 
 F.querySelectorAll('[name=type]').forEach(r=>r.onchange=syncType);
 F.querySelectorAll('[name=when]').forEach(r=>r.onchange=syncWhen);
-F.querySelectorAll('[name=vat]').forEach(r=>r.onchange=()=>$('#orgBox').hidden=val('vat')!=='org');
 F.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',()=>el.removeAttribute('aria-invalid')));
 $('#back').onclick=()=>view('menu');
 $('#gps').onclick=()=>{
@@ -277,19 +277,18 @@ const errTx=e=>{if(e&&e.lost)return tx('err_lost');const k=Object.keys(ERR).find
 function bad(el,msg){toast(msg);if(el){el.setAttribute('aria-invalid','true');el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),300)}}
 F.onsubmit=async e=>{
   e.preventDefault();
-  const type=val('type'),later=val('when')==='later',phone=F.elements.phone.value.trim(),reg=F.elements.vatReg.value.trim();
+  const type=val('type'),later=val('when')==='later',phone=F.elements.phone.value.trim();
   if(!count())return toast(tx('cart_empty_dot'));
   if(type==='delivery'){if(!F.elements.address.value.trim())return bad(F.elements.address,tx('need_addr'));
-    if(!pos){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast(tx('need_point'))}
-    if(fee()===null)return toast(tx('err_out_of_zone'))}
+    if(!pos&&!CONFIG.PIN_OPTIONAL){$('#map').scrollIntoView({block:'center',behavior:'smooth'});return toast(tx('need_point'))}
+    if(pos&&fee()===null)return toast(tx('err_out_of_zone'))}
   if(!later&&!isOpen(S))return toast(tx('err_closed'));
   if(later&&!$('#slot').value)return bad($('#slot'),tx('need_slot'));
   if(!/^[0-9]{8}$/.test(phone))return bad(F.elements.phone,tx('need_phone'));if(!okPhone(phone))return bad(F.elements.phone,tx('bad_phone'));
-  if(val('vat')==='org'&&!/^[0-9]{7}$/.test(reg))return bad(F.elements.vatReg,tx('err_vat'));
   const dine=type==='dinein',note=F.elements.note.value.trim();
   const o={type:dine?'pickup':type,dine_in:dine,guests:dine?guests:null,scheduled_for:later?$('#slot').value:null,phone,note:dine?`Ирж идэх · ${guests} хүн${note?'. '+note:''}`:note,
-    address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'?pos.lat:null,lng:type==='delivery'?pos.lng:null,
-    vat_type:val('vat'),vat_reg:val('vat')==='org'?reg:'',vat_name:val('vat')==='org'?F.elements.vatName.value.trim():'',
+    address:type==='delivery'?F.elements.address.value.trim():'',lat:type==='delivery'&&pos?pos.lat:null,lng:type==='delivery'&&pos?pos.lng:null,
+    vat_type:'person',vat_reg:'',vat_name:'',
     payment:val('payment'),items:cartList().map(x=>({id:x.m.id,qty:x.qty}))};
   pushAuto();
   const btn=$('#send');btn.disabled=true;btn.classList.add('loading');
@@ -367,7 +366,7 @@ function renderTrack(d){
     ${cancel?'':`<div class="segBar">${all.map((x,i)=>`<i class="${i<cur||done?'done':i===cur?'now':''}"></i>`).join('')}</div>
     <div class="segLbl">${all.map((x,i)=>`<span class="${i<=cur?'on':''}">${x[1]}</span>`).join('')}</div>`}
     ${e?`<p class="small muted" style="margin-top:12px">${ic('info')} ${tx('eta_note')}</p>`:''}</div>
-  ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">${tx('tr_bank')}</div>${bankBox(d)}</div>`:''}
+  ${S.BANK&&d.payment==='transfer'&&d.payment_status!=='paid'&&!cancel?`<div class="tBlock"><div class="bTitle">${tx('tr_bank')}</div>${feeTbd(d)?`<p class="small">${tx('fee_wait')}</p>`:bankBox(d)}</div>`:''}
   ${done||cancel?'':pushCard()}
   ${d.courier_name||d.courier_phone?`<div class="tBlock courier"><span class="cAv">${esc((d.courier_name||tx('courier')).trim()[0])}</span><div><b>${esc(d.courier_name||tx('courier'))}</b><small>${tx('your_courier')}</small></div>
     ${d.courier_phone?`<a class="callFab" href="tel:${esc(d.courier_phone)}" aria-label="${tx('courier_aria')}">${ic('phone')}</a>`:''}</div>`:''}
@@ -377,7 +376,7 @@ function renderTrack(d){
     <div>${ic(deliv?'map-pin':'flag')}<small>${deliv?tx('to'):dineOf(d)?tx('dinein'):tx('pickup')}</small><b>${deliv?esc(d.address||tx('your_addr')):dineOf(d)?tx('at_rest',{n:dineOf(d)}):tx('from_rest')}</b></div></div>
     <div class="rMeta">${ic(d.scheduled_for?'calendar-clock':'clock')}${d.scheduled_for?`${tx('sched')} `+esc(whenTx(d.scheduled_for)):`${tx('ordered')} `+esc(hm(d.created_at))} · ${{cash:tx('pay_cash'),transfer:tx('pay_transfer'),qpay:'QPay'}[d.payment]||esc(d.payment)}</div></div>
   <div class="tBlock"><div class="bTitle">${tx('your_order')}</div><ul class="sumItems" style="max-height:none">${d.items.map(i=>`<li><span><b>${Number(i.qty)}×</b>${esc(orderName(i))}</span><strong>${money(i.price*i.qty)}</strong></li>`).join('')}</ul>
-    <dl class="totals" style="margin-bottom:0"><div><dt>${tx('food_total')}</dt><dd>${money(d.subtotal)}</dd></div><div><dt>${tx('delivery')}</dt><dd>${money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>${tx('pack')}</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>${tx('total')}</dt><dd>${money(d.total)}</dd></div></dl></div>
+    <dl class="totals" style="margin-bottom:0"><div><dt>${tx('food_total')}</dt><dd>${money(d.subtotal)}</dd></div><div><dt>${tx('delivery')}</dt><dd>${feeTbd(d)?tx('fee_call'):money(d.delivery_fee)}</dd></div>${d.pack_fee?`<div><dt>${tx('pack')}</dt><dd>${money(d.pack_fee)}</dd></div>`:''}<div class="grand"><dt>${tx('total')}</dt><dd>${money(d.total)}${feeTbd(d)?'+':''}</dd></div></dl></div>
   <a class="btn secondary block" href="tel:${esc(S.PHONE)}">${ic('phone')}${tx('call_rest')} ${esc(S.PHONE)}</a>`;
   paint();
 }

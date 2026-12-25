@@ -27,6 +27,8 @@ function slots(S){ // урьдчилсан захиалгын цагууд: өн
 }
 function whenText(iso){if(!iso)return'';const a=ubParts(new Date(iso)),t=ubParts();return(a.date===t.date?'Өнөөдөр':a.md)+' '+a.hm}
 function km(a,b){const r=x=>x*Math.PI/180,h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
+// Газрын зураг дээр цэг тавиагүй хүргэлт: үнийг ресторан утсаар хэлж, админ дээр оруулна
+const feeTbd=d=>d.type==='delivery'&&d.lat==null&&!Number(d.delivery_fee);
 const zoneOf=(S,d)=>S.ZONES.findIndex(z=>d<=z.km); // -1 = бүсээс гадуур
 // Ирэх хугацааны ойролцоо тооцоо (ресторан тохируулсан PREP_MIN, SPEED_KMH-аар)
 function eta(d,S){
@@ -50,7 +52,7 @@ const STEPS={
 };
 const ERR={closed:'Одоо хаалттай байна. Урьдчилсан захиалга өгнө үү.',slot:'Сонгосон цаг боломжгүй боллоо. Өөр цаг сонгоно уу.',
   out_of_zone:'Энэ байршил хүргэлтийн бүсээс гадуур байна.',sold_out:'Сагсан дахь зарим хоол дууссан байна. Цэсээ шинэчилнэ үү.',
-  too_many:'Хэт олон захиалга илгээлээ. Түр хүлээгээд дахин оролдоно уу.',vat:'Байгууллагын регистр 7 оронтой тоо байна.',invalid:'Мэдээллээ шалгана уу.'};
+  too_many:'Хэт олон захиалга илгээлээ. Түр хүлээгээд дахин оролдоно уу.',invalid:'Мэдээллээ шалгана уу.'};
 const errText=e=>{const k=Object.keys(ERR).find(k=>String(e&&e.message||e).includes(k));return ERR[k]||'Илгээж чадсангүй. '+CONFIG.PHONE+' руу залгана уу.'};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(t,kind='error'){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.append(e)}
@@ -67,12 +69,40 @@ function satLayer(){
   const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
   return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]);
 }
-// Сайт, админ хоёулаа: OpenStreetMap (үндсэн: гудамж, байр, барилгын нэртэй, байнга шинэчлэгддэг) + хиймэл дагуул сонголт (зураг нь 2021 оных)
+// Google Maps-ийн албан ёсны сан: газрын зураг анх нээгдэхэд л татна (зураг нээх бүр Google-ийн үнэгүй хэмжээнээс тоологдоно)
+let GM=null,gmBad=false;
+function loadGoogle(){
+  if(!CONFIG.GMAPS_KEY||gmBad)return Promise.reject(Error('no google maps'));
+  return GM??=new Promise((ok,no)=>{
+    const t=setTimeout(()=>no(Error('google maps timeout')),8000);window.gmReady=()=>{clearTimeout(t);ok()};
+    window.gm_authFailure=()=>{gmBad=true;no(Error('google maps key'));document.dispatchEvent(new Event('gmfail'))};
+    const s=document.createElement('script');s.async=true;s.onerror=()=>no(Error('google maps blocked'));
+    s.src=`https://maps.googleapis.com/maps/api/js?key=${CONFIG.GMAPS_KEY}&callback=gmReady&loading=async&v=quarterly&region=MN&language=${document.documentElement.lang==='en'?'en':'mn'}`;document.head.append(s);
+  }).catch(e=>{gmBad=true;throw e});
+}
+// Google-ийн зургийг лого, эрхийн бичигтэй нь бүтнээр нь доор тавьж, цэг, бүс, товчнуудыг (Leaflet) дээр нь хэвээр үлдээнэ
+function googleBase(map,fail){
+  const box=L.DomUtil.create('div','gBase'),el=L.DomUtil.create('div','',box);map.getContainer().prepend(box);
+  const ll=c=>({lat:c.lat,lng:c.lng}),at=()=>({center:ll(map.getCenter()),zoom:map.getZoom()});
+  const g=new google.maps.Map(el,{...at(),disableDefaultUI:true,gestureHandling:'none',keyboardShortcuts:false,clickableIcons:false,isFractionalZoomEnabled:true});
+  const sync=()=>g.moveCamera(at()),anim=e=>g.moveCamera({center:ll(e.center),zoom:e.zoom});
+  // Төлбөрийн данс, өдрийн хязгаар, түлхүүрийн алдаанд Google анхааруулга гаргадаг: тэр үед хуучин зураг руу шилжинэ
+  const bad=()=>el.querySelector('.dismissButton,.gm-err-container')&&fail(),mo=new MutationObserver(bad),t=setTimeout(fail,10000);
+  mo.observe(el,{childList:true,subtree:true});document.addEventListener('gmfail',fail);
+  google.maps.event.addListenerOnce(g,'tilesloaded',()=>clearTimeout(t));map.on('move resize',sync).on('zoomanim',anim);
+  return{type:k=>g.setMapTypeId(k==='sat'?'hybrid':'roadmap'),off(){clearTimeout(t);mo.disconnect();document.removeEventListener('gmfail',fail);map.off('move resize',sync).off('zoomanim',anim);box.remove()}};
+}
+// Сайт, админ хоёулаа: Google Maps. Ажиллахгүй бол OpenStreetMap (гудамж, барилгын нэртэй) + Esri хиймэл дагуул (зураг нь 2021 оных) автоматаар гарна
 function baseLayers(map,names=['Газрын зураг','Хиймэл дагуул']){
-  const sat=satLayer();
-  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
-  L.control.layers({[names[0]]:osm,[names[1]]:sat},null,{position:'topright',collapsed:true}).addTo(map);
-  return osm;
+  let G=null,own=false,cur='plain',dead=false;
+  const old={plain:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}),sat:satLayer()};
+  const show=()=>{if(dead)return;map.getContainer().classList.toggle('osmLook',own&&cur==='plain');if(G)G.type(cur);else if(own)for(const k in old)k===cur?old[k].addTo(map):old[k].remove()};
+  const back=()=>{if(dead||own)return;if(G){G.off();G=null}own=true;gmBad=true;if(map.attributionControl)map.attributionControl.getContainer().hidden=false;show()};
+  const pick=k=>new(L.Layer.extend({onAdd(){cur=k;show()},onRemove(){}}));
+  const plain=pick('plain').addTo(map);map.setMaxZoom(19);
+  L.control.layers({[names[0]]:plain,[names[1]]:pick('sat')},null,{position:'topright',collapsed:true}).addTo(map);
+  map.on('unload',()=>{dead=true;if(G)G.off()});
+  loadGoogle().then(()=>{if(dead||own)return;G=googleBase(map,back);if(map.attributionControl)map.attributionControl.getContainer().hidden=true;show()}).catch(back);
 }
 // Монголын утас: 8 орон, 5-9-өөр эхэлнэ (00000000, 12345678 зэрэг хуурамч дугаарыг хүлээж авахгүй)
 const okPhone=p=>/^[5-9][0-9]{7}$/.test(p);

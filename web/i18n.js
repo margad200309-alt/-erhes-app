@@ -1,7 +1,8 @@
 // Хэл: монгол (үндсэн), англи. Бүх текст lang-mn.js, lang-en.js дотор. Зөвхөн захиалагчийн сайт ашиглана, админ монголоороо.
 let LANG=ls.get('erkhes_lang','mn')==='en'?'en':'mn';
 // tx('түлхүүр',{x:..}) → сонгосон хэл дээрх текст
-const tx=(k,v)=>{const s=(LANG==='en'&&LANG_EN[k])||LANG_MN[k]||k;return v?s.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m):s};
+const tx=(k,v)=>{if(!CONFIG.PIN_OPTIONAL&&LANG_MN[k+'_req'])k+='_req'; // цэг заавал үеийн бичвэр
+  const s=(LANG==='en'&&LANG_EN[k])||LANG_MN[k]||k;return v?s.replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m):s};
 // Баазын монгол утгыг зөвхөн харуулахдаа орчуулна. Таслал, "·"-аар салгасан жагсаалтыг үг үгээр нь
 const td=s=>{if(LANG!=='en'||!s)return s;const one=w=>DATA_EN[w]||w.replace(/^(\d+(?:-\d+)?) хүн$/,(m,n)=>`${n} ${n==='1'?'person':'people'}`);
   return DATA_EN[s]||String(s).split(/(\s*,\s*|\s*·\s*)/).map(one).join('')};

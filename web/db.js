@@ -66,7 +66,7 @@ const DB={
     if(o.scheduled_for&&Date.parse(o.scheduled_for)<Date.now()+30*6e4)throw Error('slot');
     const items=o.items.map(i=>{const m=menu.find(x=>x.id===i.id&&x.active!==false&&x.available!==false);if(!m)throw Error('sold_out');return{id:m.id,name:m.name,price:m.price,qty:i.qty}});
     let fee=0,dist=null;
-    if(o.type==='delivery'){dist=+km(S.CENTER,[o.lat,o.lng]).toFixed(2);const z=zoneOf(S,dist);if(z<0)throw Error('out_of_zone');fee=S.ZONES[z].fee}
+    if(o.type==='delivery'&&o.lat!=null){dist=+km(S.CENTER,[o.lat,o.lng]).toFixed(2);const z=zoneOf(S,dist);if(z<0)throw Error('out_of_zone');fee=S.ZONES[z].fee}
     const pack=o.dine_in?0:S.PACK_FEE||0,subtotal=items.reduce((s,i)=>s+i.price*i.qty,0),all=ls.get(OK,[]);
     const rec={...o,id:all.length+1,token:Math.random().toString(36).slice(2),items,subtotal,delivery_fee:fee,pack_fee:pack,total:subtotal+fee+pack,distance_km:dist,
       status:'new',payment_status:'unpaid',created_at:new Date().toISOString(),status_times:{new:new Date().toISOString()}};

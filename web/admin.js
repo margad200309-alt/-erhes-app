@@ -65,8 +65,10 @@ $('#refresh').onclick=()=>render();
 // Хүргэгчийн нэр, утсыг бичиж байхад 8 секундын шинэчлэлт арилгахгүй: ноорог захиалгын дугаараар хадгалагдана
 const couriers={};let courierAt=0;
 const courierTyping=sel=>Date.now()-courierAt<6e4&&!!document.activeElement?.closest(sel+' .dispatch');
+const needPay=o=>o.status==='accepted'&&o.payment!=='cash'&&o.payment_status!=='paid';
 function card(o){
   const f=FLOW[o.type],next=f[f.indexOf(o.status)+1],isLive=live(o);
+  const payChk=needPay(o),tbd=feeTbd(o); // хүлээж авсны дараа төлбөр орсныг баталж байж бэлтгэж эхэлнэ
   const c=document.createElement('article');c.className='oc s-'+o.status;
   c.innerHTML=`<div class="ocTop"><div><div class="ocNo">#${Number(o.id)}</div><div class="ocTime">${ubParts(new Date(o.created_at)).hm} · ${ago(o.created_at)}</div></div>
       <div class="ocTags"><span class="tag ${TONE[o.status]}"><span class="dot"></span>${LABEL[o.status]||esc(o.status)}</span>
@@ -79,20 +81,22 @@ function card(o){
       <div>${ic('phone')}<span>${esc(o.phone)}</span></div>
       ${o.type==='delivery'?`<div>${ic('map-pin')}<span>${esc(o.address)}${o.distance_km!=null?` · ${Number(o.distance_km).toFixed(1)} км`:''}${o.lat!=null&&nearest(o.lat,o.lng)?` · ойр: ${esc(nearest(o.lat,o.lng).l[0])}`:''}</span></div>`:''}
       ${o.courier_name||o.courier_phone?`<div>${ic('bike')}<span>Хүргэгч: ${esc(o.courier_name||'')} ${esc(o.courier_phone||'')}</span></div>`:''}
-      <div>${ic('receipt')}<span>НӨАТ: ${o.vat_type==='org'?`Байгууллага · ${esc(o.vat_reg)}${o.vat_name?' · '+esc(o.vat_name):''}`:'Хувь хүн'}</span></div>
+      ${o.vat_type==='org'?`<div>${ic('receipt')}<span>НӨАТ: Байгууллага · ${esc(o.vat_reg)}${o.vat_name?' · '+esc(o.vat_name):''}</span></div>`:''}
     </div>
     <div class="ocTotal"><span class="tag ${o.payment_status==='paid'?'ok':'warn'}" style="justify-self:start">${PAY[o.payment]||esc(o.payment)} · ${o.payment_status==='paid'?'Төлсөн':'Төлөөгүй'}</span><strong>${money(o.total)}</strong>
-      <span class="sub">Хоол ${money(o.subtotal)} + хүргэлт ${money(o.delivery_fee)}${o.pack_fee?` + сав ${money(o.pack_fee)}`:''}</span></div>
+      <span class="sub">Хоол ${money(o.subtotal)} + хүргэлт ${feeTbd(o)?'тодорхойгүй':money(o.delivery_fee)}${o.pack_fee?` + сав ${money(o.pack_fee)}`:''}</span></div>
+    ${isLive&&o.type==='delivery'&&o.lat==null&&o.payment_status!=='paid'?`<div class="feeSet${feeTbd(o)?' need':''}"><span>${feeTbd(o)?`<b>Хүргэлтийн үнэ тодорхойгүй</b> Захиалагч руу залгаад үнийг сонгоно уу`:'Хүргэлтийн үнэ'}</span><div>${S.ZONES.map((z,i)=>`<button type="button" class="btn secondary sm${Number(o.delivery_fee)===z.fee?' on':''}" data-fee="${Number(z.fee)}">${i?S.ZONES[i-1].km:0}–${z.km} км · ${money(z.fee)}</button>`).join('')}</div></div>`:''}
+    ${payChk?`<div class="payChk">${ic('wallet')}<div><b>Төлбөр орсон эсэхийг шалгана уу</b><span>${tbd?'Эхлээд дээрх хүргэлтийн үнийг сонгоно уу':`Дансны хуулгаас <b>${money(o.total)}</b>, гүйлгээний утга <b>${Number(o.id)}</b> гэж орсныг хараарай`}</span></div></div>`:''}
     ${next==='delivering'?`<div class="dispatch" hidden><b>Хүргэгч (заавал биш)</b><div class="two"><input data-cn placeholder="Нэр" maxlength="40"><input data-cp placeholder="Утас" inputmode="numeric" maxlength="8"></div>
       <button type="button" class="btn primary" data-go>${ic('bike')}Хүргэлтэнд гаргах</button></div>`:''}
     ${isLive?`<div class="ocAct">
-      ${next?`<button type="button" class="btn ${o.status==='new'?'primary':'dark'} main" data-next>${ic(next==='done'?'package-check':ACTION[next][1])}<span>${next==='done'?(o.type==='delivery'?'Хүргэсэн':dine(o)?'Үйлчилсэн':'Хүлээлгэн өгсөн'):ACTION[next][0]}</span></button>`:''}
+      ${payChk?`<button type="button" class="btn dark main" data-paygo${tbd?' disabled':''}>${ic('chef-hat')}<span>Төлбөр орсон, бэлтгэж эхлэх</span></button>`:next?`<button type="button" class="btn ${o.status==='new'?'primary':'dark'} main" data-next>${ic(next==='done'?'package-check':ACTION[next][1])}<span>${next==='done'?(o.type==='delivery'?'Хүргэсэн':dine(o)?'Үйлчилсэн':'Хүлээлгэн өгсөн'):ACTION[next][0]}</span></button>`:''}
       ${o.type==='delivery'&&o.lat!=null?`<a class="btn secondary sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(o.lat)},${Number(o.lng)}">${ic('navigation')}Зам</a>`:''}
       <a class="btn secondary sm" href="tel:${esc(o.phone)}">${ic('phone')}Залгах</a>
-      ${o.payment_status!=='paid'?`<button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button>`:''}
+      ${o.payment_status!=='paid'&&!payChk&&!tbd?`<button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button>`:''}
       <button type="button" class="btn danger sm" data-cancel>${ic('x')}Цуцлах</button></div>`:o.status==='done'&&o.payment_status!=='paid'?`<div class="ocAct"><button type="button" class="btn secondary sm" data-paid>${ic('wallet')}Төлсөн</button></div>`:''}`;
-  const act=async(patch,btn)=>{if(courierTyping(''))document.activeElement.blur();btn&&btn.classList.add('loading');try{await DB.update(o.id,patch);await render()}catch(e){toast(saveErr(e))}};
-  const doNext=async(patch,btn)=>{await act(patch,btn);
+  const act=async(patch,btn)=>{if(courierTyping(''))document.activeElement.blur();btn&&btn.classList.add('loading');try{await DB.update(o.id,patch)}catch(e){toast(saveErr(e));btn&&btn.classList.remove('loading');return false}try{await render()}catch(e){toast(saveErr(e))}return true}; // хадгалагдсан үед л true
+  const doNext=async(patch,btn)=>{if(!await act(patch,btn))return;
     const col=COLS.find(x=>x[3].includes(next));toast(next==='done'?`#${Number(o.id)} дууслаа`:`#${Number(o.id)} → ${col?col[1]:LABEL[next]}`,'ok')};
   if(next!=='delivering')delete couriers[o.id];
   if(next==='delivering'){const box=c.querySelector('.dispatch'),nx=c.querySelector('[data-next]'),cn=box.querySelector('[data-cn]'),cp=box.querySelector('[data-cp]');
@@ -103,8 +107,11 @@ function card(o){
     box.querySelector('[data-go]').addEventListener('click',e=>{const n=box.querySelector('[data-cn]').value.trim(),p=box.querySelector('[data-cp]').value.trim();
       if(p&&!/^[0-9]{8}$/.test(p))return toast('Хүргэгчийн утас 8 оронтой байна');
       doNext({status:'delivering',...(n?{courier_name:n}:{}),...(p?{courier_phone:p}:{})},e.currentTarget)});
-  }else c.querySelector('[data-next]')?.addEventListener('click',async e=>{await act({status:next},e.currentTarget);
+  }else c.querySelector('[data-next]')?.addEventListener('click',async e=>{if(!await act({status:next},e.currentTarget))return;
+    const now=orders.find(x=>x.id===o.id);if(next==='accepted'&&now&&needPay(now)){filter='prep';renderOrders();return toast(`#${Number(o.id)} хүлээж авлаа. Төлбөр орсон эсэхийг шалгана уу`,'ok')} // утсан дээр тэмдэглэл бүхий картыг шууд харуулна
     const col=COLS.find(x=>x[3].includes(next));toast(next==='done'?`#${Number(o.id)} дууслаа`:`#${Number(o.id)} → ${col?col[1]:LABEL[next]}`,'ok')});
+  c.querySelectorAll('[data-fee]').forEach(b=>b.onclick=()=>{const f=+b.dataset.fee;act({delivery_fee:f,total:Number(o.subtotal)+f+Number(o.pack_fee||0)},b)});
+  c.querySelector('[data-paygo]')?.addEventListener('click',async e=>{if(await act({payment_status:'paid',status:'cooking'},e.currentTarget))toast(`#${Number(o.id)} төлбөр орсон, бэлтгэж эхэллээ`,'ok')});
   c.querySelector('[data-paid]')?.addEventListener('click',e=>act({payment_status:'paid'},e.currentTarget));
   const cx=c.querySelector('[data-cancel]');if(cx)cx.onclick=()=>{if(cx.dataset.armed)return act({status:'cancelled'},cx);cx.dataset.armed=1;cx.innerHTML=`${ic('triangle-alert')}Дахин дарж цуцлах`;paint()};
   return c;
