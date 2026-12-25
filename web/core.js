@@ -61,18 +61,19 @@ const paint=()=>{try{window.lucide&&lucide.createIcons({attrs:{'stroke-width':1.
 
 // Газрын зураг: хиймэл дагуулын зураг + зам, газрын нэрийн давхарга (Esri — түлхүүр шаардахгүй)
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
-function satLayer(map){
+function satLayer(map,show=true){
   // Даланзадгадад Esri-ийн зураг z17 хүртэл л бий (z18+ нь "зураг байхгүй" гэсэн саарал дөрвөлжин өгдөг) тул цааш нь z17-г томруулна.
   // Замын давхарга z15-аас цааш хоосон. Газрын нэрийн давхарга Даланзадгадыг "Khankhongor" гэж буруу бичдэг тул ашиглахгүй.
   const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
-  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]).addTo(map);
+  const g=L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]);
+  return show?g.addTo(map):g;
 }
-// Хэрэглэгчийн хуудас: хиймэл дагуул (үндсэн) + OpenStreetMap сонголт
-function baseLayers(map,names=['Хиймэл дагуул','Энгийн']){
-  const sat=satLayer(map);
-  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
-  L.control.layers({[names[0]]:sat,[names[1]]:osm},null,{position:'topright',collapsed:true}).addTo(map);
-  return sat;
+// Хэрэглэгчийн хуудас: OpenStreetMap (үндсэн: гудамж, байр, барилгын нэртэй, байнга шинэчлэгддэг) + хиймэл дагуул сонголт (зураг нь 2021 оных)
+function baseLayers(map,names=['Газрын зураг','Хиймэл дагуул']){
+  const sat=satLayer(map,false);
+  const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+  L.control.layers({[names[0]]:osm,[names[1]]:sat},null,{position:'topright',collapsed:true}).addTo(map);
+  return osm;
 }
 // Монголын утас: 8 орон, 5-9-өөр эхэлнэ (00000000, 12345678 зэрэг хуурамч дугаарыг хүлээж авахгүй)
 const okPhone=p=>/^[5-9][0-9]{7}$/.test(p);

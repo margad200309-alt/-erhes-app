@@ -37,12 +37,6 @@ addEventListener('popstate',()=>{guard=false;const o=openOv();
   holdBack()});
 const current=()=>!$('#homeView').hidden?'menu':!F.hidden?'checkout':!$('#trackView').hidden?'track':!$('#hotelView').hidden?'hotel':'orders';
 
-/* Газрын зураг (зөвхөн сайт): Даланзадгадад зураг z17 хүртэл л бий тул цааш нь томруулна; буруу нэртэй "Khankhongor" давхаргыг ашиглахгүй */
-satLayer=function(map){
-  const t=(p,o={})=>L.tileLayer(ESRI+p+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,...o});
-  return L.layerGroup([t('World_Imagery',{attribution:'© Esri'}),t('Reference/World_Transportation',{opacity:.9,maxNativeZoom:15,maxZoom:16})]).addTo(map);
-};
-
 /* ---------- Нээлттэй цаг ---------- */
 function refreshOpen(){
   const open=isOpen(S);
@@ -212,7 +206,7 @@ const paintLegend=()=>{$('#legend').innerHTML=S.ZONES.map((z,i)=>`<span><i style
 function initMap(){
   if(map){setTimeout(()=>map.invalidateSize(),60);return}
   map=L.map('map',{scrollWheelZoom:false,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,14);
-  baseLayers(map,[tx('sat'),tx('plain')]);
+  baseLayers(map,[tx('plain'),tx('sat')]);
   [...S.ZONES].reverse().forEach((z,ri)=>{const i=S.ZONES.length-1-ri;L.circle(S.CENTER,{radius:z.km*1000,color:ZC[i],weight:1.5,fillColor:ZC[i],fillOpacity:.06,interactive:false}).addTo(map)});
   L.circleMarker(S.CENTER,{radius:9,color:'#fff',weight:3,fillColor:'#1f3a99',fillOpacity:1}).addTo(map).bindTooltip(tx('rest'));
   map.fitBounds(L.latLng(S.CENTER).toBounds(S.ZONES.at(-1).km*2000));
@@ -328,7 +322,7 @@ let bike=null,routeLL=null;
 function drawTrackMap(d){
   if(tmap){tmap.remove();tmap=null}bike=null;
   tmap=L.map('tmap',{zoomControl:false,attributionControl:true,maxBounds:S.BOUNDS,maxBoundsViscosity:.9,minZoom:13}).setView(S.CENTER,15);
-  baseLayers(tmap,[tx('sat'),tx('plain')]);
+  baseLayers(tmap,[tx('plain'),tx('sat')]);
   L.marker(S.CENTER,{icon:divIcon('pinRest','store'),interactive:false}).addTo(tmap);
   if(d.type==='delivery'&&d.lat!=null){
     const dest=[Number(d.lat),Number(d.lng)];routeLL=[S.CENTER,dest];
@@ -626,7 +620,7 @@ function setLang(l){
   const pc=F.querySelector('[name=payment]:checked'),pay=pc&&pc.value;if(pc)renderPay();const r=[...F.querySelectorAll('[name=payment]')].find(x=>x.value===pay);if(r){r.checked=true;payNote()}
   refreshOpen();$('#whenTitle').textContent=isDine()?tx('when_come'):tx('when_get');
   if(!F.hidden&&count())renderSummary();
-  if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('sat'),tx('plain')][i]);
+  if(map){[...map.getContainer().querySelectorAll('.leaflet-control-layers-base label>span>span')].forEach((e,i)=>e.textContent=' '+[tx('plain'),tx('sat')][i]);
     map.eachLayer(x=>x.getTooltip&&x.getTooltip()&&x.setTooltipContent(tx('rest')));paintLegend();
     if(pos)setPos(pos)}
   updateCart();paintAcc();renderLive();loadHotel();
